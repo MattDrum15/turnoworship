@@ -1143,52 +1143,26 @@
 
         // =========================================================
         // MOTOR DE SINCRONIZACIÓN MULTI-DISPOSITIVO EN TIEMPO REAL
-        // (Almacenamiento JSON Persistente + Redundancia ntfy.sh)
+        // Conectado directamente a tu Firebase Realtime Database
         // =========================================================
         const CloudRelay = (() => {
-            const NTFY_BASE = 'https://ntfy.sh';
-            const EXTENDS_BASE = 'https://json.extendsclass.com/bin';
+            const FIREBASE_RTDB_URL = 'https://turnoworship-default-rtdb.firebaseio.com';
 
             function cleanRoom(roomId) {
                 return (roomId || 'equipo-alabanza').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
             }
 
-            // Genera un ID hexadecimal determinista de 24 caracteres por sala y clave
-            function deterministicBinId(seedStr) {
-                let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-                for (let i = 0; i < seedStr.length; i++) {
-                    const ch = seedStr.charCodeAt(i);
-                    h1 = Math.imul(h1 ^ ch, 2654435761);
-                    h2 = Math.imul(h2 ^ ch, 1597334677);
-                }
-                h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-                h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-                const part1 = (h1 >>> 0).toString(16).padStart(8, '0');
-                const part2 = (h2 >>> 0).toString(16).padStart(8, '0');
-                const part3 = ((h1 ^ h2) >>> 0).toString(16).padStart(8, '0');
-                return `${part1}${part2}${part3}`;
+            function cleanKey(str) {
+                return (str || '').trim().replace(/[.#$\[\]\/]/g, '_');
             }
 
-            function getNtfyTopic(roomId) {
-                return `tw_sync_${cleanRoom(roomId)}_v9`;
+            function getRoomBaseUrl(roomId) {
+                return `${FIREBASE_RTDB_URL}/rooms/${cleanRoom(roomId)}`;
             }
 
-            function getDirectorBinUrl(roomId) {
-                return `${EXTENDS_BASE}/${deterministicBinId(`tw_dir_${cleanRoom(roomId)}_2026`)}`;
-            }
-
-            function getMemberBinUrl(roomId, memberName) {
-                const cleanMem = (memberName || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
-                return `${EXTENDS_BASE}/${deterministicBinId(`tw_mem_${cleanRoom(roomId)}_${cleanMem}_2026`)}`;
-            }
-
-            function getRegistryBinUrl(roomId) {
-                return `${EXTENDS_BASE}/${deterministicBinId(`tw_reg_${cleanRoom(roomId)}_2026`)}`;
-            }
-
-            async function readPersistentJson(url) {
+            async function fbGet(pathUrl) {
                 try {
-                    const res = await fetch(`${url}?t=${Date.now()}`, {
+                    const res = await fetch(`${pathUrl}.json?t=${Date.now()}`, {
                         method: 'GET',
                         cache: 'no-store'
                     });
@@ -1199,10 +1173,23 @@
                 }
             }
 
-            async function writePersistentJson(url, payload) {
+            async function fbPut(pathUrl, payload) {
                 try {
-                    const res = await fetch(url, {
+                    const res = await fetch(`${pathUrl}.json`, {
                         method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    return res.ok;
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            async function fbPatch(pathUrl, payload) {
+                try {
+                    const res = await fetch(`${pathUrl}.json`, {
+                        method: 'PATCH',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(payload)
                     });
@@ -1214,7 +1201,7 @@
 
             async function pingConnection(roomId) {
                 try {
-                    const res = await fetch(`${NTFY_BASE}/${getNtfyTopic(roomId)}/json?poll=1&since=5m`, {
+                    const res = await fetch(`${getRoomBaseUrl(roomId)}/director/updatedAt.json`, {
                         method: 'GET',
                         cache: 'no-store'
                     });
@@ -1224,20 +1211,8 @@
                 }
             }
 
-            async function publishPing(roomId, packetObj) {
-                try {
-                    const bodyStr = JSON.stringify({ ...packetObj, senderId: DEVICE_ID, ts: Date.now() });
-                    const res = await fetch(`${NTFY_BASE}/${getNtfyTopic(roomId)}`, {
-                        method: 'POST',
-                        body: bodyStr
-                    });
-                    return res.ok;
-                } catch (e) {
-                    return false;
-                }
-            }
-
-            async function pushDirectorState(roomId, stateObj, specificDay = null) {
+            async function pushDirectorState(roomId, stateObj) {
+                const base = getRoomBaseUrl(roomId);
                 const directorPayload = {
                     year: stateObj.year,
                     month: stateObj.month,
@@ -1254,95 +1229,52 @@
                     claimedDevicesOverride: stateObj.claimedDevices || {},
                     updatedAt: Date.now()
                 };
-
-                const okStore = await writePersistentJson(getDirectorBinUrl(roomId), directorPayload);
-
-                const reg = (await readPersistentJson(getRegistryBinUrl(roomId))) || { members: [] };
-                const mergedMembers = [...new Set([...(reg.members || []), ...(stateObj.musicians || [])])];
-                await writePersistentJson(getRegistryBinUrl(roomId), { members: mergedMembers, updatedAt: Date.now() });
-
-                await publishPing(roomId, {
-                    type: 'dir_updated',
-                    day: specificDay,
-                    alert: stateObj.lastSongAlert || null
-                });
-
-                return okStore;
+                return await fbPut(`${base}/director`, directorPayload);
             }
 
             async function pushSingerKeyUpdate(roomId, dayNum, songIdx, keyVal, songTitle, singerName) {
-                const memUrl = getMemberBinUrl(roomId, singerName);
-                const existing = (await readPersistentJson(memUrl)) || {};
-                const keyOverrides = existing.keyOverrides || {};
-                keyOverrides[`${dayNum}_${songIdx}`] = {
+                const base = getRoomBaseUrl(roomId);
+                const safeSinger = cleanKey(singerName || 'singer');
+                const overrideKey = `${dayNum}_${songIdx}`;
+                return await fbPatch(`${base}/members/${safeSinger}/keyOverrides/${overrideKey}`, {
                     day: Number(dayNum),
                     songIdx: Number(songIdx),
                     key: keyVal,
                     title: songTitle,
                     singer: singerName,
                     ts: Date.now()
-                };
-                const ok = await writePersistentJson(memUrl, {
-                    ...existing,
-                    member: singerName,
-                    deviceId: DEVICE_ID,
-                    keyOverrides,
-                    updatedAt: Date.now()
                 });
-                await publishPing(roomId, { type: 'singer_key', member: singerName, day: Number(dayNum) });
-                return ok;
             }
 
             async function pushMemberData(roomId, memberName, stateObj) {
                 if (!memberName) return false;
-                const memUrl = getMemberBinUrl(roomId, memberName);
-                const existing = (await readPersistentJson(memUrl)) || {};
-
-                const memberPayload = {
-                    ...existing,
+                const base = getRoomBaseUrl(roomId);
+                const safeMember = cleanKey(memberName);
+                const memberPatch = {
                     member: memberName,
                     deviceId: DEVICE_ID,
                     availability: stateObj.availability?.[memberName] || {},
-                    photo: stateObj.profilePhotos?.[memberName] || existing.photo || '',
+                    photo: stateObj.profilePhotos?.[memberName] || '',
                     updatedAt: Date.now()
                 };
-
-                const okStore = await writePersistentJson(memUrl, memberPayload);
-
-                const reg = (await readPersistentJson(getRegistryBinUrl(roomId))) || { members: [] };
-                if (!Array.isArray(reg.members)) reg.members = [];
-                if (!reg.members.includes(memberName)) {
-                    reg.members.push(memberName);
-                    await writePersistentJson(getRegistryBinUrl(roomId), { members: reg.members, updatedAt: Date.now() });
-                }
-
-                await publishPing(roomId, {
-                    type: 'member_updated',
-                    member: memberName
-                });
-
-                return okStore;
+                return await fbPatch(`${base}/members/${safeMember}`, memberPatch);
             }
 
             async function pullFullRoomState(roomId, currentState) {
                 try {
-                    const [dirDoc, regDoc] = await Promise.all([
-                        readPersistentJson(getDirectorBinUrl(roomId)),
-                        readPersistentJson(getRegistryBinUrl(roomId))
-                    ]);
+                    const roomData = await fbGet(getRoomBaseUrl(roomId));
+                    if (roomData === null) {
+                        const okPing = await pingConnection(roomId);
+                        return { connected: okPing, state: null };
+                    }
+
+                    const dirDoc = roomData.director || null;
+                    const membersObj = roomData.members || {};
 
                     const memberNames = new Set([
                         ...(currentState.musicians || []),
-                        ...((dirDoc && dirDoc.musicians) || []),
-                        ...((regDoc && regDoc.members) || [])
+                        ...((dirDoc && dirDoc.musicians) || [])
                     ]);
-
-                    const memberDocs = await Promise.all(
-                        [...memberNames].map(async (mName) => {
-                            const docData = await readPersistentJson(getMemberBinUrl(roomId, mName));
-                            return { mName, docData };
-                        })
-                    );
 
                     const mergedAvailability = { ...(currentState.availability || {}) };
                     const mergedPhotos = { ...(currentState.profilePhotos || {}) };
@@ -1352,11 +1284,13 @@
                         : JSON.parse(JSON.stringify(currentState.days || {}));
 
                     let maxTs = (dirDoc && dirDoc.updatedAt) || 0;
-                    let foundAnyMemberData = false;
 
-                    memberDocs.forEach(({ mName, docData }) => {
-                        if (!docData) return;
-                        foundAnyMemberData = true;
+                    Object.values(membersObj).forEach((docData) => {
+                        if (!docData || typeof docData !== 'object') return;
+                        const mName = docData.member;
+                        if (!mName) return;
+                        memberNames.add(mName);
+
                         if (docData.updatedAt && docData.updatedAt > maxTs) {
                             maxTs = docData.updatedAt;
                         }
@@ -1389,11 +1323,6 @@
                         });
                     }
 
-                    if (!dirDoc && !foundAnyMemberData) {
-                        const pingOk = await pingConnection(roomId);
-                        return { connected: pingOk, state: null };
-                    }
-
                     return {
                         connected: true,
                         state: {
@@ -1420,7 +1349,11 @@
                 }
             }
 
-            return { pushDirectorState, pushSingerKeyUpdate, pushMemberData, pullFullRoomState, pingConnection, getNtfyTopic };
+            function getStreamUrl(roomId) {
+                return `${getRoomBaseUrl(roomId)}.json`;
+            }
+
+            return { pushDirectorState, pushSingerKeyUpdate, pushMemberData, pullFullRoomState, pingConnection, getStreamUrl };
         })();
 
         // =========================================================
@@ -2358,25 +2291,18 @@
                 }
             };
 
-            // Suscripción instantánea por Server-Sent Events (SSE) para recibir cambios al segundo
+            // Suscripción nativa en tiempo real (SSE) directamente a tu Firebase Realtime Database
             try {
-                const topicUrl = `https://ntfy.sh/${CloudRelay.getNtfyTopic(currentRoomId)}/sse`;
-                liveEventSource = new EventSource(topicUrl);
+                liveEventSource = new EventSource(CloudRelay.getStreamUrl(currentRoomId));
                 liveEventSource.onopen = () => setSyncBadge('live', 'En vivo');
-                liveEventSource.onmessage = (ev) => {
+                liveEventSource.addEventListener('put', () => {
                     setSyncBadge('live', 'En vivo');
-                    try {
-                        const msg = JSON.parse(ev.data);
-                        if (msg && msg.event === 'message' && msg.message) {
-                            const payload = JSON.parse(msg.message);
-                            if (payload.senderId !== DEVICE_ID) {
-                                syncOnce();
-                            }
-                        }
-                    } catch (e) {
-                        syncOnce();
-                    }
-                };
+                    syncOnce();
+                });
+                liveEventSource.addEventListener('patch', () => {
+                    setSyncBadge('live', 'En vivo');
+                    syncOnce();
+                });
             } catch (e) {}
 
             syncOnce();
@@ -2384,7 +2310,7 @@
                 if (document.visibilityState === 'visible') {
                     syncOnce();
                 }
-            }, 3000);
+            }, 3500);
         }
 
         async function initFirebaseSync() {
