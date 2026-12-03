@@ -1297,15 +1297,15 @@
                         singer: singerName,
                         ts: Date.now()
                     }),
-                    fbPatch(`${base}/director/days/${Number(dayNum)}/songs/${Number(songIdx)}`, {
-                        key: keyVal
+                    fbPut(`${base}/director/days/${Number(dayNum)}/songs/${Number(songIdx)}/key`, keyVal),
+                    fbPatch(`${base}/members/${safeSinger}`, {
+                        member: singerName,
+                        updatedAt: Date.now()
                     })
                 ];
 
                 if (libKey) {
-                    reqs.push(fbPatch(`${base}/director/songLibrary/${libKey}/singerKeys`, {
-                        [singerName]: keyVal
-                    }));
+                    reqs.push(fbPut(`${base}/director/songLibrary/${libKey}/singerKeys/${cleanKey(singerName)}`, keyVal));
                 }
 
                 const patchObj = { updatedAt: Date.now() };
@@ -3560,12 +3560,10 @@
                         const selKey = card.querySelector('.singer-pick-key');
                         const acceptKeyBtn = card.querySelector('.btn-accept-song-key');
                         if (selKey && acceptKeyBtn) {
-                            acceptKeyBtn.addEventListener('click', async (e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
+                            const confirmAndSyncSongKey = async (closeAfterSave) => {
                                 const chosenKey = selKey.value;
                                 if (!chosenKey || chosenKey === 'Pendiente') {
-                                    showToast('Selecciona primero tu tono en la lista');
+                                    if (closeAfterSave) showToast('Selecciona primero tu tono en la lista');
                                     return;
                                 }
 
@@ -3582,23 +3580,51 @@
                                 dismissAlert(keyAlert.id);
                                 state.lastSongAlert = keyAlert;
 
-                                // 2. Cerrar ventana de Servicio y regresar de inmediato a la pestaña principal
-                                const modal = document.getElementById('view-setlist-modal');
-                                if (modal) {
-                                    modal.classList.add('hidden');
-                                    modal.classList.remove('flex');
-                                }
-                                setMainMenuOpen(false);
-                                renderCalendar();
-                                SoundEngine.playConfirm();
-                                showToast(`✓ Tono ${chosenKey} guardado y enviado al equipo`);
-
-                                // 3. Guardar en localStorage y enviar a Firebase para todos los celulares
                                 try {
                                     localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
                                 } catch (err) {}
+
+                                SoundEngine.playConfirm();
+
+                                // Revisar si este cantante aún tiene otra canción pendiente en este mismo día
+                                const remainingPendingForMe = (state.days[dayNum].songs || []).some(
+                                    s => (s.singer || '').trim().toLowerCase() === currentMe && (s.key || '').trim() === 'Pendiente'
+                                );
+
+                                if (closeAfterSave && !remainingPendingForMe) {
+                                    const modal = document.getElementById('view-setlist-modal');
+                                    if (modal) {
+                                        modal.classList.add('hidden');
+                                        modal.classList.remove('flex');
+                                    }
+                                    setMainMenuOpen(false);
+                                    renderCalendar();
+                                    showToast(`✓ Tono ${chosenKey} guardado y enviado al equipo`);
+                                } else {
+                                    renderCalendar();
+                                    if (closeAfterSave && remainingPendingForMe) {
+                                        openSetlistViewModal(dayNum);
+                                        showToast(`✓ Tono ${chosenKey} guardado. Elige el tono de tu siguiente canción`);
+                                    } else {
+                                        showToast(`Tono ${chosenKey} seleccionado — Toca Aceptar`);
+                                    }
+                                }
+
+                                // 2. Enviar directamente a Firebase para todos los celulares
                                 await CloudRelay.pushSingerKeyUpdate(currentRoomId, dayNum, idx, chosenKey, song.title, singerDisplay, keyAlert);
                                 lastSyncedHash = '';
+                            };
+
+                            selKey.addEventListener('change', () => {
+                                if (selKey.value && selKey.value !== 'Pendiente') {
+                                    confirmAndSyncSongKey(false);
+                                }
+                            });
+
+                            acceptKeyBtn.addEventListener('click', async (e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                await confirmAndSyncSongKey(true);
                             });
                         }
 
