@@ -8,9 +8,10 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Turno Worship">
-    <meta name="theme-color" content="#0E1015">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%231E294B'/%3E%3Cstop offset='55%25' stop-color='%230E1015'/%3E%3Cstop offset='100%25' stop-color='%23231D4B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' fill='url(%23bg)'/%3E%3Ctext x='256' y='326' fill='%23FAF8EC' font-family='Arial Rounded MT Bold, Inter, sans-serif' font-weight='900' font-size='215' letter-spacing='-8' text-anchor='middle'%3ETW%3C/text%3E%3C/svg%3E">
+    <meta name="theme-color" content="#112545">
+    <link rel="icon" type="image/svg+xml" id="favicon-app-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23112545'/%3E%3Ccircle cx='272' cy='264' r='178' fill='none' stroke='%23EAE9E4' stroke-width='18'/%3E%3Ccircle cx='272' cy='264' r='152' fill='none' stroke='%23EAE9E4' stroke-width='10'/%3E%3Ccircle cx='272' cy='264' r='54' fill='%23EAE9E4'/%3E%3Cline x1='156' y1='62' x2='196' y2='456' stroke='%23EAE9E4' stroke-width='14' stroke-linecap='round'/%3E%3Cline x1='208' y1='70' x2='108' y2='452' stroke='%23EAE9E4' stroke-width='14' stroke-linecap='round'/%3E%3Ctext x='266' y='278' fill='%23EF2323' font-family='Georgia, serif' font-style='italic' font-weight='bold' font-size='66' text-anchor='middle'%3ETurno%3C/text%3E%3Ctext x='272' y='298' fill='%23112545' font-family='Inter, sans-serif' font-weight='800' font-size='16' letter-spacing='2' text-anchor='middle'%3EWORSHIP%3C/text%3E%3C/svg%3E">
     <link rel="apple-touch-icon" id="apple-app-icon">
+    <link rel="manifest" id="pwa-manifest-link">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Variedad de tipografías editables para título y cuerpo -->
@@ -19,26 +20,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Inter:wght@500;600;700;800&family=Montserrat:wght@500;600;700;800&family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous">
     <!-- html2canvas para exportación limpia en alta resolución -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <!-- Firebase SDKs para sincronización en tiempo real entre todo el equipo -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        window.__firebaseModules = {
-            initializeApp,
-            getAuth,
-            signInAnonymously,
-            signInWithCustomToken,
-            onAuthStateChanged,
-            getFirestore,
-            doc,
-            getDoc,
-            setDoc,
-            onSnapshot
-        };
-        window.dispatchEvent(new Event('firebase-modules-ready'));
-    </script>
     <style>
         html, body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -908,6 +889,10 @@
                         </button>
                     </div>
                 </div>
+                <div>
+                    <span class="block text-xs font-bold uppercase tracking-wider text-[#9CA3AF] mb-1.5">Fotos del Equipo</span>
+                    <div id="team-members-photos-grid" class="grid grid-cols-2 gap-2 max-h-44 overflow-y-auto pr-1"></div>
+                </div>
                 <button type="button" id="btn-copy-room-link" class="w-full bg-white/10 hover:bg-white/15 text-white text-xs font-extrabold py-3 rounded-xl border border-white/10 cursor-pointer">
                     Copiar Enlace para el Equipo
                 </button>
@@ -947,7 +932,7 @@
     <!-- LÓGICA DE APLICACIÓN, SINCRONIZACIÓN Y GENERACIÓN DE PNG  -->
     <!-- ========================================================= -->
     <script>
-        // Generar ícono Apple Touch Icon PNG con iniciales TW sobre el fondo azul-morado oscuro degradado de la app
+        // Generar ícono Apple Touch Icon PNG + Manifiesto PWA con la tarola, baquetas y "Turno WORSHIP"
         (function generateAppleTouchIcon() {
             try {
                 const canvas = document.createElement('canvas');
@@ -956,46 +941,104 @@
                 const ctx = canvas.getContext('2d');
                 if (!ctx) return;
 
-                // Fondo degradado oscuro azul-morado igual al de la aplicación
-                const baseGrad = ctx.createLinearGradient(0, 0, 512, 512);
-                baseGrad.addColorStop(0, '#131722');
-                baseGrad.addColorStop(0.55, '#0E1015');
-                baseGrad.addColorStop(1, '#1A1635');
-                ctx.fillStyle = baseGrad;
+                // Fondo azul marino #112545
+                ctx.fillStyle = '#112545';
                 ctx.fillRect(0, 0, 512, 512);
 
-                // Destello azul eléctrico superior derecho
-                const blueGlow = ctx.createRadialGradient(410, 70, 10, 410, 70, 320);
-                blueGlow.addColorStop(0, 'rgba(47, 128, 237, 0.34)');
-                blueGlow.addColorStop(1, 'rgba(47, 128, 237, 0)');
-                ctx.fillStyle = blueGlow;
-                ctx.fillRect(0, 0, 512, 512);
+                const cx = 272;
+                const cy = 264;
+                const cream = '#EAE9E4';
 
-                // Destello morado índigo inferior izquierdo
-                const purpleGlow = ctx.createRadialGradient(90, 445, 10, 90, 445, 320);
-                purpleGlow.addColorStop(0, 'rgba(79, 70, 229, 0.32)');
-                purpleGlow.addColorStop(1, 'rgba(79, 70, 229, 0)');
-                ctx.fillStyle = purpleGlow;
-                ctx.fillRect(0, 0, 512, 512);
+                // Aro exterior e interior de tarola
+                ctx.strokeStyle = cream;
+                ctx.lineWidth = 18;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 178, 0, Math.PI * 2);
+                ctx.stroke();
 
-                // Sombra suave detrás de las letras TW
-                ctx.save();
-                ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
-                ctx.shadowBlur = 20;
-                ctx.shadowOffsetY = 8;
-                ctx.fillStyle = '#FAF8EC';
-                ctx.font = '900 212px "Plus Jakarta Sans", "Inter", "Arial Rounded MT Bold", sans-serif';
+                ctx.lineWidth = 10;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 152, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Tensores alrededor del aro
+                for (let i = 0; i < 8; i++) {
+                    const ang = (i * Math.PI) / 4;
+                    const lx = cx + Math.cos(ang) * 188;
+                    const ly = cy + Math.sin(ang) * 188;
+                    ctx.fillStyle = cream;
+                    ctx.beginPath();
+                    ctx.arc(lx, ly, 10, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Círculo central crema
+                ctx.fillStyle = cream;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 54, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Baquetas cruzadas
+                function drawStick(x1, y1, x2, y2) {
+                    ctx.strokeStyle = '#112545';
+                    ctx.lineWidth = 22;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y1);
+                    ctx.lineTo(x2, y2);
+                    ctx.stroke();
+
+                    ctx.strokeStyle = cream;
+                    ctx.lineWidth = 13;
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y1);
+                    ctx.lineTo(x2, y2);
+                    ctx.stroke();
+
+                    ctx.fillStyle = cream;
+                    ctx.beginPath();
+                    ctx.arc(x1, y1, 11, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                drawStick(156, 62, 196, 456);
+                drawStick(208, 70, 108, 452);
+
+                // Texto "Turno" en rojo cursivo
+                ctx.fillStyle = '#EF2323';
+                ctx.font = 'italic bold 66px Georgia, serif';
                 ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText('TW', 256, 266);
-                ctx.restore();
+                ctx.textBaseline = 'alphabetic';
+                ctx.fillText('Turno', cx - 6, cy + 14);
 
+                // Texto "WORSHIP" debajo
+                ctx.fillStyle = '#112545';
+                ctx.font = '800 16px "Plus Jakarta Sans", "Inter", sans-serif';
+                ctx.fillText('WORSHIP', cx, cy + 34);
+
+                const iconDataUrl = canvas.toDataURL('image/png');
                 const appleLink = document.getElementById('apple-app-icon');
-                if (appleLink) appleLink.href = canvas.toDataURL('image/png');
+                const favLink = document.getElementById('favicon-app-icon');
+                if (appleLink) appleLink.href = iconDataUrl;
+                if (favLink) favLink.href = iconDataUrl;
+
+                const manifestData = {
+                    name: 'Turno Worship — Rol de Músicos',
+                    short_name: 'Turno Worship',
+                    start_url: './',
+                    display: 'standalone',
+                    background_color: '#112545',
+                    theme_color: '#112545',
+                    icons: [
+                        { src: iconDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
+                const manifestLink = document.getElementById('pwa-manifest-link');
+                if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
             } catch (e) {}
         })();
 
-        // Registrar Service Worker ligero en memoria para notificaciones del sistema
+        // Registrar Service Worker ligero en memoria para notificaciones del sistema en pantalla bloqueada
         if ('serviceWorker' in navigator) {
             try {
                 const swCode = `
@@ -1005,7 +1048,7 @@
                         e.notification.close();
                         e.waitUntil(self.clients.matchAll({ type: 'window' }).then(list => {
                             if (list.length > 0) return list[0].focus();
-                            return self.clients.openWindow('/');
+                            return self.clients.openWindow('./');
                         }));
                     });
                 `;
@@ -1226,17 +1269,18 @@
                     menuVerse: stateObj.menuVerse,
                     lastSongAlert: stateObj.lastSongAlert || null,
                     songLibrary: stateObj.songLibrary || {},
+                    profilePhotos: stateObj.profilePhotos || {},
                     claimedDevicesOverride: stateObj.claimedDevices || {},
                     updatedAt: Date.now()
                 };
                 return await fbPut(`${base}/director`, directorPayload);
             }
 
-            async function pushSingerKeyUpdate(roomId, dayNum, songIdx, keyVal, songTitle, singerName) {
+            async function pushSingerKeyUpdate(roomId, dayNum, songIdx, keyVal, songTitle, singerName, newGlobalAlert = null) {
                 const base = getRoomBaseUrl(roomId);
                 const safeSinger = cleanKey(singerName || 'singer');
                 const overrideKey = `${dayNum}_${songIdx}`;
-                return await fbPatch(`${base}/members/${safeSinger}/keyOverrides/${overrideKey}`, {
+                const ok1 = await fbPatch(`${base}/members/${safeSinger}/keyOverrides/${overrideKey}`, {
                     day: Number(dayNum),
                     songIdx: Number(songIdx),
                     key: keyVal,
@@ -1244,20 +1288,32 @@
                     singer: singerName,
                     ts: Date.now()
                 });
+                if (newGlobalAlert) {
+                    await fbPatch(`${base}/director`, {
+                        lastSongAlert: newGlobalAlert,
+                        updatedAt: Date.now()
+                    });
+                }
+                return ok1;
             }
 
             async function pushMemberData(roomId, memberName, stateObj) {
                 if (!memberName) return false;
                 const base = getRoomBaseUrl(roomId);
                 const safeMember = cleanKey(memberName);
+                const photoVal = stateObj.profilePhotos?.[memberName] || '';
                 const memberPatch = {
                     member: memberName,
                     deviceId: DEVICE_ID,
                     availability: stateObj.availability?.[memberName] || {},
-                    photo: stateObj.profilePhotos?.[memberName] || '',
+                    photo: photoVal,
                     updatedAt: Date.now()
                 };
-                return await fbPatch(`${base}/members/${safeMember}`, memberPatch);
+                const ok = await fbPatch(`${base}/members/${safeMember}`, memberPatch);
+                if (photoVal) {
+                    await fbPatch(`${base}/director/profilePhotos`, { [memberName]: photoVal });
+                }
+                return ok;
             }
 
             async function pullFullRoomState(roomId, currentState) {
@@ -1277,7 +1333,10 @@
                     ]);
 
                     const mergedAvailability = { ...(currentState.availability || {}) };
-                    const mergedPhotos = { ...(currentState.profilePhotos || {}) };
+                    const mergedPhotos = {
+                        ...(currentState.profilePhotos || {}),
+                        ...((dirDoc && dirDoc.profilePhotos) || {})
+                    };
                     const mergedClaimed = { ...(currentState.claimedDevices || {}) };
                     const mergedDays = dirDoc && dirDoc.days
                         ? JSON.parse(JSON.stringify(dirDoc.days))
@@ -1357,9 +1416,7 @@
         })();
 
         // =========================================================
-        // MOTOR DE SONIDOS CON DESBLOQUEO FIABLE Y GUITARRA WORSHIP
-        // =========================================================
-        // MOTOR DE SONIDOS CON DESBLOQUEO FIABLE Y REDOBLE DE BATERÍA
+        // MOTOR DE SONIDOS CON BASE DE BATERÍA WORSHIP DE 2 SEGUNDOS
         // =========================================================
         const SoundEngine = (() => {
             let ctx = null;
@@ -1376,7 +1433,6 @@
                 return ctx;
             }
 
-            // Desbloquear audio inmediatamente en cualquier gesto del usuario (iOS / Android / Desktop)
             function unlockAudio() {
                 const audio = ensureContext();
                 if (!audio) return;
@@ -1478,95 +1534,116 @@
                 else run();
             }
 
-            // Guitarra eléctrica ambient worship con arpegio de exactamente 2 segundos y reverb cristalina
+            // Base de batería worship (bombo, tarola con reverb ambient, hi-hat y crash) de exactamente 2.0 segundos
             function playDrumRoll() {
                 const audio = ensureContext();
                 if (!audio) return;
                 const run = () => {
                     const now = audio.currentTime;
 
-                    // Impulso de reverb ambient worship ajustado para una cola total limpia de 2.0 segundos
-                    const reverbLen = Math.floor(audio.sampleRate * 1.45);
+                    // Reverb ambient worship para tarola y crash
+                    const reverbLen = Math.floor(audio.sampleRate * 1.15);
                     const impulse = audio.createBuffer(2, reverbLen, audio.sampleRate);
                     for (let ch = 0; ch < 2; ch++) {
                         const chData = impulse.getChannelData(ch);
                         for (let i = 0; i < reverbLen; i++) {
-                            chData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / reverbLen, 2.8);
+                            chData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / reverbLen, 3.0);
                         }
                     }
                     const convolver = audio.createConvolver();
                     convolver.buffer = impulse;
+                    const revGain = audio.createGain();
+                    revGain.gain.setValueAtTime(0.38, now);
+                    revGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.0);
+                    convolver.connect(revGain);
+                    revGain.connect(audio.destination);
 
-                    const wetGain = audio.createGain();
-                    wetGain.gain.setValueAtTime(0.58, now);
-                    wetGain.gain.setValueAtTime(0.58, now + 1.65);
-                    wetGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.0);
+                    // Bombo (Kick) profundo worship
+                    const triggerKick = (t) => {
+                        const osc = audio.createOscillator();
+                        const gain = audio.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(138, t);
+                        osc.frequency.exponentialRampToValueAtTime(42, t + 0.18);
+                        gain.gain.setValueAtTime(0.85, t);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+                        osc.connect(gain);
+                        gain.connect(audio.destination);
+                        osc.start(t);
+                        osc.stop(t + 0.3);
+                    };
 
-                    const dryGain = audio.createGain();
-                    dryGain.gain.setValueAtTime(0.48, now);
-                    dryGain.gain.setValueAtTime(0.48, now + 1.65);
-                    dryGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.0);
+                    // Tarola (Snare) con cuerpo y reverb worship
+                    const triggerSnare = (t) => {
+                        const osc = audio.createOscillator();
+                        const oscGain = audio.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(195, t);
+                        osc.frequency.exponentialRampToValueAtTime(92, t + 0.14);
+                        oscGain.gain.setValueAtTime(0.55, t);
+                        oscGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+                        osc.connect(oscGain);
+                        oscGain.connect(audio.destination);
+                        osc.start(t);
+                        osc.stop(t + 0.22);
 
-                    // Delay corto punteado worship
-                    const delay = audio.createDelay();
-                    delay.delayTime.setValueAtTime(0.24, now);
-                    const feedback = audio.createGain();
-                    feedback.gain.setValueAtTime(0.28, now);
-                    delay.connect(feedback);
-                    feedback.connect(delay);
-
-                    convolver.connect(wetGain);
-                    delay.connect(convolver);
-                    wetGain.connect(audio.destination);
-                    dryGain.connect(audio.destination);
-
-                    // Arpegio limpio de guitarra eléctrica worship (duración total 2.0s)
-                    const arpeggioNotes = [
-                        { freq: 261.63, time: 0.00, dur: 1.15 }, // C4
-                        { freq: 392.00, time: 0.13, dur: 1.15 }, // G4
-                        { freq: 587.33, time: 0.26, dur: 1.20 }, // D5
-                        { freq: 659.25, time: 0.39, dur: 1.25 }, // E5
-                        { freq: 783.99, time: 0.54, dur: 1.42 }  // G5 (cola hasta 1.96s)
-                    ];
-
-                    arpeggioNotes.forEach(note => {
-                        const t = now + note.time;
-
-                        const osc1 = audio.createOscillator();
-                        const osc2 = audio.createOscillator();
-                        osc1.type = 'triangle';
-                        osc2.type = 'sine';
-                        osc1.frequency.setValueAtTime(note.freq, t);
-                        osc2.frequency.setValueAtTime(note.freq * 2, t);
-
+                        const bufferSize = Math.floor(audio.sampleRate * 0.36);
+                        const buffer = audio.createBuffer(1, bufferSize, audio.sampleRate);
+                        const data = buffer.getChannelData(0);
+                        for (let i = 0; i < bufferSize; i++) {
+                            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audio.sampleRate * 0.11));
+                        }
+                        const noise = audio.createBufferSource();
+                        noise.buffer = buffer;
                         const filter = audio.createBiquadFilter();
-                        filter.type = 'lowpass';
-                        filter.frequency.setValueAtTime(note.freq * 5.2, t);
-                        filter.frequency.exponentialRampToValueAtTime(note.freq * 1.5, t + note.dur);
-                        filter.Q.setValueAtTime(1.8, t);
+                        filter.type = 'bandpass';
+                        filter.frequency.value = 1800;
+                        const nGain = audio.createGain();
+                        nGain.gain.setValueAtTime(0.62, t);
+                        nGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
+                        noise.connect(filter);
+                        filter.connect(nGain);
+                        nGain.connect(audio.destination);
+                        nGain.connect(convolver);
+                        noise.start(t);
+                    };
 
-                        const noteGain = audio.createGain();
-                        noteGain.gain.setValueAtTime(0.0001, t);
-                        noteGain.gain.linearRampToValueAtTime(0.12, t + 0.016);
-                        noteGain.gain.exponentialRampToValueAtTime(0.0001, t + note.dur);
+                    // Hi-hat y platillo crash suave
+                    const triggerHat = (t, dur = 0.08, vol = 0.18) => {
+                        const bufferSize = Math.floor(audio.sampleRate * dur);
+                        const buffer = audio.createBuffer(1, bufferSize, audio.sampleRate);
+                        const data = buffer.getChannelData(0);
+                        for (let i = 0; i < bufferSize; i++) {
+                            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+                        }
+                        const src = audio.createBufferSource();
+                        src.buffer = buffer;
+                        const hp = audio.createBiquadFilter();
+                        hp.type = 'highpass';
+                        hp.frequency.value = 6500;
+                        const g = audio.createGain();
+                        g.gain.setValueAtTime(vol, t);
+                        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+                        src.connect(hp);
+                        hp.connect(g);
+                        g.connect(audio.destination);
+                        if (dur > 0.2) g.connect(convolver);
+                        src.start(t);
+                    };
 
-                        const harmonicGain = audio.createGain();
-                        harmonicGain.gain.setValueAtTime(0.28, t);
-
-                        osc1.connect(filter);
-                        osc2.connect(harmonicGain);
-                        harmonicGain.connect(filter);
-                        filter.connect(noteGain);
-
-                        noteGain.connect(dryGain);
-                        noteGain.connect(convolver);
-                        noteGain.connect(delay);
-
-                        osc1.start(t);
-                        osc2.start(t);
-                        osc1.stop(t + note.dur + 0.02);
-                        osc2.stop(t + note.dur + 0.02);
-                    });
+                    // Groove de batería worship de 2.0 segundos exactos
+                    triggerKick(now + 0.00);
+                    triggerHat(now + 0.00, 0.45, 0.26);
+                    triggerHat(now + 0.25, 0.08, 0.16);
+                    triggerSnare(now + 0.50);
+                    triggerHat(now + 0.50, 0.09, 0.18);
+                    triggerKick(now + 0.75);
+                    triggerHat(now + 0.75, 0.08, 0.16);
+                    triggerKick(now + 1.00);
+                    triggerHat(now + 1.00, 0.09, 0.18);
+                    triggerHat(now + 1.25, 0.08, 0.16);
+                    triggerSnare(now + 1.50);
+                    triggerHat(now + 1.50, 0.48, 0.28);
                 };
                 if (audio.state === 'suspended') audio.resume().then(run).catch(() => {});
                 else run();
@@ -1599,7 +1676,7 @@
                 } catch (e) {}
             }
 
-            // 2. Sincronización multi-dispositivo en Netlify (paquetes ligeros garantizados)
+            // 2. Sincronización multi-dispositivo en Firebase Realtime Database
             try {
                 let okDir = false;
                 let okMem = false;
@@ -2120,6 +2197,25 @@
                 }
             }
         }
+
+        function renderTeamMembersPhotosGrid() {
+            const box = document.getElementById('team-members-photos-grid');
+            if (!box) return;
+            const list = state.musicians || DEFAULT_MUSICIANS;
+            box.innerHTML = list.map(name => {
+                const photo = state.profilePhotos?.[name];
+                const avatar = photo
+                    ? `<img src="${photo}" alt="${name}" class="w-8 h-8 rounded-full object-cover border border-[#2F80ED]/60 shrink-0">`
+                    : `<span class="w-8 h-8 rounded-full bg-[#171C28] border border-white/15 flex items-center justify-center text-[11px] font-extrabold text-[#60A5FA] shrink-0">${name.slice(0, 2).toUpperCase()}</span>`;
+                return `
+                    <div class="flex items-center gap-2 bg-[#0E1015] border border-white/10 rounded-xl px-2.5 py-2">
+                        ${avatar}
+                        <span class="text-xs font-bold text-white truncate">${name}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
         function updateResponsiveScale() {
             const viewport = document.getElementById('canvas-viewport');
             const wrapper = document.getElementById('scale-wrapper');
@@ -2319,68 +2415,30 @@
                 currentRoomId = urlSala.trim();
                 localStorage.setItem('turno_worship_room_id', currentRoomId);
             }
-
-            if (!window.__firebaseModules || typeof __firebase_config === 'undefined') {
-                startCloudRelayPolling();
-                return;
-            }
-            try {
-                const { initializeApp, getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, getFirestore, doc, onSnapshot } = window.__firebaseModules;
-                const firebaseConfig = JSON.parse(__firebase_config);
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-
-                onAuthStateChanged(auth, (user) => {
-                    currentUser = user;
-                    const uidEl = document.getElementById('display-user-uid');
-                    if (uidEl && user) uidEl.textContent = user.uid;
-
-                    if (user && db) {
-                        const appId = typeof __app_id !== 'undefined' ? __app_id : 'turno-worship-app';
-                        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'schedules', currentRoomId);
-                        if (unsubscribeRoom) unsubscribeRoom();
-                        unsubscribeRoom = onSnapshot(roomRef, (snap) => {
-                            setSyncBadge('live', 'En vivo');
-                            if (snap.exists()) {
-                                applyIncomingRemoteState(snap.data());
-                            } else {
-                                saveState();
-                            }
-                        }, () => {
-                            startCloudRelayPolling();
-                        });
-                    }
-                });
-            } catch (e) {
-                startCloudRelayPolling();
-            }
+            startCloudRelayPolling();
         }
 
-        function triggerSystemPushNotification(title, body) {
+        function triggerSystemPushNotification(title, body, alertTag) {
             if (!('Notification' in window) || Notification.permission !== 'granted') return;
             try {
+                const iconUrl = document.getElementById('apple-app-icon')?.href || undefined;
                 if (navigator.serviceWorker && navigator.serviceWorker.ready) {
                     navigator.serviceWorker.ready.then(reg => {
                         if (reg && reg.showNotification) {
                             reg.showNotification(title, {
                                 body,
-                                icon: document.getElementById('apple-app-icon')?.href || undefined,
-                                vibrate: [150, 70, 150, 70, 250],
-                                tag: 'turno-worship-alert'
+                                icon: iconUrl,
+                                badge: iconUrl,
+                                vibrate: [180, 80, 180, 80, 260],
+                                tag: alertTag || 'turno-worship-alert',
+                                renotify: false
                             });
                         } else {
-                            new Notification(title, { body });
+                            new Notification(title, { body, icon: iconUrl, tag: alertTag });
                         }
-                    }).catch(() => new Notification(title, { body }));
+                    }).catch(() => new Notification(title, { body, icon: iconUrl, tag: alertTag }));
                 } else {
-                    new Notification(title, { body });
+                    new Notification(title, { body, icon: iconUrl, tag: alertTag });
                 }
             } catch (e) {}
         }
@@ -2420,7 +2478,7 @@
             const currentMe = (selectedMusicianForAvail || '').trim().toLowerCase();
             let activeAlert = null;
 
-            // 1. Revisar si hay canción nueva agregada o notificación global/semanal no leída
+            // 1. Revisar si hay canción nueva, tono confirmado o notificación global no leída
             if (state.lastSongAlert && !dismissedAlertIds.has(state.lastSongAlert.id)) {
                 const alertObj = state.lastSongAlert;
                 const targets = Array.isArray(alertObj.targetMembers) ? alertObj.targetMembers.map(t => String(t).trim().toLowerCase()) : null;
@@ -2459,12 +2517,12 @@
                 textEl.textContent = activeAlert.message;
                 banner.classList.remove('hidden');
 
-                // Reproducir arpegio de guitarra eléctrica worship y disparar notificación nativa al recibir nueva alerta
+                // Reproducir base de batería worship de 2 segundos y disparar notificación nativa al celular
                 if (lastPlayedAlertId !== activeAlert.id) {
                     lastPlayedAlertId = activeAlert.id;
                     try { localStorage.setItem('turno_worship_last_played_alert_v1', activeAlert.id); } catch (e) {}
                     SoundEngine.playDrumRoll();
-                    triggerSystemPushNotification('Turno Worship', activeAlert.message);
+                    triggerSystemPushNotification('Turno Worship', activeAlert.message, activeAlert.id);
                 }
             } else {
                 banner.classList.add('hidden');
@@ -2606,8 +2664,10 @@
             document.getElementById('btn-share-team').addEventListener('click', () => {
                 const roomInp = document.getElementById('input-room-code');
                 if (roomInp) roomInp.value = currentRoomId;
+                renderTeamMembersPhotosGrid();
                 document.getElementById('team-modal').classList.remove('hidden');
                 document.getElementById('team-modal').classList.add('flex');
+                forceSyncNow().then(() => renderTeamMembersPhotosGrid());
             });
             document.getElementById('btn-close-team-modal').addEventListener('click', () => {
                 document.getElementById('team-modal').classList.add('hidden');
@@ -3144,8 +3204,12 @@
             document.getElementById('btn-enable-push').addEventListener('click', async () => {
                 if ('Notification' in window) {
                     const perm = await Notification.requestPermission();
-                    if (perm === 'granted') showToast('Notificaciones activadas en este dispositivo');
-                    else showToast('Permiso de notificaciones bloqueado en el navegador');
+                    if (perm === 'granted') {
+                        SoundEngine.playDrumRoll();
+                        showToast('Notificaciones activadas en este dispositivo');
+                    } else {
+                        showToast('Permiso de notificaciones bloqueado en el navegador');
+                    }
                 }
             });
 
@@ -3406,17 +3470,19 @@
                     if (!val) return '';
                     const bg = state.roleColors?.[r.k] || '#2F80ED';
                     const txt = getContrastTextColor(bg);
-                    const firstPerson = val.split(',')[0].trim();
-                    const photo = state.profilePhotos?.[firstPerson];
-                    const avatarHtml = photo
-                        ? `<img src="${photo}" alt="" class="w-5 h-5 rounded-full object-cover border border-white/20">`
-                        : '';
+                    const peopleChips = val.split(',').map(p => p.trim()).filter(Boolean).map(person => {
+                        const photo = state.profilePhotos?.[person];
+                        const avatarHtml = photo
+                            ? `<img src="${photo}" alt="" class="w-5 h-5 rounded-full object-cover border border-white/25">`
+                            : '';
+                        return `<span class="inline-flex items-center gap-1">${avatarHtml}<span>${person}</span></span>`;
+                    }).join('<span class="text-white/40">, </span>');
                     return `
-                        <div class="flex items-center justify-between py-1 border-b border-white/5 last:border-b-0">
-                            <span class="inline-flex items-center gap-2 text-xs text-[#9CA3AF] font-semibold">
+                        <div class="flex items-center justify-between gap-2 py-1 border-b border-white/5 last:border-b-0">
+                            <span class="inline-flex items-center gap-2 text-xs text-[#9CA3AF] font-semibold shrink-0">
                                 <span class="role-badge" style="background-color:${bg};color:${txt};">${r.k}</span>${r.name}
                             </span>
-                            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-white">${avatarHtml}${val}</span>
+                            <span class="inline-flex items-center justify-end flex-wrap gap-1 text-xs font-extrabold text-white">${peopleChips}</span>
                         </div>
                     `;
                 }).join('');
@@ -3437,10 +3503,15 @@
                         card.className = 'bg-[#0E1015] border border-white/10 rounded-xl p-3.5 space-y-2';
 
                         const keyControlHtml = isMySong
-                            ? `<select data-song-idx="${idx}" class="singer-pick-key bg-[#171C28] border border-[#2F80ED] rounded-lg px-2.5 py-1 text-xs font-extrabold text-white focus:outline-none cursor-pointer">
-                                    ${song.key === 'Pendiente' ? `<option value="Pendiente" selected>Pendiente (Elige tu tono)</option>` : ''}
-                                    ${CHROMATIC_KEYS.map(k => `<option value="${k}" ${k === song.key ? 'selected' : ''}>${k}</option>`).join('')}
-                               </select>`
+                            ? `<div class="flex flex-col items-end gap-1.5">
+                                    <select data-song-idx="${idx}" class="singer-pick-key bg-[#171C28] border border-[#2F80ED] rounded-lg px-2.5 py-1 text-xs font-extrabold text-white focus:outline-none cursor-pointer">
+                                        ${song.key === 'Pendiente' ? `<option value="Pendiente" selected>Pendiente (Elige tu tono)</option>` : ''}
+                                        ${CHROMATIC_KEYS.map(k => `<option value="${k}" ${k === song.key ? 'selected' : ''}>${k}</option>`).join('')}
+                                    </select>
+                                    <button type="button" data-song-idx="${idx}" class="btn-accept-song-key bg-[#2F80ED] hover:bg-[#3B8BF5] active:scale-95 text-white text-[11px] font-extrabold px-3 py-1 rounded-lg shadow transition cursor-pointer">
+                                        Aceptar
+                                    </button>
+                               </div>`
                             : `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${song.key === 'Pendiente' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-white/10 text-white'}">${song.key || 'Original'}</span>`;
 
                         card.innerHTML = `
@@ -3458,15 +3529,36 @@
                         `;
 
                         const selKey = card.querySelector('.singer-pick-key');
-                        if (selKey) {
-                            selKey.addEventListener('change', (e) => {
-                                const chosenKey = e.target.value;
+                        const acceptKeyBtn = card.querySelector('.btn-accept-song-key');
+                        if (selKey && acceptKeyBtn) {
+                            acceptKeyBtn.addEventListener('click', async () => {
+                                const chosenKey = selKey.value;
+                                if (!chosenKey || chosenKey === 'Pendiente') {
+                                    showToast('Selecciona primero tu tono en la lista');
+                                    return;
+                                }
                                 state.days[dayNum].songs[idx].key = chosenKey;
                                 recordSongsInLibrary([state.days[dayNum].songs[idx]]);
-                                saveState();
-                                CloudRelay.pushSingerKeyUpdate(currentRoomId, dayNum, idx, chosenKey, song.title, song.singer);
+                                const singerDisplay = selectedMusicianForAvail || song.singer || 'El cantante';
+                                const keyAlert = {
+                                    id: `key-${dayNum}-${idx}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                                    day: dayNum,
+                                    targetMembers: null,
+                                    message: `🎵 ${singerDisplay} ya confirmó el tono (${chosenKey}) para "${song.title}" (${dow} ${dayNum}).`
+                                };
+                                dismissAlert(keyAlert.id);
+                                state.lastSongAlert = keyAlert;
+                                acceptKeyBtn.textContent = 'Guardando...';
+                                acceptKeyBtn.disabled = true;
+                                await saveState();
+                                await CloudRelay.pushSingerKeyUpdate(currentRoomId, dayNum, idx, chosenKey, song.title, singerDisplay, keyAlert);
                                 SoundEngine.playConfirm();
-                                showToast(`Tono guardado: ${chosenKey}`);
+                                acceptKeyBtn.textContent = '✓ Guardado';
+                                showToast(`Tono ${chosenKey} confirmado y notificado al equipo`);
+                                setTimeout(() => {
+                                    acceptKeyBtn.textContent = 'Aceptar';
+                                    acceptKeyBtn.disabled = false;
+                                }, 1400);
                             });
                         }
 
@@ -3480,6 +3572,14 @@
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
             }
+        }
+
+        function dismissAlert(alertId) {
+            if (!alertId) return;
+            dismissedAlertIds.add(alertId);
+            try {
+                localStorage.setItem('turno_worship_dismissed_alerts_v1', JSON.stringify([...dismissedAlertIds]));
+            } catch (e) {}
         }
 
         function renderAvailabilityModal() {
