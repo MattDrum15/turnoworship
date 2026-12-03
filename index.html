@@ -538,7 +538,7 @@
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- Área Principal: Vista Única del Calendario a Pantalla Completa -->
-    <main id="main-workspace" style="touch-action: none;" class="flex-1 flex items-center justify-center p-0 w-full h-full overflow-hidden relative select-none">
+    <main id="main-workspace" class="flex-1 flex items-center justify-center p-0 w-full h-full overflow-hidden relative select-none">
         
         <!-- Indicador Pull-to-Refresh (Deslizar hacia abajo para recargar desde Firebase) -->
         <div id="pull-to-refresh-indicator" class="pointer-events-none fixed top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 bg-[#171C28]/95 backdrop-blur-md border border-[#2F80ED]/60 text-white text-xs font-extrabold px-4 py-2.5 rounded-full shadow-2xl opacity-0 -translate-y-16 transition-all duration-200">
@@ -547,7 +547,7 @@
         </div>
 
         <!-- Contenedor Responsivo con Escalado Automático del Lienzo 9:16 -->
-        <div id="canvas-viewport" style="touch-action: none;" class="w-full h-full flex justify-center items-center overflow-hidden">
+        <div id="canvas-viewport" class="w-full h-full flex justify-center items-center overflow-hidden">
             <div id="scale-wrapper" class="origin-center">
                 
                 <!-- ========================================================= -->
@@ -2592,6 +2592,58 @@
             renderMenuVerseUI();
             applyAdminModeUI();
             checkSongAlertBanner();
+            updateResponsiveScale();
+
+            window.addEventListener('resize', updateResponsiveScale);
+            window.addEventListener('orientationchange', () => {
+                setTimeout(updateResponsiveScale, 120);
+                setTimeout(updateResponsiveScale, 350);
+            });
+
+            // Abrir menú principal desde el botón ☰ o desde la foto de perfil superior izquierda
+            document.getElementById('btn-toggle-menu')?.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setMainMenuOpen(true);
+            });
+            document.getElementById('btn-header-avatar')?.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setMainMenuOpen(true);
+            });
+
+            // Recuadro grande la primera vez para pedir permiso de notificaciones
+            const firstNotifModal = document.getElementById('first-time-notif-modal');
+            const notifPromptHandled = localStorage.getItem('turno_worship_notif_prompt_done_v1') === '1';
+            const alreadyGranted = ('Notification' in window) && Notification.permission === 'granted';
+            if (firstNotifModal && !notifPromptHandled && !alreadyGranted) {
+                firstNotifModal.classList.remove('hidden');
+                firstNotifModal.classList.add('flex');
+            }
+            document.getElementById('btn-grant-initial-notif')?.addEventListener('click', async () => {
+                localStorage.setItem('turno_worship_notif_prompt_done_v1', '1');
+                if (firstNotifModal) {
+                    firstNotifModal.classList.add('hidden');
+                    firstNotifModal.classList.remove('flex');
+                }
+                if ('Notification' in window) {
+                    try {
+                        const perm = await Notification.requestPermission();
+                        if (perm === 'granted') {
+                            SoundEngine.playDrumRoll();
+                            showToast('Notificaciones activadas en este dispositivo');
+                        }
+                    } catch (e) {}
+                }
+            });
+            document.getElementById('btn-skip-initial-notif')?.addEventListener('click', () => {
+                localStorage.setItem('turno_worship_notif_prompt_done_v1', '1');
+                if (firstNotifModal) {
+                    firstNotifModal.classList.add('hidden');
+                    firstNotifModal.classList.remove('flex');
+                }
+            });
+
             // Movimiento vertical elástico suave, Pull-to-Refresh y feedback táctil al deslizar sobre los días
             const mainWorkspaceEl = document.getElementById('main-workspace');
             const scaleWrapperEl = document.getElementById('scale-wrapper');
@@ -2599,14 +2651,18 @@
             const ptrSpinner = document.getElementById('ptr-spinner');
             const ptrLabel = document.getElementById('ptr-label');
             let touchStartY = 0;
+            let touchStartX = 0;
             let pullDistance = 0;
+            let isPullGesture = false;
             let isRefreshing = false;
             let lastHoveredCard = null;
             if (mainWorkspaceEl && scaleWrapperEl) {
                 mainWorkspaceEl.addEventListener('touchstart', (e) => {
                     if (e.touches.length === 1 && !isRefreshing) {
                         touchStartY = e.touches[0].clientY;
+                        touchStartX = e.touches[0].clientX;
                         pullDistance = 0;
+                        isPullGesture = false;
                     }
                 }, { passive: true });
 
@@ -2614,6 +2670,15 @@
                     if (e.touches.length !== 1 || isRefreshing) return;
                     const touch = e.touches[0];
                     const deltaY = touch.clientY - touchStartY;
+                    const deltaX = Math.abs(touch.clientX - touchStartX);
+
+                    // Solo activar arrastre si el dedo realmente se movió más de 12px verticalmente (no bloquear toques simples)
+                    if (!isPullGesture && Math.abs(deltaY) > 12 && Math.abs(deltaY) > deltaX) {
+                        isPullGesture = true;
+                    }
+                    if (!isPullGesture) return;
+
+                    if (e.cancelable) e.preventDefault();
                     pullDistance = deltaY;
                     const dampedY = deltaY > 0
                         ? Math.min(84, deltaY * 0.42)
@@ -2642,7 +2707,7 @@
                         }
                         lastHoveredCard = card;
                     }
-                }, { passive: true });
+                }, { passive: false });
 
                 const resetTouchMotion = async () => {
                     if (lastHoveredCard) {
@@ -2650,7 +2715,7 @@
                         lastHoveredCard = null;
                     }
 
-                    if (pullDistance > 65 && !isRefreshing && ptrIndicator) {
+                    if (isPullGesture && pullDistance > 65 && !isRefreshing && ptrIndicator) {
                         isRefreshing = true;
                         SoundEngine.playTap();
                         ptrIndicator.style.opacity = '1';
@@ -2671,6 +2736,7 @@
                             scaleWrapperEl.style.marginTop = '0px';
                             isRefreshing = false;
                             pullDistance = 0;
+                            isPullGesture = false;
                         }, 450);
                         return;
                     }
@@ -2682,6 +2748,7 @@
                     scaleWrapperEl.style.transition = 'margin-top 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
                     scaleWrapperEl.style.marginTop = '0px';
                     pullDistance = 0;
+                    isPullGesture = false;
                 };
                 mainWorkspaceEl.addEventListener('touchend', resetTouchMotion, { passive: true });
                 mainWorkspaceEl.addEventListener('touchcancel', resetTouchMotion, { passive: true });
