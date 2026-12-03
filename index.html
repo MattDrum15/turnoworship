@@ -538,16 +538,16 @@
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- Área Principal: Vista Única del Calendario a Pantalla Completa -->
-    <main id="main-workspace" class="flex-1 flex items-center justify-center p-0 w-full h-full overflow-hidden relative">
+    <main id="main-workspace" style="touch-action: none;" class="flex-1 flex items-center justify-center p-0 w-full h-full overflow-hidden relative select-none">
         
         <!-- Indicador Pull-to-Refresh (Deslizar hacia abajo para recargar desde Firebase) -->
-        <div id="pull-to-refresh-indicator" class="pointer-events-none fixed top-3 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 bg-[#171C28]/95 backdrop-blur-md border border-[#2F80ED]/50 text-white text-xs font-extrabold px-4 py-2 rounded-full shadow-2xl opacity-0 -translate-y-12 transition-all duration-200">
-            <svg id="ptr-spinner" class="w-4 h-4 text-[#60A5FA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+        <div id="pull-to-refresh-indicator" class="pointer-events-none fixed top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 bg-[#171C28]/95 backdrop-blur-md border border-[#2F80ED]/60 text-white text-xs font-extrabold px-4 py-2.5 rounded-full shadow-2xl opacity-0 -translate-y-16 transition-all duration-200">
+            <span id="ptr-spinner" class="w-4 h-4 rounded-full border-2 border-[#60A5FA] border-t-transparent inline-block"></span>
             <span id="ptr-label">Desliza para actualizar</span>
         </div>
 
         <!-- Contenedor Responsivo con Escalado Automático del Lienzo 9:16 -->
-        <div id="canvas-viewport" class="w-full h-full flex justify-center items-center overflow-hidden">
+        <div id="canvas-viewport" style="touch-action: none;" class="w-full h-full flex justify-center items-center overflow-hidden">
             <div id="scale-wrapper" class="origin-center">
                 
                 <!-- ========================================================= -->
@@ -1286,20 +1286,36 @@
                 const base = getRoomBaseUrl(roomId);
                 const safeSinger = cleanKey(singerName || 'singer');
                 const overrideKey = `${dayNum}_${songIdx}`;
-                const ok1 = await fbPut(`${base}/members/${safeSinger}/keyOverrides/${overrideKey}`, {
-                    day: Number(dayNum),
-                    songIdx: Number(songIdx),
-                    key: keyVal,
-                    title: songTitle,
-                    singer: singerName,
-                    ts: Date.now()
-                });
+                const libKey = (songTitle || '').trim().toLowerCase().replace(/[.#$\[\]\/]/g, '_');
+
+                const reqs = [
+                    fbPut(`${base}/members/${safeSinger}/keyOverrides/${overrideKey}`, {
+                        day: Number(dayNum),
+                        songIdx: Number(songIdx),
+                        key: keyVal,
+                        title: songTitle,
+                        singer: singerName,
+                        ts: Date.now()
+                    }),
+                    fbPatch(`${base}/director/days/${Number(dayNum)}/songs/${Number(songIdx)}`, {
+                        key: keyVal
+                    })
+                ];
+
+                if (libKey) {
+                    reqs.push(fbPatch(`${base}/director/songLibrary/${libKey}/singerKeys`, {
+                        [singerName]: keyVal
+                    }));
+                }
+
                 const patchObj = { updatedAt: Date.now() };
                 if (newGlobalAlert) {
                     patchObj.lastSongAlert = newGlobalAlert;
                 }
-                await fbPatch(`${base}/director`, patchObj);
-                return ok1;
+                reqs.push(fbPatch(`${base}/director`, patchObj));
+
+                const results = await Promise.all(reqs);
+                return results.some(Boolean);
             }
 
             async function pushMemberData(roomId, memberName, stateObj) {
@@ -2599,17 +2615,19 @@
                     const touch = e.touches[0];
                     const deltaY = touch.clientY - touchStartY;
                     pullDistance = deltaY;
-                    const dampedY = Math.max(-24, Math.min(48, deltaY * 0.28));
+                    const dampedY = deltaY > 0
+                        ? Math.min(84, deltaY * 0.42)
+                        : Math.max(-24, deltaY * 0.16);
                     scaleWrapperEl.style.transition = 'none';
                     scaleWrapperEl.style.marginTop = `${dampedY}px`;
 
-                    if (ptrIndicator && deltaY > 18) {
-                        const progress = Math.min(1, (deltaY - 18) / 72);
+                    if (ptrIndicator && deltaY > 12) {
+                        const progress = Math.min(1, (deltaY - 12) / 55);
                         ptrIndicator.style.opacity = String(progress);
-                        ptrIndicator.style.transform = `translate(-50%, ${Math.min(14, (deltaY - 18) * 0.25)}px)`;
-                        if (ptrSpinner) ptrSpinner.style.transform = `rotate(${deltaY * 3}deg)`;
+                        ptrIndicator.style.transform = `translate(-50%, ${Math.min(18, (deltaY - 12) * 0.28)}px)`;
+                        if (ptrSpinner) ptrSpinner.style.transform = `rotate(${deltaY * 4}deg)`;
                         if (ptrLabel) {
-                            ptrLabel.textContent = deltaY > 85 ? 'Suelta para actualizar' : 'Desliza para actualizar';
+                            ptrLabel.textContent = deltaY > 65 ? 'Suelta para actualizar' : 'Desliza para actualizar';
                         }
                     }
 
@@ -2632,15 +2650,15 @@
                         lastHoveredCard = null;
                     }
 
-                    if (pullDistance > 85 && !isRefreshing && ptrIndicator) {
+                    if (pullDistance > 65 && !isRefreshing && ptrIndicator) {
                         isRefreshing = true;
                         SoundEngine.playTap();
                         ptrIndicator.style.opacity = '1';
-                        ptrIndicator.style.transform = 'translate(-50%, 14px)';
+                        ptrIndicator.style.transform = 'translate(-50%, 18px)';
                         if (ptrSpinner) ptrSpinner.classList.add('animate-spin');
                         if (ptrLabel) ptrLabel.textContent = 'Actualizando datos...';
                         scaleWrapperEl.style.transition = 'margin-top 0.25s ease';
-                        scaleWrapperEl.style.marginTop = '28px';
+                        scaleWrapperEl.style.marginTop = '48px';
 
                         lastSyncedHash = '';
                         const ok = await forceSyncNow();
@@ -2649,17 +2667,17 @@
                         setTimeout(() => {
                             if (ptrSpinner) ptrSpinner.classList.remove('animate-spin');
                             ptrIndicator.style.opacity = '0';
-                            ptrIndicator.style.transform = 'translate(-50%, -48px)';
+                            ptrIndicator.style.transform = 'translate(-50%, -64px)';
                             scaleWrapperEl.style.marginTop = '0px';
                             isRefreshing = false;
                             pullDistance = 0;
-                        }, 380);
+                        }, 450);
                         return;
                     }
 
                     if (ptrIndicator && !isRefreshing) {
                         ptrIndicator.style.opacity = '0';
-                        ptrIndicator.style.transform = 'translate(-50%, -48px)';
+                        ptrIndicator.style.transform = 'translate(-50%, -64px)';
                     }
                     scaleWrapperEl.style.transition = 'margin-top 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
                     scaleWrapperEl.style.marginTop = '0px';
@@ -3542,12 +3560,16 @@
                         const selKey = card.querySelector('.singer-pick-key');
                         const acceptKeyBtn = card.querySelector('.btn-accept-song-key');
                         if (selKey && acceptKeyBtn) {
-                            acceptKeyBtn.addEventListener('click', async () => {
+                            acceptKeyBtn.addEventListener('click', async (e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
                                 const chosenKey = selKey.value;
                                 if (!chosenKey || chosenKey === 'Pendiente') {
                                     showToast('Selecciona primero tu tono en la lista');
                                     return;
                                 }
+
+                                // 1. Actualizar estado local inmediatamente
                                 state.days[dayNum].songs[idx].key = chosenKey;
                                 recordSongsInLibrary([state.days[dayNum].songs[idx]]);
                                 const singerDisplay = selectedMusicianForAvail || song.singer || 'El cantante';
@@ -3559,13 +3581,8 @@
                                 };
                                 dismissAlert(keyAlert.id);
                                 state.lastSongAlert = keyAlert;
-                                acceptKeyBtn.textContent = 'Guardando...';
-                                acceptKeyBtn.disabled = true;
 
-                                await CloudRelay.pushSingerKeyUpdate(currentRoomId, dayNum, idx, chosenKey, song.title, singerDisplay, keyAlert);
-                                await saveState();
-                                SoundEngine.playConfirm();
-
+                                // 2. Cerrar ventana de Servicio y regresar de inmediato a la pestaña principal
                                 const modal = document.getElementById('view-setlist-modal');
                                 if (modal) {
                                     modal.classList.add('hidden');
@@ -3573,7 +3590,15 @@
                                 }
                                 setMainMenuOpen(false);
                                 renderCalendar();
-                                showToast(`Tono ${chosenKey} confirmado y compartido con todo el equipo`);
+                                SoundEngine.playConfirm();
+                                showToast(`✓ Tono ${chosenKey} guardado y enviado al equipo`);
+
+                                // 3. Guardar en localStorage y enviar a Firebase para todos los celulares
+                                try {
+                                    localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
+                                } catch (err) {}
+                                await CloudRelay.pushSingerKeyUpdate(currentRoomId, dayNum, idx, chosenKey, song.title, singerDisplay, keyAlert);
+                                lastSyncedHash = '';
                             });
                         }
 
