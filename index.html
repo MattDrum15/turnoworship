@@ -867,6 +867,9 @@
                     <span class="block text-xs font-bold uppercase tracking-wider text-[#9CA3AF] mb-2">Canciones</span>
                     <div id="view-songs-list" class="space-y-2"></div>
                 </div>
+                <div class="text-right pt-1">
+                    <span class="text-[10px] font-semibold text-white/30">v2.5 • Listo</span>
+                </div>
             </div>
         </div>
     </div>
@@ -3600,12 +3603,12 @@
                         card.className = 'bg-[#0E1015] border border-white/10 rounded-xl p-3.5 space-y-2';
 
                         const keyControlHtml = canPickPendingKey
-                            ? `<div id="key-picker-box-${dayNum}-${idx}" class="key-picker-box flex flex-col items-end gap-1.5">
-                                    <select id="singer-pick-key-${dayNum}-${idx}" data-song-idx="${idx}" class="singer-pick-key bg-[#171C28] border border-[#2F80ED] rounded-lg px-2.5 py-1.5 text-xs font-extrabold text-white focus:outline-none cursor-pointer">
+                            ? `<div id="key-picker-box-${dayNum}-${idx}" class="key-picker-box flex flex-col items-end gap-2">
+                                    <select id="singer-pick-key-${dayNum}-${idx}" data-song-idx="${idx}" class="singer-pick-key bg-[#171C28] border border-[#2F80ED] rounded-lg px-3 py-2 text-xs font-extrabold text-white focus:outline-none cursor-pointer">
                                         <option value="Pendiente" selected>Pendiente (Elige tu tono)</option>
                                         ${CHROMATIC_KEYS.map(k => `<option value="${k}">${k}</option>`).join('')}
                                     </select>
-                                    <button type="button" id="btn-accept-key-${dayNum}-${idx}" onclick="window.__confirmSingerSongKey(${dayNum}, ${idx})" class="btn-accept-song-key bg-[#2F80ED] hover:bg-[#3B8BF5] active:scale-95 text-white text-xs font-extrabold px-4 py-2 rounded-lg shadow transition cursor-pointer">
+                                    <button type="button" id="btn-accept-key-${dayNum}-${idx}" ontouchend="event.preventDefault(); window.__confirmSingerSongKey(${dayNum}, ${idx});" onclick="window.__confirmSingerSongKey(${dayNum}, ${idx});" style="touch-action: manipulation; -webkit-tap-highlight-color: transparent;" class="btn-accept-song-key bg-[#2F80ED] hover:bg-[#3B8BF5] active:scale-95 text-white text-xs font-extrabold px-5 py-2.5 rounded-lg shadow-lg transition cursor-pointer select-none">
                                         Aceptar
                                     </button>
                                </div>`
@@ -3639,92 +3642,101 @@
 
         // Función global directa e infalible para confirmar el tono de una canción pendiente
         window.__confirmSingerSongKey = function(dayNum, idx) {
-            const svc = state.days?.[dayNum];
-            const song = svc?.songs?.[idx];
-            if (!song) return;
-
-            const selKey = document.getElementById(`singer-pick-key-${dayNum}-${idx}`);
-            const btnAccept = document.getElementById(`btn-accept-key-${dayNum}-${idx}`);
-            if (!selKey) return;
-
-            try { selKey.blur(); } catch (e) {}
-
-            const chosenKey = (selKey.value || '').trim();
-            if (!chosenKey || chosenKey === 'Pendiente') {
-                showToast('Elige primero un tono en la lista');
-                try { selKey.focus(); } catch (e) {}
-                return;
-            }
-
-            if (btnAccept) {
-                btnAccept.disabled = true;
-                btnAccept.textContent = 'Guardando...';
-            }
-
-            // 1. Guardar inmediatamente en el estado local y librería
-            state.days[dayNum].songs[idx].key = chosenKey;
-            recordSongsInLibrary([state.days[dayNum].songs[idx]]);
-
-            // 2. Mostrar visualmente "✓ Guardado" en verde en esta tarjeta
-            const pickerBox = document.getElementById(`key-picker-box-${dayNum}-${idx}`);
-            if (pickerBox) {
-                pickerBox.innerHTML = `
-                    <div class="flex flex-col items-end gap-1">
-                        <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">${chosenKey}</span>
-                        <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-emerald-400">✓ Guardado</span>
-                    </div>
-                `;
-            }
-
-            const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, dayNum).getDay()];
-            const singerDisplay = selectedMusicianForAvail || song.singer || 'El cantante';
-            const keyAlert = {
-                id: `key-${dayNum}-${idx}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-                day: dayNum,
-                targetMembers: null,
-                message: `🎵 ${singerDisplay} ya confirmó el tono de "${song.title}" (${chosenKey}) para el ${dow} ${dayNum}.`
-            };
-            dismissAlert(keyAlert.id);
-            state.lastSongAlert = keyAlert;
-
             try {
-                localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
-            } catch (err) {}
+                if (document.activeElement && typeof document.activeElement.blur === 'function') {
+                    document.activeElement.blur();
+                }
 
-            SoundEngine.playConfirm();
-            renderCalendar();
+                const btnAccept = document.getElementById(`btn-accept-key-${dayNum}-${idx}`);
+                if (btnAccept && btnAccept.dataset.confirmed === '1') return;
 
-            // 3. Revisar si aún quedan otras canciones pendientes para este cantante en este mismo servicio
-            const currentMe = (selectedMusicianForAvail || song.singer || '').trim().toLowerCase();
-            const remainingPendingCount = (state.days[dayNum].songs || []).filter(
-                s => (s.singer || '').trim().toLowerCase() === currentMe && (s.key || '').trim() === 'Pendiente'
-            ).length;
+                const selKey = document.getElementById(`singer-pick-key-${dayNum}-${idx}`);
+                if (!selKey) return;
 
-            // 4. Sincronizar directamente con Firebase Realtime Database para todos los celulares
-            CloudRelay.pushSingerKeyUpdate(
-                currentRoomId,
-                dayNum,
-                idx,
-                chosenKey,
-                song.title,
-                singerDisplay,
-                keyAlert
-            ).then(() => {
-                lastSyncedHash = '';
-            });
+                const chosenKey = (selKey.value || '').trim();
+                if (!chosenKey || chosenKey === 'Pendiente') {
+                    showToast('Elige primero un tono en la lista');
+                    try { selKey.focus(); } catch (e) {}
+                    return;
+                }
 
-            if (remainingPendingCount === 0) {
-                showToast(`✓ Guardado (${chosenKey}). Regresando al calendario...`);
-                setTimeout(() => {
-                    const modal = document.getElementById('view-setlist-modal');
-                    if (modal) {
-                        modal.classList.add('hidden');
-                        modal.classList.remove('flex');
-                    }
-                    setMainMenuOpen(false);
-                }, 600);
-            } else {
-                showToast(`✓ Guardado (${chosenKey}). Falta confirmar ${remainingPendingCount} canción más`);
+                if (btnAccept) {
+                    btnAccept.dataset.confirmed = '1';
+                    btnAccept.disabled = true;
+                    btnAccept.textContent = '✓ Guardado';
+                    btnAccept.className = 'bg-emerald-600 text-white text-xs font-extrabold px-5 py-2.5 rounded-lg shadow';
+                }
+
+                const svc = state.days?.[dayNum] || state.days?.[String(dayNum)];
+                const song = svc?.songs?.[idx];
+
+                // 1. Guardar inmediatamente en el estado local y librería
+                if (song) {
+                    song.key = chosenKey;
+                    recordSongsInLibrary([song]);
+                }
+
+                // 2. Transformar visualmente esta tarjeta a "✓ Guardado" en verde
+                const pickerBox = document.getElementById(`key-picker-box-${dayNum}-${idx}`);
+                if (pickerBox) {
+                    pickerBox.innerHTML = `
+                        <div class="flex flex-col items-end gap-1">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">${chosenKey}</span>
+                            <span class="inline-flex items-center gap-1 text-xs font-extrabold text-emerald-400">✓ Guardado</span>
+                        </div>
+                    `;
+                }
+
+                const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, dayNum).getDay()];
+                const singerDisplay = selectedMusicianForAvail || song?.singer || 'El cantante';
+                const songTitle = song?.title || 'la canción';
+                const keyAlert = {
+                    id: `key-${dayNum}-${idx}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                    day: dayNum,
+                    targetMembers: null,
+                    message: `🎵 ${singerDisplay} ya confirmó el tono de "${songTitle}" (${chosenKey}) para el ${dow} ${dayNum}.`
+                };
+                dismissAlert(keyAlert.id);
+                state.lastSongAlert = keyAlert;
+
+                try {
+                    localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
+                } catch (err) {}
+
+                try { SoundEngine.playConfirm(); } catch (err) {}
+                renderCalendar();
+
+                // 3. Revisar si aún quedan otros selectores pendientes abiertos en este mismo servicio
+                const remainingPickers = document.querySelectorAll('#view-songs-list .key-picker-box').length;
+
+                // 4. Sincronizar directamente con Firebase Realtime Database para todos los celulares
+                CloudRelay.pushSingerKeyUpdate(
+                    currentRoomId,
+                    dayNum,
+                    idx,
+                    chosenKey,
+                    songTitle,
+                    singerDisplay,
+                    keyAlert
+                ).then(() => {
+                    lastSyncedHash = '';
+                }).catch(() => {});
+
+                if (remainingPickers === 0) {
+                    showToast(`✓ Guardado (${chosenKey}). Regresando al calendario...`);
+                    setTimeout(() => {
+                        const modal = document.getElementById('view-setlist-modal');
+                        if (modal) {
+                            modal.classList.add('hidden');
+                            modal.classList.remove('flex');
+                        }
+                        setMainMenuOpen(false);
+                    }, 650);
+                } else {
+                    showToast(`✓ Guardado (${chosenKey}). Falta confirmar ${remainingPickers} más`);
+                }
+            } catch (err) {
+                showToast('Error al guardar tono, intenta de nuevo');
             }
         };
 
