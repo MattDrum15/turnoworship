@@ -9,9 +9,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Turno Worship">
     <meta name="theme-color" content="#112545">
-    <link rel="icon" type="image/svg+xml" id="favicon-app-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23112545'/%3E%3Ccircle cx='272' cy='264' r='178' fill='none' stroke='%23EAE9E4' stroke-width='18'/%3E%3Ccircle cx='272' cy='264' r='152' fill='none' stroke='%23EAE9E4' stroke-width='10'/%3E%3Ccircle cx='272' cy='264' r='54' fill='%23EAE9E4'/%3E%3Cline x1='156' y1='62' x2='196' y2='456' stroke='%23EAE9E4' stroke-width='14' stroke-linecap='round'/%3E%3Cline x1='208' y1='70' x2='108' y2='452' stroke='%23EAE9E4' stroke-width='14' stroke-linecap='round'/%3E%3Ctext x='266' y='278' fill='%23EF2323' font-family='Georgia, serif' font-style='italic' font-weight='bold' font-size='66' text-anchor='middle'%3ETurno%3C/text%3E%3Ctext x='272' y='298' fill='%23112545' font-family='Inter, sans-serif' font-weight='800' font-size='16' letter-spacing='2' text-anchor='middle'%3EWORSHIP%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23112545'/%3E%3Ccircle cx='256' cy='256' r='186' fill='none' stroke='%23EAE9E4' stroke-width='22'/%3E%3Ccircle cx='256' cy='256' r='160' fill='none' stroke='%23EAE9E4' stroke-width='10'/%3E%3Cg fill='%23EAE9E4'%3E%3Ccircle cx='256' cy='58' r='10'/%3E%3Ccircle cx='256' cy='454' r='10'/%3E%3Ccircle cx='58' cy='256' r='10'/%3E%3Ccircle cx='454' cy='256' r='10'/%3E%3Ccircle cx='116' cy='116' r='10'/%3E%3Ccircle cx='396' cy='116' r='10'/%3E%3Ccircle cx='116' cy='396' r='10'/%3E%3Ccircle cx='396' cy='396' r='10'/%3E%3C/g%3E%3Cline x1='155' y1='64' x2='196' y2='450' stroke='%23112545' stroke-width='26' stroke-linecap='round'/%3E%3Cline x1='155' y1='64' x2='196' y2='450' stroke='%23EAE9E4' stroke-width='13' stroke-linecap='round'/%3E%3Cellipse cx='154' cy='60' rx='11' ry='16' transform='rotate(-6 154 60)' fill='%23EAE9E4'/%3E%3Cline x1='206' y1='70' x2='106' y2='442' stroke='%23112545' stroke-width='26' stroke-linecap='round'/%3E%3Cline x1='206' y1='70' x2='106' y2='442' stroke='%23EAE9E4' stroke-width='13' stroke-linecap='round'/%3E%3Cellipse cx='207' cy='66' rx='11' ry='16' transform='rotate(15 207 66)' fill='%23EAE9E4'/%3E%3Ccircle cx='256' cy='256' r='54' fill='%23EAE9E4'/%3E%3Ctext x='256' y='262' fill='%23EF2B2D' font-family='Brush Script MT, Georgia, cursive' font-style='italic' font-weight='700' font-size='64' text-anchor='middle'%3ETurno%3C/text%3E%3Ctext x='256' y='289' fill='%23112545' font-family='Inter, Arial, sans-serif' font-weight='800' font-size='14' letter-spacing='3' text-anchor='middle'%3EWORSHIP%3C/text%3E%3C/svg%3E">
     <link rel="apple-touch-icon" id="apple-app-icon">
-    <link rel="manifest" id="pwa-manifest-link">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Variedad de tipografías editables para título y cuerpo -->
@@ -256,7 +255,7 @@
                         <input type="file" id="input-profile-photo" accept="image/*" class="hidden">
                         <div class="flex-1 min-w-0 space-y-1">
                             <select id="menu-select-musician" class="w-full bg-[#0E1015] border border-white/15 focus:border-[#2F80ED] rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none cursor-pointer">
-                                <!-- Opciones pobladas por JS (los nombres usados en otro celular aparecen bloqueados) -->
+                                <!-- Opciones pobladas por JS -->
                             </select>
                             <p class="text-[10.5px] text-[#8E95A5]">Cada integrante solo puede usar su nombre en 1 celular.</p>
                         </div>
@@ -537,15 +536,15 @@
     <!-- Notificación Toast (Sin alert) -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Área Principal: Vista Única del Calendario a Pantalla Completa -->
-    <main id="main-workspace" class="flex-1 flex items-center justify-center p-0 w-full h-full overflow-hidden relative select-none">
-        
-        <!-- Indicador Pull-to-Refresh (Deslizar hacia abajo para recargar desde Firebase) -->
-        <div id="pull-to-refresh-indicator" class="pointer-events-none fixed top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 bg-[#171C28]/95 backdrop-blur-md border border-[#2F80ED]/60 text-white text-xs font-extrabold px-4 py-2.5 rounded-full shadow-2xl opacity-0 -translate-y-16 transition-all duration-200">
-            <span id="ptr-spinner" class="w-4 h-4 rounded-full border-2 border-[#60A5FA] border-t-transparent inline-block"></span>
-            <span id="ptr-label">Desliza para actualizar</span>
-        </div>
+    <!-- Indicador Pull-to-Refresh al deslizar hacia abajo -->
+    <div id="pull-refresh-indicator" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 flex items-center gap-2 bg-[#161B26]/95 border border-[#2F80ED]/40 px-4 py-2 rounded-full shadow-2xl">
+        <div id="pull-refresh-spinner" class="w-4 h-4 rounded-full border-2 border-[#60A5FA] border-t-transparent"></div>
+        <span id="pull-refresh-label" class="text-xs font-extrabold text-white">Desliza para actualizar</span>
+    </div>
 
+    <!-- Área Principal: Vista Única del Calendario a Pantalla Completa -->
+    <main id="main-workspace" class="flex-1 flex items-center justify-center p-0 w-full h-full overflow-hidden">
+        
         <!-- Contenedor Responsivo con Escalado Automático del Lienzo 9:16 -->
         <div id="canvas-viewport" class="w-full h-full flex justify-center items-center overflow-hidden">
             <div id="scale-wrapper" class="origin-center">
@@ -867,8 +866,8 @@
                     <span class="block text-xs font-bold uppercase tracking-wider text-[#9CA3AF] mb-2">Canciones</span>
                     <div id="view-songs-list" class="space-y-2"></div>
                 </div>
-                <div class="text-right pt-1">
-                    <span class="text-[10px] font-semibold text-white/30">v2.5 • Listo</span>
+                <div class="pt-1 flex justify-end">
+                    <span class="text-[10px] font-bold text-white/30">v2.6 • Sincronizado</span>
                 </div>
             </div>
         </div>
@@ -878,8 +877,8 @@
     <!-- MODAL DE EQUIPO / SALA SINCRONIZADA                       -->
     <!-- ========================================================= -->
     <div id="team-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
-        <div class="bg-[#14171F]/95 backdrop-blur-xl border border-white/15 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
-            <div class="bg-[#0E1015]/90 px-5 py-4 border-b border-white/10 flex items-center justify-between">
+        <div class="bg-[#14171F]/95 backdrop-blur-xl border border-white/15 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="bg-[#0E1015]/90 px-5 py-4 border-b border-white/10 flex items-center justify-between shrink-0">
                 <div>
                     <h3 class="text-base font-extrabold text-white">Equipo y Sala en Vivo</h3>
                     <p class="text-xs text-[#9CA3AF]">Comparte el enlace para que todos vean los cambios al instante</p>
@@ -888,7 +887,7 @@
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
             </div>
-            <div class="p-5 space-y-4">
+            <div class="p-5 space-y-4 overflow-y-auto flex-1">
                 <div>
                     <label for="input-room-code" class="block text-xs font-bold uppercase tracking-wider text-[#9CA3AF] mb-1.5">Código de Sala del Equipo</label>
                     <div class="flex gap-2">
@@ -898,13 +897,13 @@
                         </button>
                     </div>
                 </div>
-                <div>
-                    <span class="block text-xs font-bold uppercase tracking-wider text-[#9CA3AF] mb-1.5">Fotos del Equipo</span>
-                    <div id="team-members-photos-grid" class="grid grid-cols-2 gap-2 max-h-44 overflow-y-auto pr-1"></div>
-                </div>
                 <button type="button" id="btn-copy-room-link" class="w-full bg-white/10 hover:bg-white/15 text-white text-xs font-extrabold py-3 rounded-xl border border-white/10 cursor-pointer">
                     Copiar Enlace para el Equipo
                 </button>
+                <div>
+                    <span class="block text-xs font-bold uppercase tracking-wider text-[#9CA3AF] mb-2">Integrantes del Equipo</span>
+                    <div id="team-members-avatars-list" class="grid grid-cols-2 gap-2"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -938,10 +937,10 @@
     <textarea id="hidden-copy-buffer" class="sr-only" aria-hidden="true"></textarea>
 
     <!-- ========================================================= -->
-    <!-- LÓGICA DE APLICACIÓN, SINCRONIZACIÓN Y GENERACIÓN DE PNG  -->
+    <!-- LÓGICA DE APLICACIÓN, SINCRONIZACIÓN Y NOTIFICACIONES     -->
     <!-- ========================================================= -->
     <script>
-        // Generar ícono Apple Touch Icon PNG + Manifiesto PWA con la tarola, baquetas y "Turno WORSHIP"
+        // Generar ícono Apple Touch Icon PNG con la tarola, baquetas cruzadas y "Turno WORSHIP" sobre #112545
         (function generateAppleTouchIcon() {
             try {
                 const canvas = document.createElement('canvas');
@@ -954,44 +953,37 @@
                 ctx.fillStyle = '#112545';
                 ctx.fillRect(0, 0, 512, 512);
 
-                const cx = 272;
-                const cy = 264;
                 const cream = '#EAE9E4';
-
-                // Aro exterior e interior de tarola
                 ctx.strokeStyle = cream;
-                ctx.lineWidth = 18;
+                ctx.fillStyle = cream;
+
+                // Aro exterior e interior del tambor / tarola
+                ctx.lineWidth = 22;
                 ctx.beginPath();
-                ctx.arc(cx, cy, 178, 0, Math.PI * 2);
+                ctx.arc(256, 256, 186, 0, Math.PI * 2);
                 ctx.stroke();
 
                 ctx.lineWidth = 10;
                 ctx.beginPath();
-                ctx.arc(cx, cy, 152, 0, Math.PI * 2);
+                ctx.arc(256, 256, 160, 0, Math.PI * 2);
                 ctx.stroke();
 
-                // Tensores alrededor del aro
+                // 8 tensores alrededor del aro
                 for (let i = 0; i < 8; i++) {
-                    const ang = (i * Math.PI) / 4;
-                    const lx = cx + Math.cos(ang) * 188;
-                    const ly = cy + Math.sin(ang) * 188;
-                    ctx.fillStyle = cream;
+                    const angle = (i * Math.PI) / 4;
+                    const lx = 256 + Math.cos(angle) * 198;
+                    const ly = 256 + Math.sin(angle) * 198;
                     ctx.beginPath();
                     ctx.arc(lx, ly, 10, 0, Math.PI * 2);
                     ctx.fill();
                 }
 
-                // Círculo central crema
-                ctx.fillStyle = cream;
-                ctx.beginPath();
-                ctx.arc(cx, cy, 54, 0, Math.PI * 2);
-                ctx.fill();
-
-                // Baquetas cruzadas
-                function drawStick(x1, y1, x2, y2) {
-                    ctx.strokeStyle = '#112545';
-                    ctx.lineWidth = 22;
+                // Baquetas cruzadas a la izquierda con recorte limpio
+                function drawDrumstick(x1, y1, x2, y2, tipAngle) {
+                    ctx.save();
                     ctx.lineCap = 'round';
+                    ctx.strokeStyle = '#112545';
+                    ctx.lineWidth = 26;
                     ctx.beginPath();
                     ctx.moveTo(x1, y1);
                     ctx.lineTo(x2, y2);
@@ -1004,46 +996,37 @@
                     ctx.lineTo(x2, y2);
                     ctx.stroke();
 
+                    ctx.translate(x1, y1);
+                    ctx.rotate(tipAngle);
                     ctx.fillStyle = cream;
                     ctx.beginPath();
-                    ctx.arc(x1, y1, 11, 0, Math.PI * 2);
+                    ctx.ellipse(0, -4, 11, 16, 0, 0, Math.PI * 2);
                     ctx.fill();
+                    ctx.restore();
                 }
-                drawStick(156, 62, 196, 456);
-                drawStick(208, 70, 108, 452);
 
-                // Texto "Turno" en rojo cursivo
-                ctx.fillStyle = '#EF2323';
-                ctx.font = 'italic bold 66px Georgia, serif';
+                drawDrumstick(155, 64, 196, 450, -0.10);
+                drawDrumstick(206, 70, 106, 442, 0.26);
+
+                // Parche central crema
+                ctx.fillStyle = cream;
+                ctx.beginPath();
+                ctx.arc(256, 256, 54, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Texto "Turno" cursivo rojo + "WORSHIP"
+                ctx.fillStyle = '#EF2B2D';
+                ctx.font = 'italic 700 64px "Brush Script MT", "Snell Roundhand", Georgia, cursive';
                 ctx.textAlign = 'center';
-                ctx.textBaseline = 'alphabetic';
-                ctx.fillText('Turno', cx - 6, cy + 14);
+                ctx.textBaseline = 'middle';
+                ctx.fillText('Turno', 256, 248);
 
-                // Texto "WORSHIP" debajo
                 ctx.fillStyle = '#112545';
-                ctx.font = '800 16px "Plus Jakarta Sans", "Inter", sans-serif';
-                ctx.fillText('WORSHIP', cx, cy + 34);
+                ctx.font = '800 13px "Inter", Arial, sans-serif';
+                ctx.fillText('W O R S H I P', 256, 282);
 
-                const iconDataUrl = canvas.toDataURL('image/png');
                 const appleLink = document.getElementById('apple-app-icon');
-                const favLink = document.getElementById('favicon-app-icon');
-                if (appleLink) appleLink.href = iconDataUrl;
-                if (favLink) favLink.href = iconDataUrl;
-
-                const manifestData = {
-                    name: 'Turno Worship — Rol de Músicos',
-                    short_name: 'Turno Worship',
-                    start_url: './',
-                    display: 'standalone',
-                    background_color: '#112545',
-                    theme_color: '#112545',
-                    icons: [
-                        { src: iconDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-                    ]
-                };
-                const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
-                const manifestLink = document.getElementById('pwa-manifest-link');
-                if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+                if (appleLink) appleLink.href = canvas.toDataURL('image/png');
             } catch (e) {}
         })();
 
@@ -1132,7 +1115,6 @@
             freeDayBg: '#EFECE1'
         };
 
-        // Datos base de Noviembre
         const NOVEMBER_DEFAULT_SERVICES = {
             1:  { active: true, color: 'terracotta', D: 'David', K: 'Anuhar', B: 'Alexis', EG: 'Samuel', AG: 'Matt', V: 'Lewis, Geovana, Cami', S: 'Miza', songs: [] },
             5:  { active: true, color: 'olive', D: 'David', K: 'Ivan', B: 'Alexis', EG: '', AG: 'Matt', V: 'Matt, Cami, Beth', S: 'Julio', songs: [] },
@@ -1180,22 +1162,18 @@
         let selectedCardColor = 'terracotta';
         let manualZoom = null;
         let selectedMusicianForAvail = localStorage.getItem('turno_worship_saved_musician_v1') || '';
+        let currentViewingDay = null;
         let dismissedAlertIds = new Set(JSON.parse(localStorage.getItem('turno_worship_dismissed_alerts_v1') || '[]'));
         let activeNotifiedDay = null;
         let lastPlayedAlertId = localStorage.getItem('turno_worship_last_played_alert_v1') || null;
-        let db = null;
-        let auth = null;
-        let currentUser = null;
         let currentRoomId = localStorage.getItem('turno_worship_room_id') || 'equipo-alabanza';
-        let unsubscribeRoom = null;
         let isApplyingRemoteUpdate = false;
         let lastSyncedHash = '';
         let cloudPollTimer = null;
         let liveEventSource = null;
 
         // =========================================================
-        // MOTOR DE SINCRONIZACIÓN MULTI-DISPOSITIVO EN TIEMPO REAL
-        // Conectado directamente a tu Firebase Realtime Database
+        // MOTOR DE SINCRONIZACIÓN EN TIEMPO REAL (FIREBASE RTDB)
         // =========================================================
         const CloudRelay = (() => {
             const FIREBASE_RTDB_URL = 'https://turnoworship-default-rtdb.firebaseio.com';
@@ -1265,11 +1243,24 @@
 
             async function pushDirectorState(roomId, stateObj) {
                 const base = getRoomBaseUrl(roomId);
+                // Respetar tonos ya confirmados en la nube antes de guardar desde el Director
+                const confirmedMap = (await fbGet(`${base}/confirmedKeys`)) || {};
+                const cleanDays = JSON.parse(JSON.stringify(stateObj.days || {}));
+                Object.values(confirmedMap).forEach(ck => {
+                    if (!ck || typeof ck !== 'object') return;
+                    if (Number(ck.year) === Number(stateObj.year) && Number(ck.month) === Number(stateObj.month)) {
+                        const dObj = cleanDays[ck.day] || cleanDays[String(ck.day)];
+                        if (dObj && Array.isArray(dObj.songs) && dObj.songs[ck.songIdx] && dObj.songs[ck.songIdx].key === 'Pendiente') {
+                            dObj.songs[ck.songIdx].key = ck.key;
+                        }
+                    }
+                });
+
                 const directorPayload = {
                     year: stateObj.year,
                     month: stateObj.month,
                     customTitle: stateObj.customTitle,
-                    days: stateObj.days || {},
+                    days: cleanDays,
                     roleColors: stateObj.roleColors,
                     cardColors: stateObj.cardColors,
                     design: stateObj.design,
@@ -1282,28 +1273,68 @@
                     claimedDevicesOverride: stateObj.claimedDevices || {},
                     updatedAt: Date.now()
                 };
-                return await fbPut(`${base}/director`, directorPayload);
+                const okDir = await fbPut(`${base}/director`, directorPayload);
+                if (stateObj.claimedDevices && typeof stateObj.claimedDevices === 'object') {
+                    await fbPut(`${base}/claimedDevices`, stateObj.claimedDevices);
+                }
+                return okDir;
+            }
+
+            async function claimDeviceNameInCloud(roomId, memberName) {
+                if (!memberName) return { ok: false };
+                const base = getRoomBaseUrl(roomId);
+                const safeMember = cleanKey(memberName);
+                // Verificar primero en Firebase si otro celular ya tiene este nombre
+                const existingOwner = await fbGet(`${base}/claimedDevices/${safeMember}`);
+                if (existingOwner && existingOwner !== DEVICE_ID) {
+                    return { ok: false, owner: existingOwner };
+                }
+                const allClaimed = (await fbGet(`${base}/claimedDevices`)) || {};
+                const nextClaimed = { ...allClaimed };
+                Object.keys(nextClaimed).forEach(k => {
+                    if (nextClaimed[k] === DEVICE_ID && k !== safeMember) {
+                        delete nextClaimed[k];
+                    }
+                });
+                nextClaimed[safeMember] = DEVICE_ID;
+                await fbPut(`${base}/claimedDevices`, nextClaimed);
+                await fbPatch(`${base}/members/${safeMember}`, {
+                    member: memberName,
+                    deviceId: DEVICE_ID,
+                    updatedAt: Date.now()
+                });
+                return { ok: true, claimedMap: nextClaimed };
             }
 
             async function pushSingerKeyUpdate(roomId, dayNum, songIdx, keyVal, songTitle, singerName, newGlobalAlert = null) {
                 const base = getRoomBaseUrl(roomId);
                 const safeSinger = cleanKey(singerName || 'singer');
-                const overrideKey = `${dayNum}_${songIdx}`;
+                const dNum = Number(dayNum);
+                const sIdx = Number(songIdx);
+                const confirmedNodeKey = `${state.year}_${state.month}_${dNum}_${sIdx}`;
+                const overrideKey = `${dNum}_${sIdx}`;
                 const libKey = (songTitle || '').trim().toLowerCase().replace(/[.#$\[\]\/]/g, '_');
+                const nowTs = Date.now();
+
+                const keyRecord = {
+                    year: Number(state.year),
+                    month: Number(state.month),
+                    day: dNum,
+                    songIdx: sIdx,
+                    key: keyVal,
+                    title: songTitle,
+                    singer: singerName,
+                    ts: nowTs
+                };
 
                 const reqs = [
-                    fbPut(`${base}/members/${safeSinger}/keyOverrides/${overrideKey}`, {
-                        day: Number(dayNum),
-                        songIdx: Number(songIdx),
-                        key: keyVal,
-                        title: songTitle,
-                        singer: singerName,
-                        ts: Date.now()
-                    }),
-                    fbPut(`${base}/director/days/${Number(dayNum)}/songs/${Number(songIdx)}/key`, keyVal),
+                    fbPut(`${base}/confirmedKeys/${confirmedNodeKey}`, keyRecord),
+                    fbPut(`${base}/members/${safeSinger}/keyOverrides/${overrideKey}`, keyRecord),
+                    fbPut(`${base}/director/days/${dNum}/songs/${sIdx}/key`, keyVal),
                     fbPatch(`${base}/members/${safeSinger}`, {
                         member: singerName,
-                        updatedAt: Date.now()
+                        deviceId: DEVICE_ID,
+                        updatedAt: nowTs
                     })
                 ];
 
@@ -1311,7 +1342,7 @@
                     reqs.push(fbPut(`${base}/director/songLibrary/${libKey}/singerKeys/${cleanKey(singerName)}`, keyVal));
                 }
 
-                const patchObj = { updatedAt: Date.now() };
+                const patchObj = { updatedAt: nowTs };
                 if (newGlobalAlert) {
                     patchObj.lastSongAlert = newGlobalAlert;
                 }
@@ -1325,19 +1356,17 @@
                 if (!memberName) return false;
                 const base = getRoomBaseUrl(roomId);
                 const safeMember = cleanKey(memberName);
-                const photoVal = stateObj.profilePhotos?.[memberName] || '';
                 const memberPatch = {
                     member: memberName,
                     deviceId: DEVICE_ID,
                     availability: stateObj.availability?.[memberName] || {},
-                    photo: photoVal,
+                    photo: stateObj.profilePhotos?.[memberName] || '',
                     updatedAt: Date.now()
                 };
-                const ok = await fbPatch(`${base}/members/${safeMember}`, memberPatch);
-                if (photoVal) {
-                    await fbPatch(`${base}/director/profilePhotos`, { [memberName]: photoVal });
+                if (stateObj.profilePhotos?.[memberName]) {
+                    fbPut(`${base}/director/profilePhotos/${safeMember}`, stateObj.profilePhotos[memberName]).catch(() => {});
                 }
-                return ok;
+                return await fbPatch(`${base}/members/${safeMember}`, memberPatch);
             }
 
             async function pullFullRoomState(roomId, currentState) {
@@ -1350,6 +1379,8 @@
 
                     const dirDoc = roomData.director || null;
                     const membersObj = roomData.members || {};
+                    const rootClaimedObj = roomData.claimedDevices || {};
+                    const rootConfirmedKeys = roomData.confirmedKeys || {};
 
                     const memberNames = new Set([
                         ...(currentState.musicians || []),
@@ -1361,12 +1392,35 @@
                         ...(currentState.profilePhotos || {}),
                         ...((dirDoc && dirDoc.profilePhotos) || {})
                     };
-                    const mergedClaimed = { ...(currentState.claimedDevices || {}) };
-                    const mergedDays = dirDoc && dirDoc.days
-                        ? JSON.parse(JSON.stringify(dirDoc.days))
-                        : JSON.parse(JSON.stringify(currentState.days || {}));
+                    const mergedClaimed = {};
+                    Object.entries(rootClaimedObj).forEach(([k, devId]) => {
+                        if (devId) mergedClaimed[k] = devId;
+                    });
+                    if (dirDoc && dirDoc.claimedDevicesOverride) {
+                        Object.entries(dirDoc.claimedDevicesOverride).forEach(([k, devId]) => {
+                            if (devId) mergedClaimed[k] = devId;
+                        });
+                    }
+
+                    // Normalizar días en mapa limpio por número de día (evita Array con huecos null de Firebase)
+                    const mergedDays = {};
+                    const rawDays = (dirDoc && dirDoc.days) ? dirDoc.days : (currentState.days || {});
+                    if (Array.isArray(rawDays)) {
+                        rawDays.forEach((val, idx) => {
+                            if (val && typeof val === 'object') {
+                                mergedDays[idx] = JSON.parse(JSON.stringify(val));
+                            }
+                        });
+                    } else if (rawDays && typeof rawDays === 'object') {
+                        Object.keys(rawDays).forEach(k => {
+                            if (rawDays[k] && typeof rawDays[k] === 'object') {
+                                mergedDays[Number(k) || k] = JSON.parse(JSON.stringify(rawDays[k]));
+                            }
+                        });
+                    }
 
                     let maxTs = (dirDoc && dirDoc.updatedAt) || 0;
+                    const allKeyOverrides = [];
 
                     Object.values(membersObj).forEach((docData) => {
                         if (!docData || typeof docData !== 'object') return;
@@ -1377,7 +1431,7 @@
                         if (docData.updatedAt && docData.updatedAt > maxTs) {
                             maxTs = docData.updatedAt;
                         }
-                        if (docData.deviceId) {
+                        if (docData.deviceId && !mergedClaimed[mName]) {
                             mergedClaimed[mName] = docData.deviceId;
                         }
                         if (docData.availability && typeof docData.availability === 'object') {
@@ -1391,10 +1445,7 @@
                         if (docData.keyOverrides && typeof docData.keyOverrides === 'object') {
                             Object.values(docData.keyOverrides).forEach(ko => {
                                 if (!ko || typeof ko !== 'object') return;
-                                const dObj = mergedDays[ko.day] || mergedDays[String(ko.day)];
-                                if (dObj && Array.isArray(dObj.songs) && dObj.songs[ko.songIdx]) {
-                                    dObj.songs[ko.songIdx].key = ko.key;
-                                }
+                                allKeyOverrides.push(ko);
                                 if (ko.ts && ko.ts > maxTs) {
                                     maxTs = ko.ts;
                                 }
@@ -1402,13 +1453,34 @@
                         }
                     });
 
-                    if (dirDoc && dirDoc.claimedDevicesOverride) {
-                        Object.keys(mergedClaimed).forEach(k => {
-                            if (!(k in dirDoc.claimedDevicesOverride) && mergedClaimed[k] !== DEVICE_ID) {
-                                delete mergedClaimed[k];
+                    // Incluir nodo dedicado /confirmedKeys para que al hacer refresh NUNCA regrese a Pendiente
+                    if (rootConfirmedKeys && typeof rootConfirmedKeys === 'object') {
+                        Object.values(rootConfirmedKeys).forEach(ck => {
+                            if (!ck || typeof ck !== 'object') return;
+                            allKeyOverrides.push(ck);
+                            if (ck.ts && ck.ts > maxTs) {
+                                maxTs = ck.ts;
                             }
                         });
                     }
+
+                    // Aplicar todos los tonos confirmados por los cantantes por encima de days para que TODOS los vean
+                    const activeYear = dirDoc?.year ?? currentState.year;
+                    const activeMonth = dirDoc?.month ?? currentState.month;
+                    allKeyOverrides.sort((a, b) => (a.ts || 0) - (b.ts || 0)).forEach(ko => {
+                        if (ko.year !== undefined && Number(ko.year) !== Number(activeYear)) return;
+                        if (ko.month !== undefined && Number(ko.month) !== Number(activeMonth)) return;
+                        const dKey = Number(ko.day);
+                        const dObj = mergedDays[dKey] || mergedDays[String(dKey)];
+                        if (dObj && Array.isArray(dObj.songs)) {
+                            const targetSong = dObj.songs[Number(ko.songIdx)] || dObj.songs.find(
+                                s => s && ko.title && (s.title || '').trim().toLowerCase() === ko.title.trim().toLowerCase()
+                            );
+                            if (targetSong && ko.key && ko.key !== 'Pendiente') {
+                                targetSong.key = ko.key;
+                            }
+                        }
+                    });
 
                     return {
                         connected: true,
@@ -1440,11 +1512,11 @@
                 return `${getRoomBaseUrl(roomId)}.json`;
             }
 
-            return { pushDirectorState, pushSingerKeyUpdate, pushMemberData, pullFullRoomState, pingConnection, getStreamUrl };
+            return { pushDirectorState, claimDeviceNameInCloud, pushSingerKeyUpdate, pushMemberData, pullFullRoomState, pingConnection, getStreamUrl };
         })();
 
         // =========================================================
-        // MOTOR DE SONIDOS CON BASE DE BATERÍA WORSHIP DE 2 SEGUNDOS
+        // MOTOR DE SONIDOS Y BATERÍA WORSHIP (2.0 SEGUNDOS)
         // =========================================================
         const SoundEngine = (() => {
             let ctx = null;
@@ -1562,15 +1634,15 @@
                 else run();
             }
 
-            // Base de batería worship (bombo, tarola con reverb ambient, hi-hat y crash) de exactamente 2.0 segundos
+            // Base de batería worship de exactamente 2.0 segundos (bombo, tarola con reverb, hi-hat y crash)
             function playDrumRoll() {
                 const audio = ensureContext();
                 if (!audio) return;
                 const run = () => {
                     const now = audio.currentTime;
 
-                    // Reverb ambient worship para tarola y crash
-                    const reverbLen = Math.floor(audio.sampleRate * 1.15);
+                    // Reverb ambient worship para la tarola
+                    const reverbLen = Math.floor(audio.sampleRate * 1.1);
                     const impulse = audio.createBuffer(2, reverbLen, audio.sampleRate);
                     for (let ch = 0; ch < 2; ch++) {
                         const chData = impulse.getChannelData(ch);
@@ -1578,100 +1650,114 @@
                             chData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / reverbLen, 3.0);
                         }
                     }
-                    const convolver = audio.createConvolver();
-                    convolver.buffer = impulse;
-                    const revGain = audio.createGain();
-                    revGain.gain.setValueAtTime(0.38, now);
-                    revGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.0);
-                    convolver.connect(revGain);
-                    revGain.connect(audio.destination);
+                    const reverb = audio.createConvolver();
+                    reverb.buffer = impulse;
+                    const reverbGain = audio.createGain();
+                    reverbGain.gain.setValueAtTime(0.45, now);
+                    reverbGain.gain.setValueAtTime(0.45, now + 1.65);
+                    reverbGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.0);
+                    reverb.connect(reverbGain);
+                    reverbGain.connect(audio.destination);
 
-                    // Bombo (Kick) profundo worship
-                    const triggerKick = (t) => {
+                    // Buffer de ruido blanco reutilizable para tarola, hi-hat y crash
+                    const noiseBuf = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
+                    const nData = noiseBuf.getChannelData(0);
+                    for (let i = 0; i < nData.length; i++) nData[i] = Math.random() * 2 - 1;
+
+                    // Bombo worship profundo
+                    function triggerKick(t) {
                         const osc = audio.createOscillator();
                         const gain = audio.createGain();
                         osc.type = 'sine';
-                        osc.frequency.setValueAtTime(138, t);
-                        osc.frequency.exponentialRampToValueAtTime(42, t + 0.18);
-                        gain.gain.setValueAtTime(0.85, t);
+                        osc.frequency.setValueAtTime(115, t);
+                        osc.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+                        gain.gain.setValueAtTime(0.55, t);
                         gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
                         osc.connect(gain);
                         gain.connect(audio.destination);
                         osc.start(t);
-                        osc.stop(t + 0.3);
-                    };
+                        osc.stop(t + 0.30);
+                    }
 
-                    // Tarola (Snare) con cuerpo y reverb worship
-                    const triggerSnare = (t) => {
-                        const osc = audio.createOscillator();
-                        const oscGain = audio.createGain();
-                        osc.type = 'triangle';
-                        osc.frequency.setValueAtTime(195, t);
-                        osc.frequency.exponentialRampToValueAtTime(92, t + 0.14);
-                        oscGain.gain.setValueAtTime(0.55, t);
-                        oscGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
-                        osc.connect(oscGain);
-                        oscGain.connect(audio.destination);
-                        osc.start(t);
-                        osc.stop(t + 0.22);
+                    // Tarola worship con cuerpo y ambiente
+                    function triggerSnare(t) {
+                        const tone = audio.createOscillator();
+                        const toneGain = audio.createGain();
+                        tone.type = 'triangle';
+                        tone.frequency.setValueAtTime(185, t);
+                        tone.frequency.exponentialRampToValueAtTime(95, t + 0.10);
+                        toneGain.gain.setValueAtTime(0.28, t);
+                        toneGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+                        tone.connect(toneGain);
+                        toneGain.connect(audio.destination);
+                        tone.start(t);
+                        tone.stop(t + 0.18);
 
-                        const bufferSize = Math.floor(audio.sampleRate * 0.36);
-                        const buffer = audio.createBuffer(1, bufferSize, audio.sampleRate);
-                        const data = buffer.getChannelData(0);
-                        for (let i = 0; i < bufferSize; i++) {
-                            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audio.sampleRate * 0.11));
-                        }
                         const noise = audio.createBufferSource();
-                        noise.buffer = buffer;
+                        noise.buffer = noiseBuf;
                         const filter = audio.createBiquadFilter();
                         filter.type = 'bandpass';
-                        filter.frequency.value = 1800;
+                        filter.frequency.setValueAtTime(1900, t);
+                        filter.Q.setValueAtTime(0.9, t);
                         const nGain = audio.createGain();
-                        nGain.gain.setValueAtTime(0.62, t);
-                        nGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
+                        nGain.gain.setValueAtTime(0.32, t);
+                        nGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
                         noise.connect(filter);
                         filter.connect(nGain);
                         nGain.connect(audio.destination);
-                        nGain.connect(convolver);
+                        nGain.connect(reverb);
                         noise.start(t);
-                    };
+                        noise.stop(t + 0.26);
+                    }
 
-                    // Hi-hat y platillo crash suave
-                    const triggerHat = (t, dur = 0.08, vol = 0.18) => {
-                        const bufferSize = Math.floor(audio.sampleRate * dur);
-                        const buffer = audio.createBuffer(1, bufferSize, audio.sampleRate);
-                        const data = buffer.getChannelData(0);
-                        for (let i = 0; i < bufferSize; i++) {
-                            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
-                        }
-                        const src = audio.createBufferSource();
-                        src.buffer = buffer;
+                    // Hi-hat brillante en corcheas
+                    function triggerHat(t, accent = false) {
+                        const noise = audio.createBufferSource();
+                        noise.buffer = noiseBuf;
                         const hp = audio.createBiquadFilter();
                         hp.type = 'highpass';
-                        hp.frequency.value = 6500;
-                        const g = audio.createGain();
-                        g.gain.setValueAtTime(vol, t);
-                        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-                        src.connect(hp);
-                        hp.connect(g);
-                        g.connect(audio.destination);
-                        if (dur > 0.2) g.connect(convolver);
-                        src.start(t);
-                    };
+                        hp.frequency.setValueAtTime(7500, t);
+                        const gain = audio.createGain();
+                        gain.gain.setValueAtTime(accent ? 0.11 : 0.065, t);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.065);
+                        noise.connect(hp);
+                        hp.connect(gain);
+                        gain.connect(audio.destination);
+                        noise.start(t);
+                        noise.stop(t + 0.075);
+                    }
 
-                    // Groove de batería worship de 2.0 segundos exactos
+                    // Platillo Crash worship en el cierre (dura hasta los 2.0s)
+                    function triggerCrash(t) {
+                        const noise = audio.createBufferSource();
+                        noise.buffer = noiseBuf;
+                        const hp = audio.createBiquadFilter();
+                        hp.type = 'highpass';
+                        hp.frequency.setValueAtTime(4200, t);
+                        const gain = audio.createGain();
+                        gain.gain.setValueAtTime(0.20, t);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.98);
+                        noise.connect(hp);
+                        hp.connect(gain);
+                        gain.connect(audio.destination);
+                        gain.connect(reverb);
+                        noise.start(t);
+                        noise.stop(now + 2.0);
+                    }
+
+                    // Groove Worship de 2.0 segundos (80 BPM: negra = 0.375s, corchea = 0.1875s)
+                    [0.00, 0.1875, 0.375, 0.5625, 0.75, 0.9375, 1.125, 1.3125].forEach((offset, idx) => {
+                        triggerHat(now + offset, idx % 2 === 0);
+                    });
+
                     triggerKick(now + 0.00);
-                    triggerHat(now + 0.00, 0.45, 0.26);
-                    triggerHat(now + 0.25, 0.08, 0.16);
-                    triggerSnare(now + 0.50);
-                    triggerHat(now + 0.50, 0.09, 0.18);
+                    triggerSnare(now + 0.375);
                     triggerKick(now + 0.75);
-                    triggerHat(now + 0.75, 0.08, 0.16);
-                    triggerKick(now + 1.00);
-                    triggerHat(now + 1.00, 0.09, 0.18);
-                    triggerHat(now + 1.25, 0.08, 0.16);
-                    triggerSnare(now + 1.50);
-                    triggerHat(now + 1.50, 0.48, 0.28);
+                    triggerKick(now + 0.9375);
+                    triggerSnare(now + 1.125);
+                    // Remate final worship con crash en 1.50s -> 2.00s
+                    triggerKick(now + 1.50);
+                    triggerCrash(now + 1.50);
                 };
                 if (audio.state === 'suspended') audio.resume().then(run).catch(() => {});
                 else run();
@@ -1680,7 +1766,7 @@
             return { playStartup, unlockAudio, playTap, playCardTick, playConfirm, playDrumRoll };
         })();
 
-        async function saveState(partialPayload = null, specificEditedDay = null) {
+        async function saveState(partialPayload = null) {
             state.updatedAt = Date.now();
             try {
                 localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
@@ -1692,24 +1778,11 @@
                 ? { ...state, ...partialPayload, updatedAt: Date.now() }
                 : { ...state, updatedAt: Date.now() };
 
-            // 1. Si estamos en entorno con Firebase configurado, guardar ahí
-            if (db && currentUser && window.__firebaseModules) {
-                try {
-                    const { doc, setDoc } = window.__firebaseModules;
-                    const appId = typeof __app_id !== 'undefined' ? __app_id : 'turno-worship-app';
-                    const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'schedules', currentRoomId);
-                    await setDoc(roomRef, dataToSave, { merge: true });
-                    setSyncBadge('live', 'En vivo');
-                    return;
-                } catch (e) {}
-            }
-
-            // 2. Sincronización multi-dispositivo en Firebase Realtime Database
             try {
                 let okDir = false;
                 let okMem = false;
                 if (isAdminUnlocked) {
-                    okDir = await CloudRelay.pushDirectorState(currentRoomId, dataToSave, specificEditedDay);
+                    okDir = await CloudRelay.pushDirectorState(currentRoomId, dataToSave);
                 }
                 if (selectedMusicianForAvail) {
                     okMem = await CloudRelay.pushMemberData(currentRoomId, selectedMusicianForAvail, dataToSave);
@@ -1727,6 +1800,7 @@
                 a: remote.lastSongAlert?.id,
                 av: remote.availability,
                 ph: remote.profilePhotos,
+                cl: remote.claimedDevices,
                 d: remote.days
             });
             if (incomingHash === lastSyncedHash) return;
@@ -1744,13 +1818,26 @@
 
                 const mergedPhotos = { ...(state.profilePhotos || {}), ...(remote.profilePhotos || {}) };
                 const mergedClaimed = { ...(state.claimedDevices || {}), ...(remote.claimedDevices || {}) };
+                Object.keys(mergedClaimed).forEach(k => {
+                    if (remote.claimedDevices && !(k in remote.claimedDevices) && mergedClaimed[k] !== DEVICE_ID) {
+                        delete mergedClaimed[k];
+                    }
+                });
+
+                // Si otro celular reclamó el nombre que teníamos guardado localmente, liberar en este celular y avisar
+                if (selectedMusicianForAvail && mergedClaimed[selectedMusicianForAvail] && mergedClaimed[selectedMusicianForAvail] !== DEVICE_ID) {
+                    const takenName = selectedMusicianForAvail;
+                    selectedMusicianForAvail = '';
+                    localStorage.removeItem('turno_worship_saved_musician_v1');
+                    showToast(`⚠️ Ese nombre (${takenName}) ya se está utilizando en otro celular`);
+                }
 
                 state = {
                     ...state,
                     year: remote.year ?? state.year,
                     month: remote.month ?? state.month,
                     customTitle: remote.customTitle ?? state.customTitle,
-                    days: remote.days ? { ...state.days, ...remote.days } : state.days,
+                    days: remote.days ? { ...remote.days } : state.days,
                     roleColors: remote.roleColors ? { ...state.roleColors, ...remote.roleColors } : state.roleColors,
                     cardColors: remote.cardColors ? { ...state.cardColors, ...remote.cardColors } : state.cardColors,
                     design: remote.design ? { ...state.design, ...remote.design } : state.design,
@@ -1779,6 +1866,15 @@
                 renderCalendar();
                 checkSongAlertBanner();
                 updateResponsiveScale();
+
+                // Si algún usuario tiene abierta la vista de un servicio, actualizar los tonos en vivo al instante
+                const viewModal = document.getElementById('view-setlist-modal');
+                if (viewModal && !viewModal.classList.contains('hidden') && currentViewingDay) {
+                    const hasOpenPicker = document.querySelectorAll('#view-songs-list .key-picker-box').length > 0;
+                    if (!hasOpenPicker) {
+                        openSetlistViewModal(currentViewingDay);
+                    }
+                }
             } finally {
                 isApplyingRemoteUpdate = false;
             }
@@ -1832,7 +1928,6 @@
             const aiBox = document.getElementById('ai-suggestions-box');
             if (aiBox) aiBox.classList.add('hidden');
 
-            // Llenar inmediatamente las listas desplegables y disponibilidad antes de sincronizar
             populateEditModalFields(dayNum);
 
             const modal = document.getElementById('edit-modal');
@@ -1841,7 +1936,6 @@
                 modal.classList.add('flex');
             }
 
-            // Actualizar en segundo plano si llegaron nuevos datos de otros integrantes
             await forceSyncNow();
             if (currentEditingDay === dayNum) {
                 populateEditModalFields(dayNum);
@@ -2129,7 +2223,6 @@
                 }
             } catch (e) {}
 
-            // Siempre abrir en el mes actual automáticamente
             if (state.year !== currentYear || state.month !== currentMonth) {
                 state.year = currentYear;
                 state.month = currentMonth;
@@ -2140,7 +2233,6 @@
             }
         }
 
-        // Verificar automáticamente cuando inicia el día 1 de un nuevo mes para actualizar a todos los usuarios
         function checkAutoMonthRollover(forceRender = false) {
             const d = new Date();
             const realYear = d.getFullYear();
@@ -2226,24 +2318,6 @@
             }
         }
 
-        function renderTeamMembersPhotosGrid() {
-            const box = document.getElementById('team-members-photos-grid');
-            if (!box) return;
-            const list = state.musicians || DEFAULT_MUSICIANS;
-            box.innerHTML = list.map(name => {
-                const photo = state.profilePhotos?.[name];
-                const avatar = photo
-                    ? `<img src="${photo}" alt="${name}" class="w-8 h-8 rounded-full object-cover border border-[#2F80ED]/60 shrink-0">`
-                    : `<span class="w-8 h-8 rounded-full bg-[#171C28] border border-white/15 flex items-center justify-center text-[11px] font-extrabold text-[#60A5FA] shrink-0">${name.slice(0, 2).toUpperCase()}</span>`;
-                return `
-                    <div class="flex items-center gap-2 bg-[#0E1015] border border-white/10 rounded-xl px-2.5 py-2">
-                        ${avatar}
-                        <span class="text-xs font-bold text-white truncate">${name}</span>
-                    </div>
-                `;
-            }).join('');
-        }
-
         function updateResponsiveScale() {
             const viewport = document.getElementById('canvas-viewport');
             const wrapper = document.getElementById('scale-wrapper');
@@ -2283,13 +2357,24 @@
             }
         }
 
-        function setSelectedMusicianIdentity(name) {
+        async function setSelectedMusicianIdentity(name) {
             if (!name) return false;
             if (isNameClaimedByAnotherDevice(name)) {
-                showToast(`"${name}" ya está siendo usado en otro celular`);
+                showToast('⚠️ Ese nombre ya se está utilizando en otro celular');
                 syncMusicianSelectors();
                 return false;
             }
+
+            // Verificar primero en tiempo real contra Firebase antes de permitir este nombre en el celular
+            const cloudCheck = await CloudRelay.claimDeviceNameInCloud(currentRoomId, name);
+            if (!cloudCheck.ok) {
+                if (!state.claimedDevices) state.claimedDevices = {};
+                if (cloudCheck.owner) state.claimedDevices[name] = cloudCheck.owner;
+                showToast('⚠️ Ese nombre ya se está utilizando en otro celular');
+                syncMusicianSelectors();
+                return false;
+            }
+
             if (!state.claimedDevices) state.claimedDevices = {};
             Object.keys(state.claimedDevices).forEach(k => {
                 if (state.claimedDevices[k] === DEVICE_ID && k !== name) {
@@ -2297,6 +2382,9 @@
                 }
             });
             state.claimedDevices[name] = DEVICE_ID;
+            if (cloudCheck.claimedMap) {
+                state.claimedDevices = { ...state.claimedDevices, ...cloudCheck.claimedMap };
+            }
             selectedMusicianForAvail = name;
             localStorage.setItem('turno_worship_saved_musician_v1', name);
             syncMusicianSelectors();
@@ -2312,24 +2400,27 @@
 
             if (!selectedMusicianForAvail || !musicians.includes(selectedMusicianForAvail) || isNameClaimedByAnotherDevice(selectedMusicianForAvail)) {
                 const ownedByThisDevice = musicians.find(m => state.claimedDevices?.[m] === DEVICE_ID);
-                const firstAvailable = ownedByThisDevice || musicians.find(m => !isNameClaimedByAnotherDevice(m)) || musicians[0] || '';
+                const firstAvailable = ownedByThisDevice || musicians.find(m => !isNameClaimedByAnotherDevice(m)) || '';
                 selectedMusicianForAvail = firstAvailable;
                 if (firstAvailable && !isNameClaimedByAnotherDevice(firstAvailable)) {
                     if (!state.claimedDevices) state.claimedDevices = {};
                     state.claimedDevices[firstAvailable] = DEVICE_ID;
                     localStorage.setItem('turno_worship_saved_musician_v1', firstAvailable);
+                    CloudRelay.claimDeviceNameInCloud(currentRoomId, firstAvailable).catch(() => {});
+                } else {
+                    localStorage.removeItem('turno_worship_saved_musician_v1');
                 }
             }
 
             if (badgeEl) {
-                badgeEl.textContent = selectedMusicianForAvail ? `✓ ${selectedMusicianForAvail}` : '✓ Vinculado a este celular';
+                badgeEl.textContent = selectedMusicianForAvail ? `✓ ${selectedMusicianForAvail}` : 'Elige tu nombre libre';
             }
 
             [menuSel, availSel].forEach(sel => {
                 if (!sel) return;
                 sel.innerHTML = musicians.map(m => {
                     const lockedOther = isNameClaimedByAnotherDevice(m);
-                    return `<option value="${m}" ${m === selectedMusicianForAvail ? 'selected' : ''} ${lockedOther ? 'disabled' : ''}>${m}${lockedOther ? ' (En uso en otro celular)' : ''}</option>`;
+                    return `<option value="${m}" ${m === selectedMusicianForAvail ? 'selected' : ''}>${m}${lockedOther ? ' — Ya se está utilizando' : ''}</option>`;
                 }).join('');
             });
 
@@ -2386,9 +2477,6 @@
             setTimeout(updateResponsiveScale, 50);
         }
 
-        // =========================================================
-        // INICIALIZACIÓN DE EVENTOS Y SINCRONIZACIÓN EN TIEMPO REAL
-        // =========================================================
         async function forceSyncNow() {
             const res = await CloudRelay.pullFullRoomState(currentRoomId, state);
             if (res && res.connected) {
@@ -2415,7 +2503,6 @@
                 }
             };
 
-            // Suscripción nativa en tiempo real (SSE) directamente a tu Firebase Realtime Database
             try {
                 liveEventSource = new EventSource(CloudRelay.getStreamUrl(currentRoomId));
                 liveEventSource.onopen = () => setSyncBadge('live', 'En vivo');
@@ -2434,10 +2521,10 @@
                 if (document.visibilityState === 'visible') {
                     syncOnce();
                 }
-            }, 3500);
+            }, 3000);
         }
 
-        async function initFirebaseSync() {
+        function initFirebaseSync() {
             const urlSala = new URLSearchParams(window.location.search).get('sala');
             if (urlSala && urlSala.trim()) {
                 currentRoomId = urlSala.trim();
@@ -2446,27 +2533,24 @@
             startCloudRelayPolling();
         }
 
-        function triggerSystemPushNotification(title, body, alertTag) {
+        function triggerSystemPushNotification(title, body) {
             if (!('Notification' in window) || Notification.permission !== 'granted') return;
             try {
-                const iconUrl = document.getElementById('apple-app-icon')?.href || undefined;
                 if (navigator.serviceWorker && navigator.serviceWorker.ready) {
                     navigator.serviceWorker.ready.then(reg => {
                         if (reg && reg.showNotification) {
                             reg.showNotification(title, {
                                 body,
-                                icon: iconUrl,
-                                badge: iconUrl,
-                                vibrate: [180, 80, 180, 80, 260],
-                                tag: alertTag || 'turno-worship-alert',
-                                renotify: false
+                                icon: document.getElementById('apple-app-icon')?.href || undefined,
+                                vibrate: [150, 70, 150, 70, 250],
+                                tag: 'turno-worship-alert'
                             });
                         } else {
-                            new Notification(title, { body, icon: iconUrl, tag: alertTag });
+                            new Notification(title, { body });
                         }
-                    }).catch(() => new Notification(title, { body, icon: iconUrl, tag: alertTag }));
+                    }).catch(() => new Notification(title, { body }));
                 } else {
-                    new Notification(title, { body, icon: iconUrl, tag: alertTag });
+                    new Notification(title, { body });
                 }
             } catch (e) {}
         }
@@ -2506,7 +2590,6 @@
             const currentMe = (selectedMusicianForAvail || '').trim().toLowerCase();
             let activeAlert = null;
 
-            // 1. Revisar si hay canción nueva, tono confirmado o notificación global no leída
             if (state.lastSongAlert && !dismissedAlertIds.has(state.lastSongAlert.id)) {
                 const alertObj = state.lastSongAlert;
                 const targets = Array.isArray(alertObj.targetMembers) ? alertObj.targetMembers.map(t => String(t).trim().toLowerCase()) : null;
@@ -2515,7 +2598,6 @@
                 }
             }
 
-            // 2. Revisar si al cantante actual le dejaron un tono "Pendiente"
             if (!activeAlert && currentMe && state.days) {
                 const sortedDays = Object.keys(state.days).map(Number).sort((a, b) => a - b);
                 for (const d of sortedDays) {
@@ -2545,12 +2627,11 @@
                 textEl.textContent = activeAlert.message;
                 banner.classList.remove('hidden');
 
-                // Reproducir base de batería worship de 2 segundos y disparar notificación nativa al celular
                 if (lastPlayedAlertId !== activeAlert.id) {
                     lastPlayedAlertId = activeAlert.id;
                     try { localStorage.setItem('turno_worship_last_played_alert_v1', activeAlert.id); } catch (e) {}
                     SoundEngine.playDrumRoll();
-                    triggerSystemPushNotification('Turno Worship', activeAlert.message, activeAlert.id);
+                    triggerSystemPushNotification('Turno Worship', activeAlert.message);
                 }
             } else {
                 banner.classList.add('hidden');
@@ -2558,11 +2639,28 @@
             updateResponsiveScale();
         }
 
+        function renderTeamAvatarsList() {
+            const listEl = document.getElementById('team-members-avatars-list');
+            if (!listEl) return;
+            listEl.innerHTML = (state.musicians || []).map(name => {
+                const photo = state.profilePhotos?.[name];
+                const initials = name.slice(0, 2).toUpperCase();
+                const avatarHtml = photo
+                    ? `<img src="${photo}" alt="${name}" class="w-8 h-8 rounded-full object-cover border border-[#2F80ED]/60 shrink-0">`
+                    : `<div class="w-8 h-8 rounded-full bg-[#171C28] border border-white/15 flex items-center justify-center text-[11px] font-extrabold text-[#60A5FA] shrink-0">${initials}</div>`;
+                return `
+                    <div class="flex items-center gap-2 bg-[#0E1015] border border-white/10 rounded-xl px-2.5 py-2">
+                        ${avatarHtml}
+                        <span class="text-xs font-bold text-white truncate">${name}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             loadStateFromLocal();
             checkAutoMonthRollover(false);
 
-            // Revisar cada minuto y al volver a abrir la app si ya empezó el día 1 del mes siguiente
             setInterval(() => checkAutoMonthRollover(true), 60000);
             document.addEventListener('visibilitychange', () => {
                 if (document.visibilityState === 'visible') {
@@ -2570,7 +2668,6 @@
                 }
             });
 
-            // Desbloquear audio y reproducir sonido de bienvenida al entrar
             SoundEngine.playStartup();
             document.addEventListener('pointerdown', (e) => {
                 SoundEngine.unlockAudio();
@@ -2603,15 +2700,11 @@
                 setTimeout(updateResponsiveScale, 350);
             });
 
-            // Abrir menú principal desde el botón ☰ o desde la foto de perfil superior izquierda
-            document.getElementById('btn-toggle-menu')?.addEventListener('click', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
+            // Abrir menú principal desde las rayitas ☰ o desde el avatar superior izquierdo
+            document.getElementById('btn-toggle-menu')?.addEventListener('click', () => {
                 setMainMenuOpen(true);
             });
-            document.getElementById('btn-header-avatar')?.addEventListener('click', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
+            document.getElementById('btn-header-avatar')?.addEventListener('click', () => {
                 setMainMenuOpen(true);
             });
 
@@ -2647,56 +2740,40 @@
                 }
             });
 
-            // Movimiento vertical elástico suave, Pull-to-Refresh y feedback táctil al deslizar sobre los días
+            // Pull-to-Refresh al deslizar hacia abajo + feedback táctil sobre tarjetas
             const mainWorkspaceEl = document.getElementById('main-workspace');
             const scaleWrapperEl = document.getElementById('scale-wrapper');
-            const ptrIndicator = document.getElementById('pull-to-refresh-indicator');
-            const ptrSpinner = document.getElementById('ptr-spinner');
-            const ptrLabel = document.getElementById('ptr-label');
+            const pullIndicator = document.getElementById('pull-refresh-indicator');
+            const pullLabel = document.getElementById('pull-refresh-label');
+            const pullSpinner = document.getElementById('pull-refresh-spinner');
             let touchStartY = 0;
-            let touchStartX = 0;
-            let pullDistance = 0;
-            let isPullGesture = false;
-            let isRefreshing = false;
+            let touchDeltaY = 0;
+            let isPullRefreshing = false;
             let lastHoveredCard = null;
+
             if (mainWorkspaceEl && scaleWrapperEl) {
                 mainWorkspaceEl.addEventListener('touchstart', (e) => {
-                    if (e.touches.length === 1 && !isRefreshing) {
+                    if (e.touches.length === 1) {
                         touchStartY = e.touches[0].clientY;
-                        touchStartX = e.touches[0].clientX;
-                        pullDistance = 0;
-                        isPullGesture = false;
+                        touchDeltaY = 0;
                     }
                 }, { passive: true });
 
                 mainWorkspaceEl.addEventListener('touchmove', (e) => {
-                    if (e.touches.length !== 1 || isRefreshing) return;
+                    if (e.touches.length !== 1) return;
                     const touch = e.touches[0];
-                    const deltaY = touch.clientY - touchStartY;
-                    const deltaX = Math.abs(touch.clientX - touchStartX);
+                    touchDeltaY = touch.clientY - touchStartY;
 
-                    // Solo activar arrastre si el dedo realmente se movió más de 12px verticalmente (no bloquear toques simples)
-                    if (!isPullGesture && Math.abs(deltaY) > 12 && Math.abs(deltaY) > deltaX) {
-                        isPullGesture = true;
-                    }
-                    if (!isPullGesture) return;
-
-                    if (e.cancelable) e.preventDefault();
-                    pullDistance = deltaY;
-                    const dampedY = deltaY > 0
-                        ? Math.min(84, deltaY * 0.42)
-                        : Math.max(-24, deltaY * 0.16);
-                    scaleWrapperEl.style.transition = 'none';
-                    scaleWrapperEl.style.marginTop = `${dampedY}px`;
-
-                    if (ptrIndicator && deltaY > 12) {
-                        const progress = Math.min(1, (deltaY - 12) / 55);
-                        ptrIndicator.style.opacity = String(progress);
-                        ptrIndicator.style.transform = `translate(-50%, ${Math.min(18, (deltaY - 12) * 0.28)}px)`;
-                        if (ptrSpinner) ptrSpinner.style.transform = `rotate(${deltaY * 4}deg)`;
-                        if (ptrLabel) {
-                            ptrLabel.textContent = deltaY > 65 ? 'Suelta para actualizar' : 'Desliza para actualizar';
+                    if (touchDeltaY > 14 && !isPullRefreshing) {
+                        const dampedY = Math.min(72, (touchDeltaY - 14) * 0.42);
+                        scaleWrapperEl.style.transition = 'none';
+                        scaleWrapperEl.style.marginTop = `${dampedY}px`;
+                        if (pullIndicator && pullLabel && pullSpinner) {
+                            pullIndicator.style.opacity = '1';
+                            pullSpinner.classList.remove('animate-spin');
+                            pullLabel.textContent = dampedY >= 46 ? 'Suelta para actualizar' : 'Desliza para actualizar';
                         }
+                        return;
                     }
 
                     const elUnderFinger = document.elementFromPoint(touch.clientX, touch.clientY);
@@ -2710,48 +2787,38 @@
                         }
                         lastHoveredCard = card;
                     }
-                }, { passive: false });
+                }, { passive: true });
 
                 const resetTouchMotion = async () => {
                     if (lastHoveredCard) {
                         lastHoveredCard.classList.remove('touch-hovered');
                         lastHoveredCard = null;
                     }
+                    const pulledEnough = touchDeltaY > 110 && !isPullRefreshing;
+                    touchDeltaY = 0;
 
-                    if (isPullGesture && pullDistance > 65 && !isRefreshing && ptrIndicator) {
-                        isRefreshing = true;
-                        SoundEngine.playTap();
-                        ptrIndicator.style.opacity = '1';
-                        ptrIndicator.style.transform = 'translate(-50%, 18px)';
-                        if (ptrSpinner) ptrSpinner.classList.add('animate-spin');
-                        if (ptrLabel) ptrLabel.textContent = 'Actualizando datos...';
+                    if (pulledEnough && pullIndicator && pullLabel && pullSpinner) {
+                        isPullRefreshing = true;
                         scaleWrapperEl.style.transition = 'margin-top 0.25s ease';
-                        scaleWrapperEl.style.marginTop = '48px';
-
-                        lastSyncedHash = '';
-                        const ok = await forceSyncNow();
-                        showToast(ok ? '✓ Calendario y tonos actualizados' : 'Sin conexión en este momento');
-
+                        scaleWrapperEl.style.marginTop = '44px';
+                        pullIndicator.style.opacity = '1';
+                        pullSpinner.classList.add('animate-spin');
+                        pullLabel.textContent = 'Actualizando datos...';
+                        SoundEngine.playTap();
+                        await forceSyncNow();
                         setTimeout(() => {
-                            if (ptrSpinner) ptrSpinner.classList.remove('animate-spin');
-                            ptrIndicator.style.opacity = '0';
-                            ptrIndicator.style.transform = 'translate(-50%, -64px)';
+                            scaleWrapperEl.style.transition = 'margin-top 0.3s cubic-bezier(0.22, 1, 0.36, 1)';
                             scaleWrapperEl.style.marginTop = '0px';
-                            isRefreshing = false;
-                            pullDistance = 0;
-                            isPullGesture = false;
+                            pullIndicator.style.opacity = '0';
+                            pullSpinner.classList.remove('animate-spin');
+                            isPullRefreshing = false;
+                            showToast('✓ Calendario actualizado');
                         }, 450);
-                        return;
+                    } else if (!isPullRefreshing) {
+                        scaleWrapperEl.style.transition = 'margin-top 0.3s cubic-bezier(0.22, 1, 0.36, 1)';
+                        scaleWrapperEl.style.marginTop = '0px';
+                        if (pullIndicator) pullIndicator.style.opacity = '0';
                     }
-
-                    if (ptrIndicator && !isRefreshing) {
-                        ptrIndicator.style.opacity = '0';
-                        ptrIndicator.style.transform = 'translate(-50%, -64px)';
-                    }
-                    scaleWrapperEl.style.transition = 'margin-top 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
-                    scaleWrapperEl.style.marginTop = '0px';
-                    pullDistance = 0;
-                    isPullGesture = false;
                 };
                 mainWorkspaceEl.addEventListener('touchend', resetTouchMotion, { passive: true });
                 mainWorkspaceEl.addEventListener('touchcancel', resetTouchMotion, { passive: true });
@@ -2761,10 +2828,9 @@
             document.getElementById('btn-share-team').addEventListener('click', () => {
                 const roomInp = document.getElementById('input-room-code');
                 if (roomInp) roomInp.value = currentRoomId;
-                renderTeamMembersPhotosGrid();
+                renderTeamAvatarsList();
                 document.getElementById('team-modal').classList.remove('hidden');
                 document.getElementById('team-modal').classList.add('flex');
-                forceSyncNow().then(() => renderTeamMembersPhotosGrid());
             });
             document.getElementById('btn-close-team-modal').addEventListener('click', () => {
                 document.getElementById('team-modal').classList.add('hidden');
@@ -2790,13 +2856,14 @@
             });
 
             // Botón ACEPTAR dentro del menú -> Guarda selección y regresa al calendario principal al instante
-            document.getElementById('btn-accept-menu')?.addEventListener('click', (e) => {
+            document.getElementById('btn-accept-menu')?.addEventListener('click', async (e) => {
                 e.preventDefault();
                 e.stopPropagation();
                 try {
                     const menuSel = document.getElementById('menu-select-musician');
-                    if (menuSel && menuSel.value && !isNameClaimedByAnotherDevice(menuSel.value)) {
-                        setSelectedMusicianIdentity(menuSel.value);
+                    if (menuSel && menuSel.value && menuSel.value !== selectedMusicianForAvail) {
+                        const ok = await setSelectedMusicianIdentity(menuSel.value);
+                        if (!ok) return;
                     }
                 } catch (err) {}
                 setMainMenuOpen(false);
@@ -2804,12 +2871,14 @@
             });
 
             // Guardar identidad al cambiar el selector "¿Quién eres?" en el menú
-            document.getElementById('menu-select-musician').addEventListener('change', (e) => {
-                if (setSelectedMusicianIdentity(e.target.value)) {
+            document.getElementById('menu-select-musician').addEventListener('change', async (e) => {
+                const chosen = e.target.value;
+                if (await setSelectedMusicianIdentity(chosen)) {
                     checkSongAlertBanner();
-                    showToast(`Guardado como ${e.target.value}`);
+                    showToast(`Guardado como ${chosen}`);
                 }
             });
+
             // Subir foto de perfil circular del integrante (sincronizada con todo el equipo)
             document.getElementById('input-profile-photo').addEventListener('change', (e) => {
                 const file = e.target.files?.[0];
@@ -3075,6 +3144,7 @@
 
             // Modal Vista de Canciones (Músicos)
             document.getElementById('btn-close-view-modal')?.addEventListener('click', () => {
+                currentViewingDay = null;
                 const vm = document.getElementById('view-setlist-modal');
                 if (vm) {
                     vm.classList.add('hidden');
@@ -3221,6 +3291,7 @@
                     box.innerHTML = `<p class="text-xs text-rose-300">No se pudo conectar con la IA en este momento.</p>`;
                 }
             });
+
             document.getElementById('edit-form').addEventListener('submit', (e) => {
                 e.preventDefault();
                 if (!currentEditingDay) return;
@@ -3247,10 +3318,8 @@
                 };
                 state.days[currentEditingDay] = updatedSvc;
 
-                // Guardar canciones en orden alfabético y tonos por cantante
                 recordSongsInLibrary(newSongs);
 
-                // Construir notificaciones para que lleguen a los demás dispositivos
                 const hasNewSong = newSongs.some(s => !!s.isNew);
                 const pendingSingers = [...new Set(
                     newSongs.filter(s => s.key === 'Pendiente' && s.singer).map(s => s.singer.trim())
@@ -3263,7 +3332,7 @@
                         state.lastSongAlert = {
                             id: `new-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
                             day: currentEditingDay,
-                            targetMembers: null, // Para todos los usuarios
+                            targetMembers: null,
                             message: `🔴 Se agregó una canción nueva para que la escuches (${dow} ${currentEditingDay}).`
                         };
                     } else if (pendingSingers.length > 0) {
@@ -3291,22 +3360,18 @@
                     };
                     checkSongAlertBanner();
                 }
-                const savedDay = currentEditingDay;
                 renderCalendar();
                 updateResponsiveScale();
-                saveState(null, savedDay);
+                saveState();
                 closeEditModal();
                 showToast('Cambios guardados y notificaciones enviadas al equipo');
             });
+
             document.getElementById('btn-enable-push').addEventListener('click', async () => {
                 if ('Notification' in window) {
                     const perm = await Notification.requestPermission();
-                    if (perm === 'granted') {
-                        SoundEngine.playDrumRoll();
-                        showToast('Notificaciones activadas en este dispositivo');
-                    } else {
-                        showToast('Permiso de notificaciones bloqueado en el navegador');
-                    }
+                    if (perm === 'granted') showToast('Notificaciones activadas en este dispositivo');
+                    else showToast('Permiso de notificaciones bloqueado en el navegador');
                 }
             });
 
@@ -3333,8 +3398,8 @@
                 showToast('Disponibilidad guardada y enviada al Director');
                 saveState().catch(() => {});
             });
-            document.getElementById('select-musician-avail').addEventListener('change', (e) => {
-                if (setSelectedMusicianIdentity(e.target.value)) {
+            document.getElementById('select-musician-avail').addEventListener('change', async (e) => {
+                if (await setSelectedMusicianIdentity(e.target.value)) {
                     renderAvailabilityModal();
                 }
             });
@@ -3353,11 +3418,7 @@
                 showToast(`${name} agregado al equipo`);
             });
 
-            if (window.__firebaseModules) {
-                initFirebaseSync();
-            } else {
-                window.addEventListener('firebase-modules-ready', initFirebaseSync);
-            }
+            initFirebaseSync();
         });
 
         function collectSongsFromModal() {
@@ -3466,7 +3527,6 @@
                 const singerSel = row.querySelector('.song-singer-select');
                 const keySel = row.querySelector('.song-key-select');
 
-                // Autocompletar tono guardado para ese cantante y canción
                 const tryAutofillSavedKey = () => {
                     const normTitle = (titleInp.value || '').trim().toLowerCase();
                     const chosenSinger = singerSel.value;
@@ -3543,9 +3603,91 @@
             }).join('');
         }
 
+        // Confirmación directa para iPhone/Android al tocar "Aceptar" en el tono de una canción pendiente
+        window.__confirmSingerSongKey = async function(dayNum, idx, btnEl) {
+            try {
+                if (btnEl && btnEl.dataset.confirmed === '1') return;
+                if (document.activeElement && typeof document.activeElement.blur === 'function') {
+                    document.activeElement.blur();
+                }
+
+                const selKey = document.getElementById(`singer-key-select-${dayNum}-${idx}`);
+                const svc = state.days?.[dayNum];
+                const song = svc?.songs?.[idx];
+                if (!selKey || !svc || !song) return;
+
+                const chosenKey = selKey.value;
+                if (!chosenKey || chosenKey === 'Pendiente') {
+                    showToast('Elige primero tu tono en la lista');
+                    return;
+                }
+
+                if (btnEl) {
+                    btnEl.dataset.confirmed = '1';
+                    btnEl.textContent = 'Guardando...';
+                    btnEl.className = 'w-full bg-emerald-600 text-white text-xs font-extrabold py-1.5 px-3 rounded-lg shadow pointer-events-none';
+                }
+
+                // Guardar el tono localmente y en el repertorio
+                state.days[dayNum].songs[idx].key = chosenKey;
+                recordSongsInLibrary([state.days[dayNum].songs[idx]]);
+                try {
+                    localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
+                } catch (e) {}
+
+                const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, dayNum).getDay()];
+                const globalAlert = {
+                    id: `key-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                    day: Number(dayNum),
+                    targetMembers: null,
+                    message: `🎵 ${song.singer || selectedMusicianForAvail} eligió tono ${chosenKey} para "${song.title}" (${dow} ${dayNum}).`
+                };
+                state.lastSongAlert = globalAlert;
+                markAlertAsRead(globalAlert.id);
+
+                // Esperar confirmación real en Firebase antes de cerrar para que al hacer refresh se quede guardado
+                await CloudRelay.pushSingerKeyUpdate(
+                    currentRoomId,
+                    dayNum,
+                    idx,
+                    chosenKey,
+                    song.title,
+                    song.singer || selectedMusicianForAvail,
+                    globalAlert
+                );
+
+                const box = document.getElementById(`key-picker-box-${dayNum}-${idx}`);
+                if (box) {
+                    box.innerHTML = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-600/25 text-emerald-300 border border-emerald-500/40">✓ Guardado (${chosenKey})</span>`;
+                }
+
+                SoundEngine.playConfirm();
+
+                // Si solo tenía 1 canción pendiente (o ya confirmó todas las que tenía pendientes), regresar al calendario principal
+                const remainingPickers = document.querySelectorAll('#view-songs-list .key-picker-box').length;
+                if (remainingPickers === 0) {
+                    showToast(`✓ Guardado (${chosenKey}). Regresando al calendario...`);
+                    setTimeout(() => {
+                        currentViewingDay = null;
+                        const modal = document.getElementById('view-setlist-modal');
+                        if (modal) {
+                            modal.classList.add('hidden');
+                            modal.classList.remove('flex');
+                        }
+                        setMainMenuOpen(false);
+                    }, 550);
+                } else {
+                    showToast(`✓ Guardado (${chosenKey}). Falta confirmar ${remainingPickers} más`);
+                }
+            } catch (err) {
+                showToast('Error al guardar tono, intenta de nuevo');
+            }
+        };
+
         function openSetlistViewModal(dayNum) {
             const svc = state.days?.[dayNum];
             if (!svc || !svc.active) return;
+            currentViewingDay = dayNum;
 
             const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, dayNum).getDay()];
             const titleEl = document.getElementById('view-day-title');
@@ -3567,19 +3709,19 @@
                     if (!val) return '';
                     const bg = state.roleColors?.[r.k] || '#2F80ED';
                     const txt = getContrastTextColor(bg);
-                    const peopleChips = val.split(',').map(p => p.trim()).filter(Boolean).map(person => {
-                        const photo = state.profilePhotos?.[person];
-                        const avatarHtml = photo
-                            ? `<img src="${photo}" alt="" class="w-5 h-5 rounded-full object-cover border border-white/25">`
+                    const peopleHtml = val.split(',').map(p => p.trim()).filter(Boolean).map(personName => {
+                        const photo = state.profilePhotos?.[personName];
+                        const avatar = photo
+                            ? `<img src="${photo}" alt="${personName}" class="w-5 h-5 rounded-full object-cover border border-white/25 shrink-0">`
                             : '';
-                        return `<span class="inline-flex items-center gap-1">${avatarHtml}<span>${person}</span></span>`;
+                        return `<span class="inline-flex items-center gap-1">${avatar}<span>${personName}</span></span>`;
                     }).join('<span class="text-white/40">, </span>');
                     return `
-                        <div class="flex items-center justify-between gap-2 py-1 border-b border-white/5 last:border-b-0">
+                        <div class="flex items-center justify-between py-1 border-b border-white/5 last:border-b-0 gap-2">
                             <span class="inline-flex items-center gap-2 text-xs text-[#9CA3AF] font-semibold shrink-0">
                                 <span class="role-badge" style="background-color:${bg};color:${txt};">${r.k}</span>${r.name}
                             </span>
-                            <span class="inline-flex items-center justify-end flex-wrap gap-1 text-xs font-extrabold text-white">${peopleChips}</span>
+                            <span class="inline-flex items-center justify-end flex-wrap gap-1 text-xs font-extrabold text-white">${peopleHtml}</span>
                         </div>
                     `;
                 }).join('');
@@ -3595,24 +3737,21 @@
                 } else {
                     songsList.innerHTML = '';
                     songs.forEach((song, idx) => {
-                        const isMySong = currentMe && (song.singer || '').trim().toLowerCase() === currentMe;
-                        const isPendingKey = (song.key || '').trim() === 'Pendiente';
-                        const canPickPendingKey = isMySong && isPendingKey;
+                        const isMyPendingSong = currentMe && (song.singer || '').trim().toLowerCase() === currentMe && song.key === 'Pendiente';
                         const card = document.createElement('div');
-                        card.id = `view-song-card-${dayNum}-${idx}`;
                         card.className = 'bg-[#0E1015] border border-white/10 rounded-xl p-3.5 space-y-2';
 
-                        const keyControlHtml = canPickPendingKey
-                            ? `<div id="key-picker-box-${dayNum}-${idx}" class="key-picker-box flex flex-col items-end gap-2">
-                                    <select id="singer-pick-key-${dayNum}-${idx}" data-song-idx="${idx}" class="singer-pick-key bg-[#171C28] border border-[#2F80ED] rounded-lg px-3 py-2 text-xs font-extrabold text-white focus:outline-none cursor-pointer">
+                        const keyControlHtml = isMyPendingSong
+                            ? `<div id="key-picker-box-${dayNum}-${idx}" class="key-picker-box flex flex-col items-end gap-1.5">
+                                    <select id="singer-key-select-${dayNum}-${idx}" class="singer-pick-key bg-[#171C28] border border-[#2F80ED] rounded-lg px-2.5 py-1.5 text-xs font-extrabold text-white focus:outline-none cursor-pointer">
                                         <option value="Pendiente" selected>Pendiente (Elige tu tono)</option>
                                         ${CHROMATIC_KEYS.map(k => `<option value="${k}">${k}</option>`).join('')}
                                     </select>
-                                    <button type="button" id="btn-accept-key-${dayNum}-${idx}" ontouchend="event.preventDefault(); window.__confirmSingerSongKey(${dayNum}, ${idx});" onclick="window.__confirmSingerSongKey(${dayNum}, ${idx});" style="touch-action: manipulation; -webkit-tap-highlight-color: transparent;" class="btn-accept-song-key bg-[#2F80ED] hover:bg-[#3B8BF5] active:scale-95 text-white text-xs font-extrabold px-5 py-2.5 rounded-lg shadow-lg transition cursor-pointer select-none">
+                                    <button type="button" ontouchend="event.preventDefault(); window.__confirmSingerSongKey(${dayNum}, ${idx}, this);" onclick="window.__confirmSingerSongKey(${dayNum}, ${idx}, this);" style="touch-action: manipulation;" class="w-full bg-[#2F80ED] hover:bg-[#3B8BF5] active:scale-95 text-white text-xs font-extrabold py-2 px-3 rounded-lg shadow transition cursor-pointer">
                                         Aceptar
                                     </button>
                                </div>`
-                            : `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${isPendingKey ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-white/10 text-white'}">${song.key || 'Original'}</span>`;
+                            : `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${song.key === 'Pendiente' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-white/10 text-white'}">${song.key || 'Original'}</span>`;
 
                         card.innerHTML = `
                             <div class="flex items-start justify-between gap-2">
@@ -3640,121 +3779,12 @@
             }
         }
 
-        // Función global directa e infalible para confirmar el tono de una canción pendiente
-        window.__confirmSingerSongKey = function(dayNum, idx) {
-            try {
-                if (document.activeElement && typeof document.activeElement.blur === 'function') {
-                    document.activeElement.blur();
-                }
-
-                const btnAccept = document.getElementById(`btn-accept-key-${dayNum}-${idx}`);
-                if (btnAccept && btnAccept.dataset.confirmed === '1') return;
-
-                const selKey = document.getElementById(`singer-pick-key-${dayNum}-${idx}`);
-                if (!selKey) return;
-
-                const chosenKey = (selKey.value || '').trim();
-                if (!chosenKey || chosenKey === 'Pendiente') {
-                    showToast('Elige primero un tono en la lista');
-                    try { selKey.focus(); } catch (e) {}
-                    return;
-                }
-
-                if (btnAccept) {
-                    btnAccept.dataset.confirmed = '1';
-                    btnAccept.disabled = true;
-                    btnAccept.textContent = '✓ Guardado';
-                    btnAccept.className = 'bg-emerald-600 text-white text-xs font-extrabold px-5 py-2.5 rounded-lg shadow';
-                }
-
-                const svc = state.days?.[dayNum] || state.days?.[String(dayNum)];
-                const song = svc?.songs?.[idx];
-
-                // 1. Guardar inmediatamente en el estado local y librería
-                if (song) {
-                    song.key = chosenKey;
-                    recordSongsInLibrary([song]);
-                }
-
-                // 2. Transformar visualmente esta tarjeta a "✓ Guardado" en verde
-                const pickerBox = document.getElementById(`key-picker-box-${dayNum}-${idx}`);
-                if (pickerBox) {
-                    pickerBox.innerHTML = `
-                        <div class="flex flex-col items-end gap-1">
-                            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">${chosenKey}</span>
-                            <span class="inline-flex items-center gap-1 text-xs font-extrabold text-emerald-400">✓ Guardado</span>
-                        </div>
-                    `;
-                }
-
-                const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, dayNum).getDay()];
-                const singerDisplay = selectedMusicianForAvail || song?.singer || 'El cantante';
-                const songTitle = song?.title || 'la canción';
-                const keyAlert = {
-                    id: `key-${dayNum}-${idx}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-                    day: dayNum,
-                    targetMembers: null,
-                    message: `🎵 ${singerDisplay} ya confirmó el tono de "${songTitle}" (${chosenKey}) para el ${dow} ${dayNum}.`
-                };
-                dismissAlert(keyAlert.id);
-                state.lastSongAlert = keyAlert;
-
-                try {
-                    localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
-                } catch (err) {}
-
-                try { SoundEngine.playConfirm(); } catch (err) {}
-                renderCalendar();
-
-                // 3. Revisar si aún quedan otros selectores pendientes abiertos en este mismo servicio
-                const remainingPickers = document.querySelectorAll('#view-songs-list .key-picker-box').length;
-
-                // 4. Sincronizar directamente con Firebase Realtime Database para todos los celulares
-                CloudRelay.pushSingerKeyUpdate(
-                    currentRoomId,
-                    dayNum,
-                    idx,
-                    chosenKey,
-                    songTitle,
-                    singerDisplay,
-                    keyAlert
-                ).then(() => {
-                    lastSyncedHash = '';
-                }).catch(() => {});
-
-                if (remainingPickers === 0) {
-                    showToast(`✓ Guardado (${chosenKey}). Regresando al calendario...`);
-                    setTimeout(() => {
-                        const modal = document.getElementById('view-setlist-modal');
-                        if (modal) {
-                            modal.classList.add('hidden');
-                            modal.classList.remove('flex');
-                        }
-                        setMainMenuOpen(false);
-                    }, 650);
-                } else {
-                    showToast(`✓ Guardado (${chosenKey}). Falta confirmar ${remainingPickers} más`);
-                }
-            } catch (err) {
-                showToast('Error al guardar tono, intenta de nuevo');
-            }
-        };
-
-        function dismissAlert(alertId) {
-            if (!alertId) return;
-            dismissedAlertIds.add(alertId);
-            try {
-                localStorage.setItem('turno_worship_dismissed_alerts_v1', JSON.stringify([...dismissedAlertIds]));
-            } catch (e) {}
-        }
-
         function renderAvailabilityModal() {
             const titleEl = document.getElementById('avail-modal-title');
             if (titleEl) titleEl.textContent = `Disponibilidad del Equipo — ${MONTH_NAMES[state.month]} ${state.year}`;
 
             syncMusicianSelectors();
 
-            // Chips de integrantes para borrar o liberar candado en Modo Director
             const chipsBox = document.getElementById('admin-musicians-chips');
             if (chipsBox) {
                 chipsBox.innerHTML = (state.musicians || []).map(m => {
