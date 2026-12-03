@@ -538,8 +538,14 @@
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- Área Principal: Vista Única del Calendario a Pantalla Completa -->
-    <main id="main-workspace" class="flex-1 flex items-center justify-center p-0 w-full h-full overflow-hidden">
+    <main id="main-workspace" class="flex-1 flex items-center justify-center p-0 w-full h-full overflow-hidden relative">
         
+        <!-- Indicador Pull-to-Refresh (Deslizar hacia abajo para recargar desde Firebase) -->
+        <div id="pull-to-refresh-indicator" class="pointer-events-none fixed top-3 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 bg-[#171C28]/95 backdrop-blur-md border border-[#2F80ED]/50 text-white text-xs font-extrabold px-4 py-2 rounded-full shadow-2xl opacity-0 -translate-y-12 transition-all duration-200">
+            <svg id="ptr-spinner" class="w-4 h-4 text-[#60A5FA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+            <span id="ptr-label">Desliza para actualizar</span>
+        </div>
+
         <!-- Contenedor Responsivo con Escalado Automático del Lienzo 9:16 -->
         <div id="canvas-viewport" class="w-full h-full flex justify-center items-center overflow-hidden">
             <div id="scale-wrapper" class="origin-center">
@@ -1280,7 +1286,7 @@
                 const base = getRoomBaseUrl(roomId);
                 const safeSinger = cleanKey(singerName || 'singer');
                 const overrideKey = `${dayNum}_${songIdx}`;
-                const ok1 = await fbPatch(`${base}/members/${safeSinger}/keyOverrides/${overrideKey}`, {
+                const ok1 = await fbPut(`${base}/members/${safeSinger}/keyOverrides/${overrideKey}`, {
                     day: Number(dayNum),
                     songIdx: Number(songIdx),
                     key: keyVal,
@@ -1288,12 +1294,11 @@
                     singer: singerName,
                     ts: Date.now()
                 });
+                const patchObj = { updatedAt: Date.now() };
                 if (newGlobalAlert) {
-                    await fbPatch(`${base}/director`, {
-                        lastSongAlert: newGlobalAlert,
-                        updatedAt: Date.now()
-                    });
+                    patchObj.lastSongAlert = newGlobalAlert;
                 }
+                await fbPatch(`${base}/director`, patchObj);
                 return ok1;
             }
 
@@ -1366,9 +1371,13 @@
                         }
                         if (docData.keyOverrides && typeof docData.keyOverrides === 'object') {
                             Object.values(docData.keyOverrides).forEach(ko => {
-                                const dObj = mergedDays[ko.day];
+                                if (!ko || typeof ko !== 'object') return;
+                                const dObj = mergedDays[ko.day] || mergedDays[String(ko.day)];
                                 if (dObj && Array.isArray(dObj.songs) && dObj.songs[ko.songIdx]) {
                                     dObj.songs[ko.songIdx].key = ko.key;
+                                }
+                                if (ko.ts && ko.ts > maxTs) {
+                                    maxTs = ko.ts;
                                 }
                             });
                         }
@@ -1698,7 +1707,7 @@
                 u: remote.updatedAt,
                 a: remote.lastSongAlert?.id,
                 av: remote.availability,
-                ph: Object.keys(remote.profilePhotos || {}),
+                ph: remote.profilePhotos,
                 d: remote.days
             });
             if (incomingHash === lastSyncedHash) return;
@@ -2567,73 +2576,42 @@
             renderMenuVerseUI();
             applyAdminModeUI();
             checkSongAlertBanner();
-            updateResponsiveScale();
-
-            window.addEventListener('resize', updateResponsiveScale);
-            window.addEventListener('orientationchange', () => {
-                setTimeout(updateResponsiveScale, 120);
-                setTimeout(updateResponsiveScale, 350);
-            });
-
-            // Abrir menú principal desde el botón ☰ o desde la foto de perfil superior izquierda
-            document.getElementById('btn-toggle-menu').addEventListener('click', () => {
-                setMainMenuOpen(true);
-            });
-            document.getElementById('btn-header-avatar')?.addEventListener('click', () => {
-                setMainMenuOpen(true);
-            });
-
-            // Recuadro grande la primera vez para pedir permiso de notificaciones
-            const firstNotifModal = document.getElementById('first-time-notif-modal');
-            const notifPromptHandled = localStorage.getItem('turno_worship_notif_prompt_done_v1') === '1';
-            const alreadyGranted = ('Notification' in window) && Notification.permission === 'granted';
-            if (firstNotifModal && !notifPromptHandled && !alreadyGranted) {
-                firstNotifModal.classList.remove('hidden');
-                firstNotifModal.classList.add('flex');
-            }
-            document.getElementById('btn-grant-initial-notif')?.addEventListener('click', async () => {
-                localStorage.setItem('turno_worship_notif_prompt_done_v1', '1');
-                if (firstNotifModal) {
-                    firstNotifModal.classList.add('hidden');
-                    firstNotifModal.classList.remove('flex');
-                }
-                if ('Notification' in window) {
-                    try {
-                        const perm = await Notification.requestPermission();
-                        if (perm === 'granted') {
-                            SoundEngine.playDrumRoll();
-                            showToast('Notificaciones activadas en este dispositivo');
-                        }
-                    } catch (e) {}
-                }
-            });
-            document.getElementById('btn-skip-initial-notif')?.addEventListener('click', () => {
-                localStorage.setItem('turno_worship_notif_prompt_done_v1', '1');
-                if (firstNotifModal) {
-                    firstNotifModal.classList.add('hidden');
-                    firstNotifModal.classList.remove('flex');
-                }
-            });
-
-            // Movimiento vertical elástico suave y feedback táctil al deslizar sobre los días
+            // Movimiento vertical elástico suave, Pull-to-Refresh y feedback táctil al deslizar sobre los días
             const mainWorkspaceEl = document.getElementById('main-workspace');
             const scaleWrapperEl = document.getElementById('scale-wrapper');
+            const ptrIndicator = document.getElementById('pull-to-refresh-indicator');
+            const ptrSpinner = document.getElementById('ptr-spinner');
+            const ptrLabel = document.getElementById('ptr-label');
             let touchStartY = 0;
+            let pullDistance = 0;
+            let isRefreshing = false;
             let lastHoveredCard = null;
             if (mainWorkspaceEl && scaleWrapperEl) {
                 mainWorkspaceEl.addEventListener('touchstart', (e) => {
-                    if (e.touches.length === 1) {
+                    if (e.touches.length === 1 && !isRefreshing) {
                         touchStartY = e.touches[0].clientY;
+                        pullDistance = 0;
                     }
                 }, { passive: true });
 
                 mainWorkspaceEl.addEventListener('touchmove', (e) => {
-                    if (e.touches.length !== 1) return;
+                    if (e.touches.length !== 1 || isRefreshing) return;
                     const touch = e.touches[0];
                     const deltaY = touch.clientY - touchStartY;
-                    const dampedY = Math.max(-24, Math.min(24, deltaY * 0.16));
+                    pullDistance = deltaY;
+                    const dampedY = Math.max(-24, Math.min(48, deltaY * 0.28));
                     scaleWrapperEl.style.transition = 'none';
                     scaleWrapperEl.style.marginTop = `${dampedY}px`;
+
+                    if (ptrIndicator && deltaY > 18) {
+                        const progress = Math.min(1, (deltaY - 18) / 72);
+                        ptrIndicator.style.opacity = String(progress);
+                        ptrIndicator.style.transform = `translate(-50%, ${Math.min(14, (deltaY - 18) * 0.25)}px)`;
+                        if (ptrSpinner) ptrSpinner.style.transform = `rotate(${deltaY * 3}deg)`;
+                        if (ptrLabel) {
+                            ptrLabel.textContent = deltaY > 85 ? 'Suelta para actualizar' : 'Desliza para actualizar';
+                        }
+                    }
 
                     const elUnderFinger = document.elementFromPoint(touch.clientX, touch.clientY);
                     const card = elUnderFinger ? elUnderFinger.closest('.day-card-interactive') : null;
@@ -2648,13 +2626,44 @@
                     }
                 }, { passive: true });
 
-                const resetTouchMotion = () => {
-                    scaleWrapperEl.style.transition = 'margin-top 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
-                    scaleWrapperEl.style.marginTop = '0px';
+                const resetTouchMotion = async () => {
                     if (lastHoveredCard) {
                         lastHoveredCard.classList.remove('touch-hovered');
                         lastHoveredCard = null;
                     }
+
+                    if (pullDistance > 85 && !isRefreshing && ptrIndicator) {
+                        isRefreshing = true;
+                        SoundEngine.playTap();
+                        ptrIndicator.style.opacity = '1';
+                        ptrIndicator.style.transform = 'translate(-50%, 14px)';
+                        if (ptrSpinner) ptrSpinner.classList.add('animate-spin');
+                        if (ptrLabel) ptrLabel.textContent = 'Actualizando datos...';
+                        scaleWrapperEl.style.transition = 'margin-top 0.25s ease';
+                        scaleWrapperEl.style.marginTop = '28px';
+
+                        lastSyncedHash = '';
+                        const ok = await forceSyncNow();
+                        showToast(ok ? '✓ Calendario y tonos actualizados' : 'Sin conexión en este momento');
+
+                        setTimeout(() => {
+                            if (ptrSpinner) ptrSpinner.classList.remove('animate-spin');
+                            ptrIndicator.style.opacity = '0';
+                            ptrIndicator.style.transform = 'translate(-50%, -48px)';
+                            scaleWrapperEl.style.marginTop = '0px';
+                            isRefreshing = false;
+                            pullDistance = 0;
+                        }, 380);
+                        return;
+                    }
+
+                    if (ptrIndicator && !isRefreshing) {
+                        ptrIndicator.style.opacity = '0';
+                        ptrIndicator.style.transform = 'translate(-50%, -48px)';
+                    }
+                    scaleWrapperEl.style.transition = 'margin-top 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
+                    scaleWrapperEl.style.marginTop = '0px';
+                    pullDistance = 0;
                 };
                 mainWorkspaceEl.addEventListener('touchend', resetTouchMotion, { passive: true });
                 mainWorkspaceEl.addEventListener('touchcancel', resetTouchMotion, { passive: true });
@@ -3499,20 +3508,22 @@
                     songsList.innerHTML = '';
                     songs.forEach((song, idx) => {
                         const isMySong = currentMe && (song.singer || '').trim().toLowerCase() === currentMe;
+                        const isPendingKey = (song.key || '').trim() === 'Pendiente';
+                        const canPickPendingKey = isMySong && isPendingKey;
                         const card = document.createElement('div');
                         card.className = 'bg-[#0E1015] border border-white/10 rounded-xl p-3.5 space-y-2';
 
-                        const keyControlHtml = isMySong
+                        const keyControlHtml = canPickPendingKey
                             ? `<div class="flex flex-col items-end gap-1.5">
                                     <select data-song-idx="${idx}" class="singer-pick-key bg-[#171C28] border border-[#2F80ED] rounded-lg px-2.5 py-1 text-xs font-extrabold text-white focus:outline-none cursor-pointer">
-                                        ${song.key === 'Pendiente' ? `<option value="Pendiente" selected>Pendiente (Elige tu tono)</option>` : ''}
-                                        ${CHROMATIC_KEYS.map(k => `<option value="${k}" ${k === song.key ? 'selected' : ''}>${k}</option>`).join('')}
+                                        <option value="Pendiente" selected>Pendiente (Elige tu tono)</option>
+                                        ${CHROMATIC_KEYS.map(k => `<option value="${k}">${k}</option>`).join('')}
                                     </select>
                                     <button type="button" data-song-idx="${idx}" class="btn-accept-song-key bg-[#2F80ED] hover:bg-[#3B8BF5] active:scale-95 text-white text-[11px] font-extrabold px-3 py-1 rounded-lg shadow transition cursor-pointer">
                                         Aceptar
                                     </button>
                                </div>`
-                            : `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${song.key === 'Pendiente' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-white/10 text-white'}">${song.key || 'Original'}</span>`;
+                            : `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${isPendingKey ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-white/10 text-white'}">${song.key || 'Original'}</span>`;
 
                         card.innerHTML = `
                             <div class="flex items-start justify-between gap-2">
@@ -3550,15 +3561,19 @@
                                 state.lastSongAlert = keyAlert;
                                 acceptKeyBtn.textContent = 'Guardando...';
                                 acceptKeyBtn.disabled = true;
-                                await saveState();
+
                                 await CloudRelay.pushSingerKeyUpdate(currentRoomId, dayNum, idx, chosenKey, song.title, singerDisplay, keyAlert);
+                                await saveState();
                                 SoundEngine.playConfirm();
-                                acceptKeyBtn.textContent = '✓ Guardado';
-                                showToast(`Tono ${chosenKey} confirmado y notificado al equipo`);
-                                setTimeout(() => {
-                                    acceptKeyBtn.textContent = 'Aceptar';
-                                    acceptKeyBtn.disabled = false;
-                                }, 1400);
+
+                                const modal = document.getElementById('view-setlist-modal');
+                                if (modal) {
+                                    modal.classList.add('hidden');
+                                    modal.classList.remove('flex');
+                                }
+                                setMainMenuOpen(false);
+                                renderCalendar();
+                                showToast(`Tono ${chosenKey} confirmado y compartido con todo el equipo`);
                             });
                         }
 
