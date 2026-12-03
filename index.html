@@ -3599,12 +3599,12 @@
                         card.className = 'bg-[#0E1015] border border-white/10 rounded-xl p-3.5 space-y-2';
 
                         const keyControlHtml = canPickPendingKey
-                            ? `<div class="flex flex-col items-end gap-1.5">
-                                    <select data-song-idx="${idx}" class="singer-pick-key bg-[#171C28] border border-[#2F80ED] rounded-lg px-2.5 py-1 text-xs font-extrabold text-white focus:outline-none cursor-pointer">
+                            ? `<div class="key-picker-box flex flex-col items-end gap-1.5">
+                                    <select data-song-idx="${idx}" class="singer-pick-key bg-[#171C28] border border-[#2F80ED] rounded-lg px-2.5 py-1.5 text-xs font-extrabold text-white focus:outline-none cursor-pointer">
                                         <option value="Pendiente" selected>Pendiente (Elige tu tono)</option>
                                         ${CHROMATIC_KEYS.map(k => `<option value="${k}">${k}</option>`).join('')}
                                     </select>
-                                    <button type="button" data-song-idx="${idx}" class="btn-accept-song-key bg-[#2F80ED] hover:bg-[#3B8BF5] active:scale-95 text-white text-[11px] font-extrabold px-3 py-1 rounded-lg shadow transition cursor-pointer">
+                                    <button type="button" data-song-idx="${idx}" class="btn-accept-song-key bg-[#2F80ED] hover:bg-[#3B8BF5] active:scale-95 text-white text-xs font-extrabold px-3.5 py-1.5 rounded-lg shadow transition cursor-pointer">
                                         Aceptar
                                     </button>
                                </div>`
@@ -3627,11 +3627,15 @@
                         const selKey = card.querySelector('.singer-pick-key');
                         const acceptKeyBtn = card.querySelector('.btn-accept-song-key');
                         if (selKey && acceptKeyBtn) {
+                            let alreadyConfirmedThisRow = false;
                             const handleAcceptClick = async (e) => {
                                 if (e) {
                                     e.preventDefault();
                                     e.stopPropagation();
                                 }
+                                if (alreadyConfirmedThisRow) return;
+                                selKey.blur();
+
                                 const chosenKey = (selKey.value || '').trim();
                                 if (!chosenKey || chosenKey === 'Pendiente') {
                                     showToast('Elige primero un tono en la lista');
@@ -3639,33 +3643,29 @@
                                     return;
                                 }
 
-                                // Guardar esta canción y cualquier otra que el cantante ya haya seleccionado en este mismo servicio
-                                const confirmedUpdates = [];
-                                const allSelectors = songsList.querySelectorAll('.singer-pick-key');
-                                allSelectors.forEach((otherSel) => {
-                                    const sIdx = parseInt(otherSel.getAttribute('data-song-idx'), 10);
-                                    const val = (otherSel.value || '').trim();
-                                    if (!Number.isNaN(sIdx) && val && val !== 'Pendiente' && state.days[dayNum]?.songs?.[sIdx]) {
-                                        state.days[dayNum].songs[sIdx].key = val;
-                                        recordSongsInLibrary([state.days[dayNum].songs[sIdx]]);
-                                        confirmedUpdates.push({
-                                            idx: sIdx,
-                                            key: val,
-                                            title: state.days[dayNum].songs[sIdx].title || song.title
-                                        });
-                                    }
-                                });
+                                alreadyConfirmedThisRow = true;
+
+                                // 1. Guardar inmediatamente esta canción en estado local y librería
+                                state.days[dayNum].songs[idx].key = chosenKey;
+                                recordSongsInLibrary([state.days[dayNum].songs[idx]]);
+
+                                // 2. Transformar visualmente este recuadro a "✓ Guardado" con su tono confirmado
+                                const pickerBox = card.querySelector('.key-picker-box');
+                                if (pickerBox) {
+                                    pickerBox.innerHTML = `
+                                        <div class="flex flex-col items-end gap-1">
+                                            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">${chosenKey}</span>
+                                            <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-emerald-400">✓ Guardado</span>
+                                        </div>
+                                    `;
+                                }
 
                                 const singerDisplay = selectedMusicianForAvail || song.singer || 'El cantante';
-                                const summaryText = confirmedUpdates.length > 1
-                                    ? confirmedUpdates.map(u => `"${u.title}" (${u.key})`).join(', ')
-                                    : `"${song.title}" (${chosenKey})`;
-
                                 const keyAlert = {
                                     id: `key-${dayNum}-${idx}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
                                     day: dayNum,
                                     targetMembers: null,
-                                    message: `🎵 ${singerDisplay} ya confirmó el tono de ${summaryText} (${dow} ${dayNum}).`
+                                    message: `🎵 ${singerDisplay} ya confirmó el tono de "${song.title}" (${chosenKey}) para el ${dow} ${dayNum}.`
                                 };
                                 dismissAlert(keyAlert.id);
                                 state.lastSongAlert = keyAlert;
@@ -3675,44 +3675,43 @@
                                 } catch (err) {}
 
                                 SoundEngine.playConfirm();
+                                renderCalendar();
 
-                                // Revisar si aún queda alguna canción pendiente para este cantante en este servicio
-                                const remainingPendingForMe = (state.days[dayNum].songs || []).some(
+                                // 3. Revisar si aún quedan otras canciones pendientes para este cantante en este servicio
+                                const remainingPendingCount = (state.days[dayNum].songs || []).filter(
                                     s => (s.singer || '').trim().toLowerCase() === currentMe && (s.key || '').trim() === 'Pendiente'
-                                );
+                                ).length;
 
-                                if (!remainingPendingForMe) {
-                                    // Cerrar el modal del servicio y regresar inmediatamente a la pantalla principal
-                                    const modal = document.getElementById('view-setlist-modal');
-                                    if (modal) {
-                                        modal.classList.add('hidden');
-                                        modal.classList.remove('flex');
-                                    }
-                                    setMainMenuOpen(false);
-                                    renderCalendar();
-                                    showToast(`✓ Tono ${chosenKey} guardado y enviado al equipo`);
+                                // 4. Enviar inmediatamente a Firebase Realtime Database
+                                CloudRelay.pushSingerKeyUpdate(
+                                    currentRoomId,
+                                    dayNum,
+                                    idx,
+                                    chosenKey,
+                                    song.title,
+                                    singerDisplay,
+                                    keyAlert
+                                ).then(() => {
+                                    lastSyncedHash = '';
+                                });
+
+                                if (remainingPendingCount === 0) {
+                                    showToast(`✓ Guardado (${chosenKey}). Regresando al calendario...`);
+                                    setTimeout(() => {
+                                        const modal = document.getElementById('view-setlist-modal');
+                                        if (modal) {
+                                            modal.classList.add('hidden');
+                                            modal.classList.remove('flex');
+                                        }
+                                        setMainMenuOpen(false);
+                                    }, 550);
                                 } else {
-                                    openSetlistViewModal(dayNum);
-                                    renderCalendar();
-                                    showToast(`✓ Tono ${chosenKey} guardado. Falta elegir el tono de tu otra canción`);
+                                    showToast(`✓ Guardado (${chosenKey}). Selecciona el tono de tu siguiente canción`);
                                 }
-
-                                // Sincronizar con Firebase Realtime Database para que todos los celulares lo vean al instante
-                                for (const upd of confirmedUpdates) {
-                                    await CloudRelay.pushSingerKeyUpdate(
-                                        currentRoomId,
-                                        dayNum,
-                                        upd.idx,
-                                        upd.key,
-                                        upd.title,
-                                        singerDisplay,
-                                        keyAlert
-                                    );
-                                }
-                                lastSyncedHash = '';
                             };
 
                             acceptKeyBtn.addEventListener('click', handleAcceptClick);
+                            acceptKeyBtn.addEventListener('pointerup', handleAcceptClick);
                         }
 
                         songsList.appendChild(card);
