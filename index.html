@@ -3627,22 +3627,45 @@
                         const selKey = card.querySelector('.singer-pick-key');
                         const acceptKeyBtn = card.querySelector('.btn-accept-song-key');
                         if (selKey && acceptKeyBtn) {
-                            const confirmAndSyncSongKey = async (closeAfterSave) => {
-                                const chosenKey = selKey.value;
+                            const handleAcceptClick = async (e) => {
+                                if (e) {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                }
+                                const chosenKey = (selKey.value || '').trim();
                                 if (!chosenKey || chosenKey === 'Pendiente') {
-                                    if (closeAfterSave) showToast('Selecciona primero tu tono en la lista');
+                                    showToast('Elige primero un tono en la lista');
+                                    selKey.focus();
                                     return;
                                 }
 
-                                // 1. Actualizar estado local inmediatamente
-                                state.days[dayNum].songs[idx].key = chosenKey;
-                                recordSongsInLibrary([state.days[dayNum].songs[idx]]);
+                                // Guardar esta canción y cualquier otra que el cantante ya haya seleccionado en este mismo servicio
+                                const confirmedUpdates = [];
+                                const allSelectors = songsList.querySelectorAll('.singer-pick-key');
+                                allSelectors.forEach((otherSel) => {
+                                    const sIdx = parseInt(otherSel.getAttribute('data-song-idx'), 10);
+                                    const val = (otherSel.value || '').trim();
+                                    if (!Number.isNaN(sIdx) && val && val !== 'Pendiente' && state.days[dayNum]?.songs?.[sIdx]) {
+                                        state.days[dayNum].songs[sIdx].key = val;
+                                        recordSongsInLibrary([state.days[dayNum].songs[sIdx]]);
+                                        confirmedUpdates.push({
+                                            idx: sIdx,
+                                            key: val,
+                                            title: state.days[dayNum].songs[sIdx].title || song.title
+                                        });
+                                    }
+                                });
+
                                 const singerDisplay = selectedMusicianForAvail || song.singer || 'El cantante';
+                                const summaryText = confirmedUpdates.length > 1
+                                    ? confirmedUpdates.map(u => `"${u.title}" (${u.key})`).join(', ')
+                                    : `"${song.title}" (${chosenKey})`;
+
                                 const keyAlert = {
                                     id: `key-${dayNum}-${idx}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
                                     day: dayNum,
                                     targetMembers: null,
-                                    message: `🎵 ${singerDisplay} ya confirmó el tono (${chosenKey}) para "${song.title}" (${dow} ${dayNum}).`
+                                    message: `🎵 ${singerDisplay} ya confirmó el tono de ${summaryText} (${dow} ${dayNum}).`
                                 };
                                 dismissAlert(keyAlert.id);
                                 state.lastSongAlert = keyAlert;
@@ -3653,12 +3676,13 @@
 
                                 SoundEngine.playConfirm();
 
-                                // Revisar si este cantante aún tiene otra canción pendiente en este mismo día
+                                // Revisar si aún queda alguna canción pendiente para este cantante en este servicio
                                 const remainingPendingForMe = (state.days[dayNum].songs || []).some(
                                     s => (s.singer || '').trim().toLowerCase() === currentMe && (s.key || '').trim() === 'Pendiente'
                                 );
 
-                                if (closeAfterSave && !remainingPendingForMe) {
+                                if (!remainingPendingForMe) {
+                                    // Cerrar el modal del servicio y regresar inmediatamente a la pantalla principal
                                     const modal = document.getElementById('view-setlist-modal');
                                     if (modal) {
                                         modal.classList.add('hidden');
@@ -3668,31 +3692,27 @@
                                     renderCalendar();
                                     showToast(`✓ Tono ${chosenKey} guardado y enviado al equipo`);
                                 } else {
+                                    openSetlistViewModal(dayNum);
                                     renderCalendar();
-                                    if (closeAfterSave && remainingPendingForMe) {
-                                        openSetlistViewModal(dayNum);
-                                        showToast(`✓ Tono ${chosenKey} guardado. Elige el tono de tu siguiente canción`);
-                                    } else {
-                                        showToast(`Tono ${chosenKey} seleccionado — Toca Aceptar`);
-                                    }
+                                    showToast(`✓ Tono ${chosenKey} guardado. Falta elegir el tono de tu otra canción`);
                                 }
 
-                                // 2. Enviar directamente a Firebase para todos los celulares
-                                await CloudRelay.pushSingerKeyUpdate(currentRoomId, dayNum, idx, chosenKey, song.title, singerDisplay, keyAlert);
+                                // Sincronizar con Firebase Realtime Database para que todos los celulares lo vean al instante
+                                for (const upd of confirmedUpdates) {
+                                    await CloudRelay.pushSingerKeyUpdate(
+                                        currentRoomId,
+                                        dayNum,
+                                        upd.idx,
+                                        upd.key,
+                                        upd.title,
+                                        singerDisplay,
+                                        keyAlert
+                                    );
+                                }
                                 lastSyncedHash = '';
                             };
 
-                            selKey.addEventListener('change', () => {
-                                if (selKey.value && selKey.value !== 'Pendiente') {
-                                    confirmAndSyncSongKey(false);
-                                }
-                            });
-
-                            acceptKeyBtn.addEventListener('click', async (e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                await confirmAndSyncSongKey(true);
-                            });
+                            acceptKeyBtn.addEventListener('click', handleAcceptClick);
                         }
 
                         songsList.appendChild(card);
