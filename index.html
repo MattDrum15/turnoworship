@@ -692,6 +692,9 @@
                             <div id="admin-musicians-chips" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pt-1">
                                 <!-- Lista de integrantes con botón borrar y liberar dispositivo en Modo Director -->
                             </div>
+                            <button type="button" id="btn-unlock-all-devices" class="text-[11px] font-bold text-amber-400 hover:text-amber-300 underline cursor-pointer">
+                                🔓 Liberar todos los nombres vinculados
+                            </button>
                         </div>
                     </div>
 
@@ -867,7 +870,7 @@
                     <div id="view-songs-list" class="space-y-2"></div>
                 </div>
                 <div class="pt-1 flex justify-end">
-                    <span class="text-[10px] font-bold text-white/30">v2.6 • Sincronizado</span>
+                    <span class="text-[10px] font-bold text-white/30">v2.7 • Sincronizado</span>
                 </div>
             </div>
         </div>
@@ -949,7 +952,6 @@
                 const ctx = canvas.getContext('2d');
                 if (!ctx) return;
 
-                // Fondo azul marino #112545
                 ctx.fillStyle = '#112545';
                 ctx.fillRect(0, 0, 512, 512);
 
@@ -957,7 +959,6 @@
                 ctx.strokeStyle = cream;
                 ctx.fillStyle = cream;
 
-                // Aro exterior e interior del tambor / tarola
                 ctx.lineWidth = 22;
                 ctx.beginPath();
                 ctx.arc(256, 256, 186, 0, Math.PI * 2);
@@ -968,7 +969,6 @@
                 ctx.arc(256, 256, 160, 0, Math.PI * 2);
                 ctx.stroke();
 
-                // 8 tensores alrededor del aro
                 for (let i = 0; i < 8; i++) {
                     const angle = (i * Math.PI) / 4;
                     const lx = 256 + Math.cos(angle) * 198;
@@ -978,7 +978,6 @@
                     ctx.fill();
                 }
 
-                // Baquetas cruzadas a la izquierda con recorte limpio
                 function drawDrumstick(x1, y1, x2, y2, tipAngle) {
                     ctx.save();
                     ctx.lineCap = 'round';
@@ -1008,13 +1007,11 @@
                 drawDrumstick(155, 64, 196, 450, -0.10);
                 drawDrumstick(206, 70, 106, 442, 0.26);
 
-                // Parche central crema
                 ctx.fillStyle = cream;
                 ctx.beginPath();
                 ctx.arc(256, 256, 54, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Texto "Turno" cursivo rojo + "WORSHIP"
                 ctx.fillStyle = '#EF2B2D';
                 ctx.font = 'italic 700 64px "Brush Script MT", "Snell Roundhand", Georgia, cursive';
                 ctx.textAlign = 'center';
@@ -1030,7 +1027,6 @@
             } catch (e) {}
         })();
 
-        // Registrar Service Worker ligero en memoria para notificaciones del sistema en pantalla bloqueada
         if ('serviceWorker' in navigator) {
             try {
                 const swCode = `
@@ -1243,7 +1239,6 @@
 
             async function pushDirectorState(roomId, stateObj) {
                 const base = getRoomBaseUrl(roomId);
-                // Respetar tonos ya confirmados en la nube antes de guardar desde el Director
                 const confirmedMap = (await fbGet(`${base}/confirmedKeys`)) || {};
                 const cleanDays = JSON.parse(JSON.stringify(stateObj.days || {}));
                 Object.values(confirmedMap).forEach(ck => {
@@ -1270,7 +1265,6 @@
                     lastSongAlert: stateObj.lastSongAlert || null,
                     songLibrary: stateObj.songLibrary || {},
                     profilePhotos: stateObj.profilePhotos || {},
-                    claimedDevicesOverride: stateObj.claimedDevices || {},
                     updatedAt: Date.now()
                 };
                 const okDir = await fbPut(`${base}/director`, directorPayload);
@@ -1284,7 +1278,6 @@
                 if (!memberName) return { ok: false };
                 const base = getRoomBaseUrl(roomId);
                 const safeMember = cleanKey(memberName);
-                // Verificar primero en Firebase si otro celular ya tiene este nombre
                 const existingOwner = await fbGet(`${base}/claimedDevices/${safeMember}`);
                 if (existingOwner && existingOwner !== DEVICE_ID) {
                     return { ok: false, owner: existingOwner };
@@ -1300,10 +1293,16 @@
                 await fbPut(`${base}/claimedDevices`, nextClaimed);
                 await fbPatch(`${base}/members/${safeMember}`, {
                     member: memberName,
-                    deviceId: DEVICE_ID,
+                    claimedByDevice: DEVICE_ID,
                     updatedAt: Date.now()
                 });
                 return { ok: true, claimedMap: nextClaimed };
+            }
+
+            async function clearAllClaimedDevicesInCloud(roomId) {
+                const base = getRoomBaseUrl(roomId);
+                await fbPut(`${base}/claimedDevices`, {});
+                return true;
             }
 
             async function pushSingerKeyUpdate(roomId, dayNum, songIdx, keyVal, songTitle, singerName, newGlobalAlert = null) {
@@ -1338,7 +1337,6 @@
                     withTimeout(fbPatch(`${base}/director/days/${dNum}/songs/${sIdx}`, { key: keyVal })),
                     withTimeout(fbPatch(`${base}/members/${safeSinger}`, {
                         member: singerName,
-                        deviceId: DEVICE_ID,
                         updatedAt: nowTs
                     }))
                 ];
@@ -1363,7 +1361,6 @@
                 const safeMember = cleanKey(memberName);
                 const memberPatch = {
                     member: memberName,
-                    deviceId: DEVICE_ID,
                     availability: stateObj.availability?.[memberName] || {},
                     photo: stateObj.profilePhotos?.[memberName] || '',
                     updatedAt: Date.now()
@@ -1397,17 +1394,15 @@
                         ...(currentState.profilePhotos || {}),
                         ...((dirDoc && dirDoc.profilePhotos) || {})
                     };
+
+                    // Solo considerar reclamados los nombres que estén explícitamente en /claimedDevices
                     const mergedClaimed = {};
-                    Object.entries(rootClaimedObj).forEach(([k, devId]) => {
-                        if (devId) mergedClaimed[k] = devId;
-                    });
-                    if (dirDoc && dirDoc.claimedDevicesOverride) {
-                        Object.entries(dirDoc.claimedDevicesOverride).forEach(([k, devId]) => {
-                            if (devId) mergedClaimed[k] = devId;
+                    if (rootClaimedObj && typeof rootClaimedObj === 'object') {
+                        Object.entries(rootClaimedObj).forEach(([k, devId]) => {
+                            if (devId && typeof devId === 'string') mergedClaimed[k] = devId;
                         });
                     }
 
-                    // Normalizar días en mapa limpio por número de día (evita Array con huecos null de Firebase)
                     const mergedDays = {};
                     const rawDays = (dirDoc && dirDoc.days) ? dirDoc.days : (currentState.days || {});
                     if (Array.isArray(rawDays)) {
@@ -1436,11 +1431,8 @@
                         if (docData.updatedAt && docData.updatedAt > maxTs) {
                             maxTs = docData.updatedAt;
                         }
-                        if (docData.deviceId && !mergedClaimed[mName]) {
-                            mergedClaimed[mName] = docData.deviceId;
-                        }
                         if (docData.availability && typeof docData.availability === 'object') {
-                            if (!(docData.deviceId === DEVICE_ID && mName === selectedMusicianForAvail)) {
+                            if (mName !== selectedMusicianForAvail) {
                                 mergedAvailability[mName] = { ...docData.availability };
                             }
                         }
@@ -1458,7 +1450,6 @@
                         }
                     });
 
-                    // Incluir nodo dedicado /confirmedKeys para que al hacer refresh NUNCA regrese a Pendiente
                     if (rootConfirmedKeys && typeof rootConfirmedKeys === 'object') {
                         Object.values(rootConfirmedKeys).forEach(ck => {
                             if (!ck || typeof ck !== 'object') return;
@@ -1469,7 +1460,6 @@
                         });
                     }
 
-                    // Aplicar todos los tonos confirmados por los cantantes por encima de days para que TODOS los vean
                     const activeYear = dirDoc?.year ?? currentState.year;
                     const activeMonth = dirDoc?.month ?? currentState.month;
                     allKeyOverrides.sort((a, b) => (a.ts || 0) - (b.ts || 0)).forEach(ko => {
@@ -1517,7 +1507,7 @@
                 return `${getRoomBaseUrl(roomId)}.json`;
             }
 
-            return { pushDirectorState, claimDeviceNameInCloud, pushSingerKeyUpdate, pushMemberData, pullFullRoomState, pingConnection, getStreamUrl };
+            return { pushDirectorState, claimDeviceNameInCloud, clearAllClaimedDevicesInCloud, pushSingerKeyUpdate, pushMemberData, pullFullRoomState, pingConnection, getStreamUrl };
         })();
 
         // =========================================================
@@ -1639,14 +1629,12 @@
                 else run();
             }
 
-            // Base de batería worship de exactamente 2.0 segundos (bombo, tarola con reverb, hi-hat y crash)
             function playDrumRoll() {
                 const audio = ensureContext();
                 if (!audio) return;
                 const run = () => {
                     const now = audio.currentTime;
 
-                    // Reverb ambient worship para la tarola
                     const reverbLen = Math.floor(audio.sampleRate * 1.1);
                     const impulse = audio.createBuffer(2, reverbLen, audio.sampleRate);
                     for (let ch = 0; ch < 2; ch++) {
@@ -1664,12 +1652,10 @@
                     reverb.connect(reverbGain);
                     reverbGain.connect(audio.destination);
 
-                    // Buffer de ruido blanco reutilizable para tarola, hi-hat y crash
                     const noiseBuf = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
                     const nData = noiseBuf.getChannelData(0);
                     for (let i = 0; i < nData.length; i++) nData[i] = Math.random() * 2 - 1;
 
-                    // Bombo worship profundo
                     function triggerKick(t) {
                         const osc = audio.createOscillator();
                         const gain = audio.createGain();
@@ -1684,7 +1670,6 @@
                         osc.stop(t + 0.30);
                     }
 
-                    // Tarola worship con cuerpo y ambiente
                     function triggerSnare(t) {
                         const tone = audio.createOscillator();
                         const toneGain = audio.createGain();
@@ -1715,7 +1700,6 @@
                         noise.stop(t + 0.26);
                     }
 
-                    // Hi-hat brillante en corcheas
                     function triggerHat(t, accent = false) {
                         const noise = audio.createBufferSource();
                         noise.buffer = noiseBuf;
@@ -1732,7 +1716,6 @@
                         noise.stop(t + 0.075);
                     }
 
-                    // Platillo Crash worship en el cierre (dura hasta los 2.0s)
                     function triggerCrash(t) {
                         const noise = audio.createBufferSource();
                         noise.buffer = noiseBuf;
@@ -1750,7 +1733,6 @@
                         noise.stop(now + 2.0);
                     }
 
-                    // Groove Worship de 2.0 segundos (80 BPM: negra = 0.375s, corchea = 0.1875s)
                     [0.00, 0.1875, 0.375, 0.5625, 0.75, 0.9375, 1.125, 1.3125].forEach((offset, idx) => {
                         triggerHat(now + offset, idx % 2 === 0);
                     });
@@ -1760,7 +1742,6 @@
                     triggerKick(now + 0.75);
                     triggerKick(now + 0.9375);
                     triggerSnare(now + 1.125);
-                    // Remate final worship con crash en 1.50s -> 2.00s
                     triggerKick(now + 1.50);
                     triggerCrash(now + 1.50);
                 };
@@ -1822,12 +1803,13 @@
                 }
 
                 const mergedPhotos = { ...(state.profilePhotos || {}), ...(remote.profilePhotos || {}) };
-                const mergedClaimed = { ...(state.claimedDevices || {}), ...(remote.claimedDevices || {}) };
-                Object.keys(mergedClaimed).forEach(k => {
-                    if (remote.claimedDevices && !(k in remote.claimedDevices) && mergedClaimed[k] !== DEVICE_ID) {
-                        delete mergedClaimed[k];
-                    }
-                });
+                // Tomar exactamente el estado de dispositivos reclamados desde Firebase
+                const mergedClaimed = remote.claimedDevices && typeof remote.claimedDevices === 'object'
+                    ? { ...remote.claimedDevices }
+                    : {};
+                if (selectedMusicianForAvail && !mergedClaimed[selectedMusicianForAvail]) {
+                    mergedClaimed[selectedMusicianForAvail] = DEVICE_ID;
+                }
 
                 // Si otro celular reclamó el nombre que teníamos guardado localmente, liberar en este celular y avisar
                 if (selectedMusicianForAvail && mergedClaimed[selectedMusicianForAvail] && mergedClaimed[selectedMusicianForAvail] !== DEVICE_ID) {
@@ -1872,7 +1854,6 @@
                 checkSongAlertBanner();
                 updateResponsiveScale();
 
-                // Si algún usuario tiene abierta la vista de un servicio, actualizar los tonos en vivo al instante
                 const viewModal = document.getElementById('view-setlist-modal');
                 if (viewModal && !viewModal.classList.contains('hidden') && currentViewingDay) {
                     const hasOpenPicker = document.querySelectorAll('#view-songs-list .key-picker-box').length > 0;
@@ -2363,7 +2344,12 @@
         }
 
         async function setSelectedMusicianIdentity(name) {
-            if (!name) return false;
+            if (!name) {
+                selectedMusicianForAvail = '';
+                localStorage.removeItem('turno_worship_saved_musician_v1');
+                syncMusicianSelectors();
+                return false;
+            }
             if (isNameClaimedByAnotherDevice(name)) {
                 showToast('⚠️ Ese nombre ya se está utilizando en otro celular');
                 syncMusicianSelectors();
@@ -2403,27 +2389,20 @@
             const availSel = document.getElementById('select-musician-avail');
             const badgeEl = document.getElementById('saved-identity-badge');
 
-            if (!selectedMusicianForAvail || !musicians.includes(selectedMusicianForAvail) || isNameClaimedByAnotherDevice(selectedMusicianForAvail)) {
-                const ownedByThisDevice = musicians.find(m => state.claimedDevices?.[m] === DEVICE_ID);
-                const firstAvailable = ownedByThisDevice || musicians.find(m => !isNameClaimedByAnotherDevice(m)) || '';
-                selectedMusicianForAvail = firstAvailable;
-                if (firstAvailable && !isNameClaimedByAnotherDevice(firstAvailable)) {
-                    if (!state.claimedDevices) state.claimedDevices = {};
-                    state.claimedDevices[firstAvailable] = DEVICE_ID;
-                    localStorage.setItem('turno_worship_saved_musician_v1', firstAvailable);
-                    CloudRelay.claimDeviceNameInCloud(currentRoomId, firstAvailable).catch(() => {});
-                } else {
-                    localStorage.removeItem('turno_worship_saved_musician_v1');
-                }
+            // Nunca reclamar automáticamente un nombre sin que el usuario lo seleccione explícitamente
+            if (selectedMusicianForAvail && (!musicians.includes(selectedMusicianForAvail) || isNameClaimedByAnotherDevice(selectedMusicianForAvail))) {
+                selectedMusicianForAvail = '';
+                localStorage.removeItem('turno_worship_saved_musician_v1');
             }
 
             if (badgeEl) {
-                badgeEl.textContent = selectedMusicianForAvail ? `✓ ${selectedMusicianForAvail}` : 'Elige tu nombre libre';
+                badgeEl.textContent = selectedMusicianForAvail ? `✓ ${selectedMusicianForAvail}` : 'Selecciona tu nombre abajo';
             }
 
+            const placeholderOption = `<option value="" ${!selectedMusicianForAvail ? 'selected' : ''}>— Selecciona tu nombre —</option>`;
             [menuSel, availSel].forEach(sel => {
                 if (!sel) return;
-                sel.innerHTML = musicians.map(m => {
+                sel.innerHTML = placeholderOption + musicians.map(m => {
                     const lockedOther = isNameClaimedByAnotherDevice(m);
                     return `<option value="${m}" ${m === selectedMusicianForAvail ? 'selected' : ''}>${m}${lockedOther ? ' — Ya se está utilizando' : ''}</option>`;
                 }).join('');
@@ -2705,7 +2684,6 @@
                 setTimeout(updateResponsiveScale, 350);
             });
 
-            // Abrir menú principal desde las rayitas ☰ o desde el avatar superior izquierdo
             document.getElementById('btn-toggle-menu')?.addEventListener('click', () => {
                 setMainMenuOpen(true);
             });
@@ -2713,7 +2691,6 @@
                 setMainMenuOpen(true);
             });
 
-            // Recuadro grande la primera vez para pedir permiso de notificaciones
             const firstNotifModal = document.getElementById('first-time-notif-modal');
             const notifPromptHandled = localStorage.getItem('turno_worship_notif_prompt_done_v1') === '1';
             const alreadyGranted = ('Notification' in window) && Notification.permission === 'granted';
@@ -2860,7 +2837,7 @@
                 }
             });
 
-            // Botón ACEPTAR dentro del menú -> Guarda selección y regresa al calendario principal al instante
+            // Botón ACEPTAR dentro del menú
             document.getElementById('btn-accept-menu')?.addEventListener('click', async (e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -2878,17 +2855,21 @@
             // Guardar identidad al cambiar el selector "¿Quién eres?" en el menú
             document.getElementById('menu-select-musician').addEventListener('change', async (e) => {
                 const chosen = e.target.value;
+                if (!chosen) return;
                 if (await setSelectedMusicianIdentity(chosen)) {
                     checkSongAlertBanner();
                     showToast(`Guardado como ${chosen}`);
                 }
             });
 
-            // Subir foto de perfil circular del integrante (sincronizada con todo el equipo)
+            // Subir foto de perfil circular del integrante
             document.getElementById('input-profile-photo').addEventListener('change', (e) => {
                 const file = e.target.files?.[0];
                 const name = selectedMusicianForAvail;
-                if (!file || !name) return;
+                if (!file || !name) {
+                    showToast('Selecciona primero tu nombre arriba');
+                    return;
+                }
                 const reader = new FileReader();
                 reader.onload = () => {
                     const img = new Image();
@@ -2944,7 +2925,6 @@
                 renderSongLibraryModal(e.target.value);
             });
 
-            // Cambio de Mes / Año
             function handleMonthYearChange() {
                 state.month = parseInt(selMonth.value, 10);
                 state.year = parseInt(selYear.value, 10);
@@ -2958,7 +2938,6 @@
             selMonth.addEventListener('change', handleMonthYearChange);
             selYear.addEventListener('change', handleMonthYearChange);
 
-            // Copiar al mes siguiente
             document.getElementById('btn-next-month').addEventListener('click', () => {
                 let nextM = state.month + 1;
                 let nextY = state.year;
@@ -2976,7 +2955,6 @@
                 showToast(`Calendario generado para ${MONTH_NAMES[nextM]} ${nextY}`);
             });
 
-            // Restaurar
             document.getElementById('btn-reset').addEventListener('click', () => {
                 state.days = buildRotationForMonth(state.year, state.month);
                 state.roleColors = { ...ROLE_PRESETS.earth };
@@ -2991,13 +2969,11 @@
                 showToast('Diseño y rotación restaurados');
             });
 
-            // Título editable directo
             document.getElementById('poster-title').addEventListener('blur', (e) => {
                 state.customTitle = e.target.textContent.trim() || MONTH_NAMES[state.month];
                 saveState();
             });
 
-            // Modo Director / PIN
             document.getElementById('btn-admin-mode').addEventListener('click', () => {
                 if (isAdminUnlocked) {
                     isAdminUnlocked = false;
@@ -3051,7 +3027,6 @@
                 document.getElementById('change-pin-box').classList.add('hidden');
             });
 
-            // Pestañas Sidebar
             document.getElementById('tab-design').addEventListener('click', () => {
                 document.getElementById('panel-design').classList.remove('hidden');
                 document.getElementById('panel-guide').classList.add('hidden');
@@ -3066,7 +3041,6 @@
                 document.getElementById('tab-design').className = 'text-[#8E95A5] hover:text-white text-xs font-bold py-2 px-2.5 rounded-lg transition cursor-pointer';
             });
 
-            // Controles de Diseño y Colores
             document.getElementById('select-title-font').addEventListener('change', (e) => {
                 state.design.titleFont = e.target.value;
                 applyDesignVariables();
@@ -3112,7 +3086,6 @@
                 });
             });
 
-            // Presets de círculos
             document.getElementById('preset-earth').addEventListener('click', () => {
                 state.roleColors = { ...ROLE_PRESETS.earth };
                 applyDesignVariables();
@@ -3135,7 +3108,6 @@
                 saveState();
             });
 
-            // Zoom slider
             document.getElementById('zoom-slider').addEventListener('input', (e) => {
                 const pct = parseInt(e.target.value, 10);
                 manualZoom = pct / 100;
@@ -3143,11 +3115,9 @@
                 updateResponsiveScale();
             });
 
-            // Modal Edición de Día
             document.getElementById('btn-close-modal')?.addEventListener('click', closeEditModal);
             document.getElementById('btn-cancel-modal')?.addEventListener('click', closeEditModal);
 
-            // Modal Vista de Canciones (Músicos)
             document.getElementById('btn-close-view-modal')?.addEventListener('click', () => {
                 currentViewingDay = null;
                 const vm = document.getElementById('view-setlist-modal');
@@ -3157,7 +3127,6 @@
                 }
             });
 
-            // Banner de Notificaciones: al abrir el aviso o cerrarlo, marcar como leído para que no vuelva a aparecer
             document.getElementById('btn-open-notified-day')?.addEventListener('click', () => {
                 const banner = document.getElementById('song-alert-banner');
                 const currentAlertId = banner?.dataset?.currentAlertId;
@@ -3172,7 +3141,6 @@
                 markAlertAsRead(banner?.dataset?.currentAlertId);
             });
 
-            // Copiar repertorio para WhatsApp
             document.getElementById('btn-whatsapp-songs')?.addEventListener('click', () => {
                 if (!currentEditingDay) return;
                 const songs = collectSongsFromModal();
@@ -3209,7 +3177,6 @@
                 renderEditSongRows(current);
             });
 
-            // Sugerencias de repertorio con IA (Gemini) para el Director
             document.getElementById('btn-ai-suggest-songs').addEventListener('click', async () => {
                 const box = document.getElementById('ai-suggestions-box');
                 if (!box) return;
@@ -3404,6 +3371,7 @@
                 saveState().catch(() => {});
             });
             document.getElementById('select-musician-avail').addEventListener('change', async (e) => {
+                if (!e.target.value) return;
                 if (await setSelectedMusicianIdentity(e.target.value)) {
                     renderAvailabilityModal();
                 }
@@ -3421,6 +3389,19 @@
                 renderAvailabilityModal();
                 saveState();
                 showToast(`${name} agregado al equipo`);
+            });
+
+            document.getElementById('btn-unlock-all-devices')?.addEventListener('click', async () => {
+                state.claimedDevices = {};
+                if (selectedMusicianForAvail) {
+                    state.claimedDevices[selectedMusicianForAvail] = DEVICE_ID;
+                }
+                await CloudRelay.clearAllClaimedDevicesInCloud(currentRoomId);
+                if (selectedMusicianForAvail) {
+                    await CloudRelay.claimDeviceNameInCloud(currentRoomId, selectedMusicianForAvail);
+                }
+                renderAvailabilityModal();
+                showToast('Todos los nombres quedaron libres nuevamente');
             });
 
             initFirebaseSync();
@@ -3815,7 +3796,7 @@
                         const target = btn.getAttribute('data-delete-member');
                         state.musicians = (state.musicians || []).filter(x => x !== target);
                         if (state.claimedDevices) delete state.claimedDevices[target];
-                        if (selectedMusicianForAvail === target) selectedMusicianForAvail = state.musicians[0] || '';
+                        if (selectedMusicianForAvail === target) selectedMusicianForAvail = '';
                         renderAvailabilityModal();
                         saveState();
                         showToast(`${target} eliminado del equipo`);
