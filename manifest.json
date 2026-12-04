@@ -1,0 +1,9 @@
+{
+     "name": "Turno Worship — Rol de Músicos",
+     "short_name": "Turno Worship",
+     "start_url": "./index.html",
+     "scope": "./",
+     "display": "standalone",
+     "background_color": "#112545",
+     "theme_color": "#112545"
+   }
