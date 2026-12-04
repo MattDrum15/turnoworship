@@ -1088,7 +1088,14 @@
                 window.OneSignalDeferred.push(async function(OneSignal) {
                     try {
                         await OneSignal.Notifications.requestPermission();
+                        if (OneSignal.User && OneSignal.User.PushSubscription) {
+                            await OneSignal.User.PushSubscription.optIn();
+                        }
                         syncTags();
+                        const subId = OneSignal.User?.PushSubscription?.id;
+                        if (subId) {
+                            showToast('✓ Celular listo para notificaciones en pantalla bloqueada');
+                        }
                     } catch (e) {}
                 });
             }
@@ -1110,26 +1117,12 @@
 
             async function sendPushNotification(title, message, targetMembers = null) {
                 try {
-                    const roomTag = (currentRoomId || 'equipo-alabanza').trim().toLowerCase();
-                    const filters = [{ field: 'tag', key: 'room', relation: '=', value: roomTag }];
-
-                    if (Array.isArray(targetMembers) && targetMembers.length > 0) {
-                        const cleanTargets = [...new Set(targetMembers.map(m => String(m).trim().toLowerCase()).filter(Boolean))];
-                        if (cleanTargets.length > 0) {
-                            filters.push({ operator: 'AND' });
-                            cleanTargets.forEach((mName, idx) => {
-                                if (idx > 0) filters.push({ operator: 'OR' });
-                                filters.push({ field: 'tag', key: 'member', relation: '=', value: mName });
-                            });
-                        }
-                    }
-
                     const bodyPayload = {
                         app_id: APP_ID,
                         headings: { es: title, en: title },
                         contents: { es: message, en: message },
                         url: window.location.href.split('?')[0],
-                        filters
+                        included_segments: ['Subscribed Users', 'Total Subscriptions']
                     };
 
                     const res = await fetch('https://api.onesignal.com/notifications', {
@@ -1506,8 +1499,11 @@
                     const mergedClaimed = {};
                     if (rootClaimedObj && typeof rootClaimedObj === 'object') {
                         Object.entries(rootClaimedObj).forEach(([k, devId]) => {
-                            if (devId && typeof devId === 'string') mergedClaimed[k] = devId;
+                            if (devId && typeof devId === 'string' && k !== 'Matt') mergedClaimed[k] = devId;
                         });
+                    }
+                    if (rootClaimedObj && rootClaimedObj['Matt']) {
+                        fbPut(`${base}/activeDevices_v3/Matt`, null).catch(() => {});
                     }
 
                     const mergedDays = {};
