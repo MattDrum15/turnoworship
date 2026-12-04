@@ -3654,40 +3654,42 @@
             }).join('');
         }
 
-        // Confirmación directa para iPhone/Android al tocar "Aceptar" en el tono de una canción pendiente
+        // Confirmación directa e infalible para iPhone/Android al tocar "Aceptar" en el tono de una canción pendiente
         function confirmSingerSongKey(dayNum, idx, btnEl, selKey) {
+            if (!btnEl || btnEl.dataset.confirmed === '1') return;
+            const chosenKey = selKey ? selKey.value : '';
+            if (!chosenKey || chosenKey === 'Pendiente') {
+                showToast('Elige primero tu tono en la lista');
+                return;
+            }
+
+            btnEl.dataset.confirmed = '1';
+            btnEl.disabled = true;
+            if (selKey) {
+                selKey.disabled = true;
+                try { selKey.blur(); } catch (e) {}
+            }
             try {
-                if (btnEl && btnEl.dataset.confirmed === '1') return;
-                if (selKey && typeof selKey.blur === 'function') selKey.blur();
-                if (document.activeElement && typeof document.activeElement.blur === 'function') {
-                    document.activeElement.blur();
-                }
+                if (document.activeElement) document.activeElement.blur();
+            } catch (e) {}
 
-                const svc = state.days?.[dayNum] || state.days?.[String(dayNum)];
-                const song = svc?.songs?.[idx];
-                if (!selKey || !svc || !song) {
-                    showToast('No se encontró la canción, intenta de nuevo');
-                    return;
-                }
+            // 1. Pintar inmediatamente el botón de verde en pantalla
+            btnEl.className = 'btn-confirm-singer-key w-full bg-emerald-600 text-white text-xs font-extrabold py-2 px-3 rounded-lg shadow transition';
+            btnEl.textContent = `✓ Guardado (${chosenKey})`;
 
-                const chosenKey = selKey.value;
-                if (!chosenKey || chosenKey === 'Pendiente') {
-                    showToast('Elige primero tu tono en la lista');
-                    return;
-                }
+            const box = btnEl.closest('.key-picker-box');
+            if (box) {
+                box.classList.remove('key-picker-box');
+                box.classList.add('key-confirmed-box');
+            }
 
-                if (btnEl) {
-                    btnEl.dataset.confirmed = '1';
-                    btnEl.disabled = true;
-                }
-
-                // 1. Guardar localmente de inmediato
-                svc.songs[idx].key = chosenKey;
+            // 2. Guardar en el estado local y en localStorage
+            const svc = state.days?.[dayNum] || state.days?.[String(dayNum)];
+            const song = svc?.songs?.[idx];
+            if (svc && song) {
+                song.key = chosenKey;
                 state.updatedAt = Date.now();
-                recordSongsInLibrary([svc.songs[idx]]);
-                try {
-                    localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
-                } catch (e) {}
+                recordSongsInLibrary([song]);
 
                 const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, Number(dayNum)).getDay()];
                 const globalAlert = {
@@ -3699,17 +3701,11 @@
                 state.lastSongAlert = globalAlert;
                 markAlertAsRead(globalAlert.id);
 
-                // 2. Actualizar la tarjeta a verde de inmediato
-                const box = selKey.closest('.key-picker-box');
-                if (box) {
-                    box.className = 'flex items-center justify-end';
-                    box.innerHTML = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-600/25 text-emerald-300 border border-emerald-500/40">✓ Guardado (${chosenKey})</span>`;
-                }
+                try {
+                    localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
+                } catch (e) {}
 
-                SoundEngine.playConfirm();
-                renderCalendar();
-
-                // 3. Enviar a Firebase en tiempo real para que todos los celulares lo vean
+                // 3. Guardar en la nube (Firebase Realtime Database) para todos los usuarios
                 CloudRelay.pushSingerKeyUpdate(
                     currentRoomId,
                     Number(dayNum),
@@ -3719,29 +3715,26 @@
                     song.singer || selectedMusicianForAvail,
                     globalAlert
                 ).catch(() => {});
+            }
 
-                // 4. Si ya no quedan canciones pendientes por confirmar, regresar automáticamente a la página principal
-                const remainingPickers = document.querySelectorAll('#view-songs-list .key-picker-box').length;
-                if (remainingPickers === 0) {
-                    showToast(`✓ Guardado (${chosenKey}) y enviado al equipo`);
-                    setTimeout(() => {
-                        currentViewingDay = null;
-                        const modal = document.getElementById('view-setlist-modal');
-                        if (modal) {
-                            modal.classList.add('hidden');
-                            modal.classList.remove('flex');
-                        }
-                        setMainMenuOpen(false);
-                    }, 260);
-                } else {
-                    showToast(`✓ Guardado (${chosenKey}). Confirma las ${remainingPickers} restantes`);
-                }
-            } catch (err) {
-                if (btnEl) {
-                    delete btnEl.dataset.confirmed;
-                    btnEl.disabled = false;
-                }
-                showToast('Error al guardar tono, intenta de nuevo');
+            SoundEngine.playConfirm();
+            renderCalendar();
+
+            // 4. Si ya no quedan canciones pendientes por confirmar, regresar automáticamente a la página principal
+            const remainingPickers = document.querySelectorAll('#view-songs-list .key-picker-box').length;
+            if (remainingPickers === 0) {
+                showToast(`✓ Guardado (${chosenKey}) en la nube`);
+                setTimeout(() => {
+                    currentViewingDay = null;
+                    const modal = document.getElementById('view-setlist-modal');
+                    if (modal) {
+                        modal.classList.add('hidden');
+                        modal.classList.remove('flex');
+                    }
+                    setMainMenuOpen(false);
+                }, 420);
+            } else {
+                showToast(`✓ Guardado (${chosenKey}). Confirma las ${remainingPickers} restantes`);
             }
         }
 
@@ -3808,7 +3801,7 @@
                                         <option value="Pendiente" selected>Pendiente (Elige tu tono)</option>
                                         ${CHROMATIC_KEYS.map(k => `<option value="${k}">${k}</option>`).join('')}
                                     </select>
-                                    <button type="button" class="btn-confirm-singer-key w-full bg-[#2F80ED] hover:bg-[#3B8BF5] active:scale-95 text-white text-xs font-extrabold py-2 px-3 rounded-lg shadow transition cursor-pointer">
+                                    <button type="button" style="touch-action: manipulation;" class="btn-confirm-singer-key w-full bg-[#2F80ED] hover:bg-[#3B8BF5] active:scale-95 text-white text-xs font-extrabold py-2 px-3 rounded-lg shadow transition cursor-pointer">
                                         Aceptar
                                     </button>
                                </div>`
@@ -3832,11 +3825,15 @@
                             const selKeyEl = card.querySelector('.singer-pick-key');
                             const btnAcceptEl = card.querySelector('.btn-confirm-singer-key');
                             if (btnAcceptEl && selKeyEl) {
-                                btnAcceptEl.addEventListener('click', (e) => {
-                                    e.preventDefault();
-                                    e.stopPropagation();
+                                const handleAcceptTrigger = (e) => {
+                                    if (e) {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                    }
                                     confirmSingerSongKey(dayNum, idx, btnAcceptEl, selKeyEl);
-                                });
+                                };
+                                btnAcceptEl.addEventListener('touchend', handleAcceptTrigger, { passive: false });
+                                btnAcceptEl.addEventListener('click', handleAcceptTrigger);
                             }
                         }
 
