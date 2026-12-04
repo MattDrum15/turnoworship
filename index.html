@@ -1499,11 +1499,8 @@
                     const mergedClaimed = {};
                     if (rootClaimedObj && typeof rootClaimedObj === 'object') {
                         Object.entries(rootClaimedObj).forEach(([k, devId]) => {
-                            if (devId && typeof devId === 'string' && k !== 'Matt') mergedClaimed[k] = devId;
+                            if (devId && typeof devId === 'string') mergedClaimed[k] = devId;
                         });
-                    }
-                    if (rootClaimedObj && rootClaimedObj['Matt']) {
-                        fbPut(`${base}/activeDevices_v3/Matt`, null).catch(() => {});
                     }
 
                     const mergedDays = {};
@@ -1879,7 +1876,16 @@
                 if (selectedMusicianForAvail) {
                     okMem = await CloudRelay.pushMemberData(currentRoomId, selectedMusicianForAvail, dataToSave);
                 }
+                if (!isAdminUnlocked && !selectedMusicianForAvail && partialPayload && partialPayload.lastSongAlert) {
+                    const base = CloudRelay.getStreamUrl(currentRoomId).replace(/\.json$/, '');
+                    await CloudRelay.fbPatch(`${base}/director`, {
+                        lastSongAlert: partialPayload.lastSongAlert,
+                        updatedAt: dataToSave.updatedAt
+                    });
+                    okMem = true;
+                }
                 if (okDir || okMem) {
+                    lastSyncedHash = '';
                     setSyncBadge('live', 'En vivo');
                 }
             } catch (e) {}
@@ -1894,7 +1900,8 @@
                 ph: remote.profilePhotos,
                 cl: remote.claimedDevices,
                 m: remote.musicians,
-                d: remote.days
+                d: remote.days,
+                v: remote.menuVerse
             });
             if (incomingHash === lastSyncedHash) return;
             lastSyncedHash = incomingHash;
@@ -1924,12 +1931,15 @@
                     showToast(`⚠️ Ese nombre (${takenName}) ya se está utilizando en otro celular`);
                 }
 
+                const hasRemoteDays = remote.days && typeof remote.days === 'object' && Object.keys(remote.days).length > 0;
+                const nextDays = hasRemoteDays ? { ...remote.days } : state.days;
+
                 state = {
                     ...state,
                     year: remote.year ?? state.year,
                     month: remote.month ?? state.month,
                     customTitle: remote.customTitle ?? state.customTitle,
-                    days: remote.days ? { ...remote.days } : state.days,
+                    days: nextDays,
                     roleColors: remote.roleColors ? { ...state.roleColors, ...remote.roleColors } : state.roleColors,
                     cardColors: remote.cardColors ? { ...state.cardColors, ...remote.cardColors } : state.cardColors,
                     design: remote.design ? { ...state.design, ...remote.design } : state.design,
@@ -2712,50 +2722,38 @@
         function triggerSystemPushNotification(title, body) {
             if (!('Notification' in window) || Notification.permission !== 'granted') return;
             try {
-                if (navigator.serviceWorker && navigator.serviceWorker.ready) {
-                    navigator.serviceWorker.ready.then(reg => {
-                        if (reg && reg.showNotification) {
-                            reg.showNotification(title, {
-                                body,
-                                icon: document.getElementById('apple-app-icon')?.href || undefined,
-                                vibrate: [150, 70, 150, 70, 250],
-                                tag: 'turno-worship-alert'
-                            });
-                        } else {
-                            new Notification(title, { body });
-                        }
-                    }).catch(() => new Notification(title, { body }));
-                } else {
-                    new Notification(title, { body });
-                }
+                new Notification(title, { body });
             } catch (e) {}
-        }
-
-        function getScheduledMembersForService(svc) {
-            if (!svc) return [];
-            const members = new Set();
-            ['D', 'K', 'B', 'EG', 'EG1', 'EG2', 'AG', 'V', 'S'].forEach(rk => {
-                const raw = (svc[rk] || '').trim();
-                if (!raw) return;
-                raw.split(',').forEach(part => {
-                    const clean = part.trim().toLowerCase();
-                    if (clean) members.add(clean);
-                });
-            });
-            return [...members];
         }
 
         function markAlertAsRead(alertId) {
-            if (!alertId) return;
-            dismissedAlertIds.add(alertId);
-            try {
-                localStorage.setItem('turno_worship_dismissed_alerts_v1', JSON.stringify([...dismissedAlertIds]));
-            } catch (e) {}
-            const banner = document.getElementById('song-alert-banner');
-            if (banner) {
-                banner.classList.add('hidden');
-                updateResponsiveScale();
+            if (alertId) {
+                dismissedAlertIds.add(alertId);
+                try {
+                    localStorage.setItem('turno_worship_dismissed_alerts_v1', JSON.stringify([...dismissedAlertIds]));
+                } catch (e) {}
             }
+            const banner = document.getElementById('song-alert-banner');
+            if (banner) banner.classList.add('hidden');
+            updateResponsiveScale();
+        }
+
+        function getScheduledMembersForService(svc) {
+            if (!svc || typeof svc !== 'object') return [];
+            const members = new Set();
+            ['D', 'K', 'B', 'EG1', 'EG2', 'EG', 'AG', 'S'].forEach(rk => {
+                const val = (svc[rk] || '').trim();
+                if (val) members.add(val);
+            });
+            if (svc.V) {
+                svc.V.split(',').map(v => v.trim()).filter(Boolean).forEach(v => members.add(v));
+            }
+            if (Array.isArray(svc.songs)) {
+                svc.songs.forEach(s => {
+                    if (s && s.singer && s.singer.trim()) members.add(s.singer.trim());
+                });
+            }
+            return [...members];
         }
 
         function checkSongAlertBanner() {
