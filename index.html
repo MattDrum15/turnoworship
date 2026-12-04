@@ -9,8 +9,11 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Turno Worship">
     <meta name="theme-color" content="#112545">
+    <link rel="manifest" href="./manifest.json">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23112545'/%3E%3Ccircle cx='256' cy='256' r='186' fill='none' stroke='%23EAE9E4' stroke-width='22'/%3E%3Ccircle cx='256' cy='256' r='160' fill='none' stroke='%23EAE9E4' stroke-width='10'/%3E%3Cg fill='%23EAE9E4'%3E%3Ccircle cx='256' cy='58' r='10'/%3E%3Ccircle cx='256' cy='454' r='10'/%3E%3Ccircle cx='58' cy='256' r='10'/%3E%3Ccircle cx='454' cy='256' r='10'/%3E%3Ccircle cx='116' cy='116' r='10'/%3E%3Ccircle cx='396' cy='116' r='10'/%3E%3Ccircle cx='116' cy='396' r='10'/%3E%3Ccircle cx='396' cy='396' r='10'/%3E%3C/g%3E%3Cline x1='155' y1='64' x2='196' y2='450' stroke='%23112545' stroke-width='26' stroke-linecap='round'/%3E%3Cline x1='155' y1='64' x2='196' y2='450' stroke='%23EAE9E4' stroke-width='13' stroke-linecap='round'/%3E%3Cellipse cx='154' cy='60' rx='11' ry='16' transform='rotate(-6 154 60)' fill='%23EAE9E4'/%3E%3Cline x1='206' y1='70' x2='106' y2='442' stroke='%23112545' stroke-width='26' stroke-linecap='round'/%3E%3Cline x1='206' y1='70' x2='106' y2='442' stroke='%23EAE9E4' stroke-width='13' stroke-linecap='round'/%3E%3Cellipse cx='207' cy='66' rx='11' ry='16' transform='rotate(15 207 66)' fill='%23EAE9E4'/%3E%3Ccircle cx='256' cy='256' r='54' fill='%23EAE9E4'/%3E%3Ctext x='256' y='262' fill='%23EF2B2D' font-family='Brush Script MT, Georgia, cursive' font-style='italic' font-weight='700' font-size='64' text-anchor='middle'%3ETurno%3C/text%3E%3Ctext x='256' y='289' fill='%23112545' font-family='Inter, Arial, sans-serif' font-weight='800' font-size='14' letter-spacing='3' text-anchor='middle'%3EWORSHIP%3C/text%3E%3C/svg%3E">
     <link rel="apple-touch-icon" id="apple-app-icon">
+    <!-- OneSignal Web Push SDK v16 para notificaciones en pantalla bloqueada (iPhone y Android) -->
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Variedad de tipografías editables para título y cuerpo -->
@@ -155,10 +158,11 @@
             align-items: center;
             justify-content: center;
             border-radius: 9999px;
-            width: 22px;
+            min-width: 24px;
             height: 22px;
+            padding: 0 4px;
             font-weight: 800;
-            font-size: 11px;
+            font-size: 10px;
             line-height: 22px;
             text-align: center;
             flex-shrink: 0;
@@ -586,10 +590,16 @@
                         </div>
 
                         <!-- Barra de Leyenda Oscura Elevada con Círculos de Roles -->
-                        <div id="legend-bar" class="poster-legend-depth bg-[#171A21] text-[#E5E7EB] rounded-full py-2 px-3 flex items-center justify-center flex-wrap gap-1.5 text-[11.5px] font-semibold tracking-tight mb-3.5">
+                        <div id="legend-bar" class="poster-legend-depth bg-[#171A21] text-[#E5E7EB] rounded-full py-2 px-3 flex items-center justify-center flex-wrap gap-1.5 text-[10.5px] font-semibold tracking-tight mb-3.5">
+                            <span class="inline-flex items-center gap-1 whitespace-nowrap"><span class="role-badge" data-role-badge="D">D</span><span>Batería</span></span>
+                            <span class="opacity-40">•</span>
+                            <span class="inline-flex items-center gap-1 whitespace-nowrap"><span class="role-badge" data-role-badge="K">K</span><span>Piano</span></span>
+                            <span class="opacity-40">•</span>
                             <span class="inline-flex items-center gap-1 whitespace-nowrap"><span class="role-badge" data-role-badge="B">B</span><span>Bajo</span></span>
                             <span class="opacity-40">•</span>
-                            <span class="inline-flex items-center gap-1 whitespace-nowrap"><span class="role-badge" data-role-badge="EG">EG</span><span>Guit. Eléctrica</span></span>
+                            <span class="inline-flex items-center gap-1 whitespace-nowrap"><span class="role-badge" data-role-badge="EG1">EG1</span><span>Guit. Eléc. 1</span></span>
+                            <span class="opacity-40">•</span>
+                            <span class="inline-flex items-center gap-1 whitespace-nowrap"><span class="role-badge" data-role-badge="EG2">EG2</span><span>Guit. Eléc. 2</span></span>
                             <span class="opacity-40">•</span>
                             <span class="inline-flex items-center gap-1 whitespace-nowrap"><span class="role-badge" data-role-badge="AG">AG</span><span>Guit. Acústica</span></span>
                             <span class="opacity-40">•</span>
@@ -796,7 +806,7 @@
                             <select id="input-D" class="w-full bg-[#121316] border border-white/15 rounded-xl px-2.5 py-2 text-xs font-semibold text-white focus:outline-none cursor-pointer"></select>
                         </div>
                         <div>
-                            <label for="input-K" class="block text-[11px] font-bold text-[#9D9D9C] mb-1">K • Teclado</label>
+                            <label for="input-K" class="block text-[11px] font-bold text-[#9D9D9C] mb-1">K • Piano</label>
                             <select id="input-K" class="w-full bg-[#121316] border border-white/15 rounded-xl px-2.5 py-2 text-xs font-semibold text-white focus:outline-none cursor-pointer"></select>
                         </div>
                         <div>
@@ -804,8 +814,12 @@
                             <select id="input-B" class="w-full bg-[#121316] border border-white/15 rounded-xl px-2.5 py-2 text-xs font-semibold text-white focus:outline-none cursor-pointer"></select>
                         </div>
                         <div>
-                            <label for="input-EG" class="block text-[11px] font-bold text-[#9D9D9C] mb-1">EG • Guit. Eléctrica</label>
-                            <select id="input-EG" class="w-full bg-[#121316] border border-white/15 rounded-xl px-2.5 py-2 text-xs font-semibold text-white focus:outline-none cursor-pointer"></select>
+                            <label for="input-EG1" class="block text-[11px] font-bold text-[#9D9D9C] mb-1">EG1 • Guit. Eléctrica 1</label>
+                            <select id="input-EG1" class="w-full bg-[#121316] border border-white/15 rounded-xl px-2.5 py-2 text-xs font-semibold text-white focus:outline-none cursor-pointer"></select>
+                        </div>
+                        <div>
+                            <label for="input-EG2" class="block text-[11px] font-bold text-[#9D9D9C] mb-1">EG2 • Guit. Eléctrica 2</label>
+                            <select id="input-EG2" class="w-full bg-[#121316] border border-white/15 rounded-xl px-2.5 py-2 text-xs font-semibold text-white focus:outline-none cursor-pointer"></select>
                         </div>
                         <div>
                             <label for="input-AG" class="block text-[11px] font-bold text-[#9D9D9C] mb-1">AG • Guit. Acústica</label>
@@ -815,12 +829,15 @@
                             <label for="input-S" class="block text-[11px] font-bold text-[#9D9D9C] mb-1">S • Sonido</label>
                             <select id="input-S" class="w-full bg-[#121316] border border-white/15 rounded-xl px-2.5 py-2 text-xs font-semibold text-white focus:outline-none cursor-pointer"></select>
                         </div>
-                        <div class="col-span-2 space-y-1.5">
-                            <label class="block text-[11px] font-bold text-[#9D9D9C]">V • Voces (Selecciona de la lista)</label>
-                            <div class="grid grid-cols-3 gap-1.5">
-                                <select id="input-V-1" class="bg-[#121316] border border-white/15 rounded-xl px-2 py-2 text-xs font-semibold text-white focus:outline-none cursor-pointer"></select>
-                                <select id="input-V-2" class="bg-[#121316] border border-white/15 rounded-xl px-2 py-2 text-xs font-semibold text-white focus:outline-none cursor-pointer"></select>
-                                <select id="input-V-3" class="bg-[#121316] border border-white/15 rounded-xl px-2 py-2 text-xs font-semibold text-white focus:outline-none cursor-pointer"></select>
+                        <div class="col-span-2 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <label class="block text-[11px] font-bold text-[#9D9D9C]">V • Voces (Agrega todas las que necesites)</label>
+                                <button type="button" id="btn-add-voice-row" class="bg-[#2F80ED]/20 hover:bg-[#2F80ED]/35 border border-[#2F80ED]/40 text-[#93C5FD] text-[11px] font-extrabold px-2.5 py-1 rounded-lg cursor-pointer transition">
+                                    + Agregar voz
+                                </button>
+                            </div>
+                            <div id="edit-voices-list" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                                <!-- Selectores dinámicos de voces renderizados por JS -->
                             </div>
                         </div>
                     </div>
@@ -881,7 +898,7 @@
                     <div id="view-songs-list" class="space-y-2"></div>
                 </div>
                 <div class="pt-1 flex justify-end">
-                    <span class="text-[10px] font-bold text-white/30">v2.8 • Sincronizado</span>
+                    <span class="text-[10px] font-bold text-white/30">v2.9 • Sincronizado</span>
                 </div>
             </div>
         </div>
@@ -1038,23 +1055,99 @@
             } catch (e) {}
         })();
 
-        if ('serviceWorker' in navigator) {
-            try {
-                const swCode = `
-                    self.addEventListener('install', () => self.skipWaiting());
-                    self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
-                    self.addEventListener('notificationclick', (e) => {
-                        e.notification.close();
-                        e.waitUntil(self.clients.matchAll({ type: 'window' }).then(list => {
-                            if (list.length > 0) return list[0].focus();
-                            return self.clients.openWindow('./');
-                        }));
+        // =========================================================
+        // MOTOR DE NOTIFICACIONES PUSH EN PANTALLA BLOQUEADA (ONESIGNAL)
+        // =========================================================
+        const OneSignalBridge = (() => {
+            const APP_ID = '06ce6f0e-efb9-4513-99d1-52224256f2b0';
+            const REST_KEY = 'os_v2_app_a3hg6dxpxfcrhgorkireevxswcmcftgcd7huya4wjou57b74dzsvz7y7jq7vfhlvjxwqs5kaa7mql6aw7fnyzgx3fobyjino5cy32lq';
+            let initialized = false;
+
+            function init() {
+                if (initialized) return;
+                initialized = true;
+                window.OneSignalDeferred = window.OneSignalDeferred || [];
+                window.OneSignalDeferred.push(async function(OneSignal) {
+                    try {
+                        const basePath = window.location.pathname.endsWith('/')
+                            ? window.location.pathname
+                            : window.location.pathname.replace(/[^\/]*$/, '');
+                        await OneSignal.init({
+                            appId: APP_ID,
+                            serviceWorkerParam: { scope: basePath || '/' },
+                            serviceWorkerPath: `${basePath || '/'}OneSignalSDKWorker.js`,
+                            allowLocalhostAsSecureOrigin: true
+                        });
+                        syncTags();
+                    } catch (e) {}
+                });
+            }
+
+            async function requestPushPermission() {
+                window.OneSignalDeferred = window.OneSignalDeferred || [];
+                window.OneSignalDeferred.push(async function(OneSignal) {
+                    try {
+                        await OneSignal.Notifications.requestPermission();
+                        syncTags();
+                    } catch (e) {}
+                });
+            }
+
+            function syncTags() {
+                window.OneSignalDeferred = window.OneSignalDeferred || [];
+                window.OneSignalDeferred.push(async function(OneSignal) {
+                    try {
+                        const tags = {
+                            room: (currentRoomId || 'equipo-alabanza').trim().toLowerCase(),
+                            member: (selectedMusicianForAvail || 'equipo').trim().toLowerCase()
+                        };
+                        if (OneSignal.User && OneSignal.User.addTags) {
+                            await OneSignal.User.addTags(tags);
+                        }
+                    } catch (e) {}
+                });
+            }
+
+            async function sendPushNotification(title, message, targetMembers = null) {
+                try {
+                    const roomTag = (currentRoomId || 'equipo-alabanza').trim().toLowerCase();
+                    const filters = [{ field: 'tag', key: 'room', relation: '=', value: roomTag }];
+
+                    if (Array.isArray(targetMembers) && targetMembers.length > 0) {
+                        const cleanTargets = [...new Set(targetMembers.map(m => String(m).trim().toLowerCase()).filter(Boolean))];
+                        if (cleanTargets.length > 0) {
+                            filters.push({ operator: 'AND' });
+                            cleanTargets.forEach((mName, idx) => {
+                                if (idx > 0) filters.push({ operator: 'OR' });
+                                filters.push({ field: 'tag', key: 'member', relation: '=', value: mName });
+                            });
+                        }
+                    }
+
+                    const bodyPayload = {
+                        app_id: APP_ID,
+                        headings: { es: title, en: title },
+                        contents: { es: message, en: message },
+                        url: window.location.href.split('?')[0],
+                        filters
+                    };
+
+                    const res = await fetch('https://api.onesignal.com/notifications', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Key ${REST_KEY}`
+                        },
+                        body: JSON.stringify(bodyPayload)
                     });
-                `;
-                const swBlob = new Blob([swCode], { type: 'application/javascript' });
-                navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-            } catch (e) {}
-        }
+                    return res.ok;
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            return { init, requestPushPermission, syncTags, sendPushNotification };
+        })();
 
         function getDeviceUniqueId() {
             let id = localStorage.getItem('turno_worship_device_uid_v1');
@@ -1083,9 +1176,10 @@
 
         const ROLE_METADATA = [
             { key: 'D', label: 'D • Batería' },
-            { key: 'K', label: 'K • Teclado' },
+            { key: 'K', label: 'K • Piano' },
             { key: 'B', label: 'B • Bajo' },
-            { key: 'EG', label: 'EG • Guit. Eléctrica' },
+            { key: 'EG1', label: 'EG1 • Guit. Eléctrica 1' },
+            { key: 'EG2', label: 'EG2 • Guit. Eléctrica 2' },
             { key: 'AG', label: 'AG • Guit. Acústica' },
             { key: 'V', label: 'V • Voces' },
             { key: 'S', label: 'S • Sonido' }
@@ -1094,15 +1188,15 @@
         const ROLE_PRESETS = {
             earth: {
                 D: '#2B5B84', K: '#2E8B57', B: '#6A5ACD',
-                EG: '#D97724', AG: '#D9A420', V: '#C0392B', S: '#1B3A2B'
+                EG1: '#D97724', EG2: '#B45309', AG: '#D9A420', V: '#C0392B', S: '#1B3A2B'
             },
             vibrant: {
                 D: '#2F80ED', K: '#10B981', B: '#8B5CF6',
-                EG: '#F59E0B', AG: '#EC4899', V: '#EF4444', S: '#06B6D4'
+                EG1: '#F59E0B', EG2: '#EA580C', AG: '#EC4899', V: '#EF4444', S: '#06B6D4'
             },
             uniform: {
                 D: '#2F80ED', K: '#2F80ED', B: '#2F80ED',
-                EG: '#2F80ED', AG: '#2F80ED', V: '#2F80ED', S: '#2F80ED'
+                EG1: '#2F80ED', EG2: '#2F80ED', AG: '#2F80ED', V: '#2F80ED', S: '#2F80ED'
             }
         };
 
@@ -1123,15 +1217,15 @@
         };
 
         const NOVEMBER_DEFAULT_SERVICES = {
-            1:  { active: true, color: 'terracotta', D: 'David', K: 'Anuhar', B: 'Alexis', EG: 'Samuel', AG: 'Matt', V: 'Lewis, Geovana, Cami', S: 'Miza', songs: [] },
-            5:  { active: true, color: 'olive', D: 'David', K: 'Ivan', B: 'Alexis', EG: '', AG: 'Matt', V: 'Matt, Cami, Beth', S: 'Julio', songs: [] },
-            8:  { active: true, color: 'terracotta', D: 'Samuel', K: 'Ivan', B: 'Braulio', EG: 'David', AG: 'Lewis', V: 'Lewis, Geovana, Liz', S: 'Miza', songs: [] },
-            12: { active: true, color: 'ochre', D: 'David', K: 'Anuhar', B: 'Braulio', EG: '', AG: 'Matt', V: 'Geovana, Beth', S: 'Julio', songs: [] },
-            15: { active: true, color: 'cream', D: 'David', K: 'Anuhar', B: 'Alexis', EG: 'Samuel', AG: 'Lewis', V: 'Lewis, Beth, Cami', S: 'Miza', songs: [] },
-            19: { active: true, color: 'olive', D: 'Samuel', K: 'Ivan', B: 'Alexis', EG: '', AG: 'Lewis', V: 'Geovana, Liz', S: 'Julio', songs: [] },
-            22: { active: true, color: 'terracotta', D: 'David', K: 'Anuhar', B: 'Braulio', EG: 'Samuel', AG: 'Matt', V: 'Matt, Geovana, Liz', S: 'Miza', songs: [] },
-            26: { active: true, color: 'olive', D: 'David', K: 'Ivan', B: 'Braulio', EG: '', AG: 'Matt', V: 'Matt, Beth, Cami', S: 'Julio', songs: [] },
-            29: { active: true, color: 'terracotta', D: 'Samuel', K: 'Ivan', B: 'Alexis', EG: 'David', AG: 'Lewis', V: 'Lewis, Beth, Liz', S: 'Miza', songs: [] }
+            1:  { active: true, color: 'terracotta', D: 'David', K: 'Anuhar', B: 'Alexis', EG1: 'Samuel', EG2: '', AG: 'Matt', V: 'Lewis, Geovana, Cami', S: 'Miza', songs: [] },
+            5:  { active: true, color: 'olive', D: 'David', K: 'Ivan', B: 'Alexis', EG1: '', EG2: '', AG: 'Matt', V: 'Matt, Cami, Beth', S: 'Julio', songs: [] },
+            8:  { active: true, color: 'terracotta', D: 'Samuel', K: 'Ivan', B: 'Braulio', EG1: 'David', EG2: '', AG: 'Lewis', V: 'Lewis, Geovana, Liz', S: 'Miza', songs: [] },
+            12: { active: true, color: 'ochre', D: 'David', K: 'Anuhar', B: 'Braulio', EG1: '', EG2: '', AG: 'Matt', V: 'Geovana, Beth', S: 'Julio', songs: [] },
+            15: { active: true, color: 'cream', D: 'David', K: 'Anuhar', B: 'Alexis', EG1: 'Samuel', EG2: '', AG: 'Lewis', V: 'Lewis, Beth, Cami', S: 'Miza', songs: [] },
+            19: { active: true, color: 'olive', D: 'Samuel', K: 'Ivan', B: 'Alexis', EG1: '', EG2: '', AG: 'Lewis', V: 'Geovana, Liz', S: 'Julio', songs: [] },
+            22: { active: true, color: 'terracotta', D: 'David', K: 'Anuhar', B: 'Braulio', EG1: 'Samuel', EG2: '', AG: 'Matt', V: 'Matt, Geovana, Liz', S: 'Miza', songs: [] },
+            26: { active: true, color: 'olive', D: 'David', K: 'Ivan', B: 'Braulio', EG1: '', EG2: '', AG: 'Matt', V: 'Matt, Beth, Cami', S: 'Julio', songs: [] },
+            29: { active: true, color: 'terracotta', D: 'Samuel', K: 'Ivan', B: 'Alexis', EG1: 'David', EG2: '', AG: 'Lewis', V: 'Lewis, Beth, Liz', S: 'Miza', songs: [] }
         };
 
         const DEFAULT_MUSICIANS = [
@@ -1395,10 +1489,11 @@
                     const rootPhotosObj = roomData.profilePhotos_v2 || {};
                     const rootConfirmedKeys = roomData.confirmedKeys || {};
 
-                    const memberNames = new Set([
-                        ...(currentState.musicians || []),
-                        ...((dirDoc && dirDoc.musicians) || [])
-                    ]);
+                    const memberNames = new Set(
+                        (dirDoc && Array.isArray(dirDoc.musicians) && dirDoc.musicians.length > 0)
+                            ? dirDoc.musicians
+                            : (currentState.musicians || [])
+                    );
 
                     const mergedAvailability = { ...(currentState.availability || {}) };
                     const mergedPhotos = {};
@@ -1408,7 +1503,6 @@
                         });
                     }
 
-                    // Solo considerar reclamados los nombres registrados en activeDevices_v3
                     const mergedClaimed = {};
                     if (rootClaimedObj && typeof rootClaimedObj === 'object') {
                         Object.entries(rootClaimedObj).forEach(([k, devId]) => {
@@ -1439,7 +1533,6 @@
                         if (!docData || typeof docData !== 'object') return;
                         const mName = docData.member;
                         if (!mName) return;
-                        memberNames.add(mName);
 
                         if (docData.updatedAt && docData.updatedAt > maxTs) {
                             maxTs = docData.updatedAt;
@@ -1804,6 +1897,7 @@
                 av: remote.availability,
                 ph: remote.profilePhotos,
                 cl: remote.claimedDevices,
+                m: remote.musicians,
                 d: remote.days
             });
             if (incomingHash === lastSyncedHash) return;
@@ -1820,7 +1914,6 @@
                 }
 
                 const mergedPhotos = { ...(state.profilePhotos || {}), ...(remote.profilePhotos || {}) };
-                // Tomar exactamente el estado de dispositivos reclamados desde Firebase
                 const mergedClaimed = remote.claimedDevices && typeof remote.claimedDevices === 'object'
                     ? { ...remote.claimedDevices }
                     : {};
@@ -1828,7 +1921,6 @@
                     mergedClaimed[selectedMusicianForAvail] = DEVICE_ID;
                 }
 
-                // Si otro celular reclamó el nombre que teníamos guardado localmente, liberar en este celular y avisar
                 if (selectedMusicianForAvail && mergedClaimed[selectedMusicianForAvail] && mergedClaimed[selectedMusicianForAvail] !== DEVICE_ID) {
                     const takenName = selectedMusicianForAvail;
                     selectedMusicianForAvail = '';
@@ -1883,8 +1975,45 @@
             }
         }
 
+        function renderEditVoiceRows(voicesArray, dayNum) {
+            const container = document.getElementById('edit-voices-list');
+            if (!container) return;
+            container.innerHTML = '';
+            const list = Array.isArray(voicesArray) && voicesArray.length > 0 ? voicesArray : ['', '', ''];
+
+            list.forEach((voiceVal) => {
+                const wrap = document.createElement('div');
+                wrap.className = 'voice-edit-row flex items-center gap-1';
+                wrap.innerHTML = `
+                    <select class="voice-member-select flex-1 min-w-0 bg-[#121316] border border-white/15 rounded-xl px-2 py-2 text-xs font-semibold text-white focus:outline-none cursor-pointer">
+                        ${buildMemberSelectOptions(voiceVal || '', dayNum)}
+                    </select>
+                    <button type="button" title="Quitar esta voz" class="btn-remove-voice w-7 h-8 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-xs font-bold flex items-center justify-center shrink-0 cursor-pointer">✕</button>
+                `;
+                wrap.querySelector('.btn-remove-voice')?.addEventListener('click', () => {
+                    if (container.querySelectorAll('.voice-edit-row').length <= 1) {
+                        const sel = wrap.querySelector('.voice-member-select');
+                        if (sel) sel.value = '';
+                        return;
+                    }
+                    wrap.remove();
+                });
+                container.appendChild(wrap);
+            });
+        }
+
+        function collectVoicesFromModal() {
+            const selects = document.querySelectorAll('#edit-voices-list .voice-member-select');
+            const result = [];
+            selects.forEach(sel => {
+                const val = (sel.value || '').trim();
+                if (val) result.push(val);
+            });
+            return result;
+        }
+
         function populateEditModalFields(dayNum) {
-            const svc = state.days?.[dayNum] || { active: false, color: 'terracotta', D: '', K: '', B: '', EG: '', AG: '', V: '', S: '', songs: [] };
+            const svc = state.days?.[dayNum] || { active: false, color: 'terracotta', D: '', K: '', B: '', EG1: '', EG2: '', AG: '', V: '', S: '', songs: [] };
             const activeChk = document.getElementById('input-active');
             if (activeChk) activeChk.checked = !!svc.active;
             const fieldsBox = document.getElementById('service-fields');
@@ -1908,16 +2037,25 @@
                 }
             }
 
-            ['D', 'K', 'B', 'EG', 'AG', 'S'].forEach(rk => {
+            const eg1Val = (svc.EG1 !== undefined ? svc.EG1 : (svc.EG || '')).trim();
+            const eg2Val = (svc.EG2 || '').trim();
+            const roleValues = {
+                D: (svc.D || '').trim(),
+                K: (svc.K || '').trim(),
+                B: (svc.B || '').trim(),
+                EG1: eg1Val,
+                EG2: eg2Val,
+                AG: (svc.AG || '').trim(),
+                S: (svc.S || '').trim()
+            };
+
+            ['D', 'K', 'B', 'EG1', 'EG2', 'AG', 'S'].forEach(rk => {
                 const sel = document.getElementById(`input-${rk}`);
-                if (sel) sel.innerHTML = buildMemberSelectOptions((svc[rk] || '').trim(), dayNum);
+                if (sel) sel.innerHTML = buildMemberSelectOptions(roleValues[rk] || '', dayNum);
             });
 
             const voiceParts = (svc.V || '').split(',').map(v => v.trim()).filter(Boolean);
-            ['1', '2', '3'].forEach((idx, i) => {
-                const sel = document.getElementById(`input-V-${idx}`);
-                if (sel) sel.innerHTML = buildMemberSelectOptions(voiceParts[i] || '', dayNum);
-            });
+            renderEditVoiceRows(voiceParts.length > 0 ? voiceParts : ['', '', ''], dayNum);
 
             renderEditSongRows(Array.isArray(svc.songs) ? svc.songs : []);
         }
@@ -1967,7 +2105,7 @@
 
             document.querySelectorAll('#legend-bar .role-badge').forEach(badge => {
                 const rk = badge.getAttribute('data-role-badge');
-                const bg = state.roleColors?.[rk] || '#2F80ED';
+                const bg = state.roleColors?.[rk] || state.roleColors?.EG || '#2F80ED';
                 badge.style.backgroundColor = bg;
                 badge.style.color = getContrastTextColor(bg);
             });
@@ -2002,7 +2140,7 @@
             if (!container) return;
             container.innerHTML = '';
             ROLE_METADATA.forEach(item => {
-                const currentHex = state.roleColors?.[item.key] || '#2F80ED';
+                const currentHex = state.roleColors?.[item.key] || state.roleColors?.EG || '#2F80ED';
                 const label = document.createElement('label');
                 label.className = 'flex items-center justify-between bg-[#0E1015] px-2.5 py-1.5 rounded-lg border border-white/[0.08] cursor-pointer';
                 label.innerHTML = `
@@ -2083,16 +2221,21 @@
                             ? `<span class="bg-red-600 text-white text-[9.5px] font-black px-1.5 py-0.5 rounded uppercase tracking-wider shadow">NUEVA</span>`
                             : '';
 
-                        const rolesOrder = ['D', 'K', 'B', 'EG', 'AG', 'V', 'S'];
+                        const rolesOrder = ['D', 'K', 'B', 'EG1', 'EG2', 'AG', 'V', 'S'];
                         const rowsHtml = rolesOrder.map(rk => {
-                            const val = (svc[rk] || '').trim();
-                            if (!val) return '';
-                            const badgeBg = state.roleColors?.[rk] || '#2F80ED';
+                            const rawVal = rk === 'EG1'
+                                ? (svc.EG1 !== undefined ? svc.EG1 : (svc.EG || ''))
+                                : (svc[rk] || '');
+                            const val = (rawVal || '').trim();
+                            const alwaysShow = (rk === 'EG1' || rk === 'EG2');
+                            if (!val && !alwaysShow) return '';
+                            const badgeBg = state.roleColors?.[rk] || state.roleColors?.EG || '#2F80ED';
                             const badgeText = getContrastTextColor(badgeBg);
+                            const displayName = val || '—';
                             return `
                                 <div class="flex items-start gap-1.5 leading-tight">
                                     <span class="role-badge mt-[1px]" style="background-color:${badgeBg};color:${badgeText};">${rk}</span>
-                                    <span class="text-[13px] font-bold tracking-tight break-words min-w-0 flex-1" style="color:${cardText};">${val}</span>
+                                    <span class="text-[13px] font-bold tracking-tight break-words min-w-0 flex-1 ${val ? '' : 'opacity-45'}" style="color:${cardText};">${displayName}</span>
                                 </div>
                             `;
                         }).join('');
@@ -2383,7 +2526,6 @@
                 return false;
             }
 
-            // Verificar primero en tiempo real contra Firebase antes de permitir este nombre en el celular
             const cloudCheck = await CloudRelay.claimDeviceNameInCloud(currentRoomId, name);
             if (!cloudCheck.ok) {
                 if (!state.claimedDevices) state.claimedDevices = {};
@@ -2406,6 +2548,7 @@
             selectedMusicianForAvail = name;
             localStorage.setItem('turno_worship_saved_musician_v1', name);
             syncMusicianSelectors();
+            OneSignalBridge.syncTags();
             saveState();
             return true;
         }
@@ -2416,7 +2559,6 @@
             const availSel = document.getElementById('select-musician-avail');
             const badgeEl = document.getElementById('saved-identity-badge');
 
-            // Nunca reclamar automáticamente un nombre sin que el usuario lo seleccione explícitamente
             if (selectedMusicianForAvail && (!musicians.includes(selectedMusicianForAvail) || isNameClaimedByAnotherDevice(selectedMusicianForAvail))) {
                 selectedMusicianForAvail = '';
                 localStorage.removeItem('turno_worship_saved_musician_v1');
@@ -2596,7 +2738,7 @@
         function getScheduledMembersForService(svc) {
             if (!svc) return [];
             const members = new Set();
-            ['D', 'K', 'B', 'EG', 'AG', 'V', 'S'].forEach(rk => {
+            ['D', 'K', 'B', 'EG', 'EG1', 'EG2', 'AG', 'V', 'S'].forEach(rk => {
                 const raw = (svc[rk] || '').trim();
                 if (!raw) return;
                 raw.split(',').forEach(part => {
@@ -2760,6 +2902,7 @@
                     firstNotifModal.classList.add('hidden');
                     firstNotifModal.classList.remove('flex');
                 }
+                OneSignalBridge.requestPushPermission();
                 if ('Notification' in window) {
                     try {
                         const perm = await Notification.requestPermission();
@@ -2956,6 +3099,7 @@
                 if (!code) return;
                 currentRoomId = code;
                 localStorage.setItem('turno_worship_room_id', code);
+                OneSignalBridge.syncTags();
                 initFirebaseSync();
                 showToast(`Conectado a sala: ${code}`);
             });
@@ -3260,6 +3404,17 @@
                 });
             });
 
+            // Agregar una nueva voz en Modo Director
+            document.getElementById('btn-add-voice-row')?.addEventListener('click', () => {
+                if (!currentEditingDay) return;
+                const container = document.getElementById('edit-voices-list');
+                if (!container) return;
+                const currentVals = Array.from(container.querySelectorAll('.voice-member-select')).map(s => s.value);
+                currentVals.push('');
+                renderEditVoiceRows(currentVals, currentEditingDay);
+                SoundEngine.playTap();
+            });
+
             document.getElementById('btn-add-song-row')?.addEventListener('click', () => {
                 const current = collectSongsFromModal();
                 current.push({ title: '', singer: '', key: 'Original', url: '', isNew: false });
@@ -3273,11 +3428,7 @@
                 box.classList.remove('hidden');
                 box.innerHTML = `<p class="text-xs text-purple-200 animate-pulse font-semibold">✨ Pensando sugerencias de repertorio para este servicio...</p>`;
 
-                const voices = [
-                    document.getElementById('input-V-1')?.value,
-                    document.getElementById('input-V-2')?.value,
-                    document.getElementById('input-V-3')?.value
-                ].filter(Boolean).join(', ') || 'Equipo de voces';
+                const voices = collectVoicesFromModal().join(', ') || 'Equipo de voces';
                 const existingTitles = Object.values(state.songLibrary || {}).map(s => s.title).slice(0, 25).join(', ');
                 const prompt = `Sugiere 4 canciones cristianas contemporáneas de adoración y alabanza ideales para un servicio de iglesia con estas voces: ${voices}. ${existingTitles ? `Repertorio conocido del equipo: ${existingTitles}.` : ''} Devuelve un JSON con un arreglo "songs" donde cada objeto tenga "title" (nombre de canción), "key" (tono original en cifrado americano, ej. "G", "D", "A", "C", "E"), y "singer" (uno de: ${voices}).`;
 
@@ -3343,7 +3494,7 @@
                             const item = suggestions[parseInt(btn.getAttribute('data-ai-idx'), 10)];
                             if (!item) return;
                             const current = collectSongsFromModal();
-                            current.push({ title: item.title, singer: item.singer || '', key: item.key || 'Original', url: '', isNew: false });
+                            current.push({ title: item.title, singer: item.singer || '', key: item.key || 'Original', category: 'adoracion', url: '', isNew: false });
                             renderEditSongRows(current);
                             btn.remove();
                             SoundEngine.playTap();
@@ -3360,11 +3511,7 @@
 
                 const newSongs = collectSongsFromModal();
                 const isActive = document.getElementById('input-active').checked;
-                const voicesCombined = [
-                    document.getElementById('input-V-1')?.value.trim(),
-                    document.getElementById('input-V-2')?.value.trim(),
-                    document.getElementById('input-V-3')?.value.trim()
-                ].filter(Boolean).join(', ');
+                const voicesCombined = collectVoicesFromModal().join(', ');
 
                 const updatedSvc = {
                     active: isActive,
@@ -3372,7 +3519,8 @@
                     D: document.getElementById('input-D').value.trim(),
                     K: document.getElementById('input-K').value.trim(),
                     B: document.getElementById('input-B').value.trim(),
-                    EG: document.getElementById('input-EG').value.trim(),
+                    EG1: document.getElementById('input-EG1').value.trim(),
+                    EG2: document.getElementById('input-EG2').value.trim(),
                     AG: document.getElementById('input-AG').value.trim(),
                     V: voicesCombined,
                     S: document.getElementById('input-S').value.trim(),
@@ -3413,6 +3561,11 @@
                         };
                     }
                     checkSongAlertBanner();
+                    OneSignalBridge.sendPushNotification(
+                        'Turno Worship ♪',
+                        state.lastSongAlert.message,
+                        state.lastSongAlert.targetMembers
+                    );
                 } else if (isActive && scheduledMembers.length > 0) {
                     state.lastSongAlert = {
                         id: `rol-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -3421,6 +3574,11 @@
                         message: `🎸 Ya está publicado tu turno para el ${dow} ${currentEditingDay}.`
                     };
                     checkSongAlertBanner();
+                    OneSignalBridge.sendPushNotification(
+                        'Turno Worship ♪',
+                        state.lastSongAlert.message,
+                        state.lastSongAlert.targetMembers
+                    );
                 }
 
                 renderCalendar();
@@ -3431,6 +3589,7 @@
             });
 
             document.getElementById('btn-enable-push')?.addEventListener('click', async () => {
+                OneSignalBridge.requestPushPermission();
                 if ('Notification' in window) {
                     const perm = await Notification.requestPermission();
                     if (perm === 'granted') showToast('Notificaciones activadas en este dispositivo');
@@ -3489,6 +3648,7 @@
                 showToast('🔓 Todos los nombres fueron liberados');
             });
 
+            OneSignalBridge.init();
             initFirebaseSync();
         });
 
@@ -3499,6 +3659,7 @@
                 const title = (row.querySelector('.song-title-input')?.value || '').trim();
                 const singer = (row.querySelector('.song-singer-select')?.value || '').trim();
                 const key = (row.querySelector('.song-key-select')?.value || 'Original').trim();
+                const category = (row.querySelector('.song-category-select')?.value || 'adoracion').trim();
                 const url = (row.querySelector('.song-url-input')?.value || '').trim();
                 const isNew = !!row.querySelector('.song-new-checkbox')?.checked;
                 if (title || singer || url) {
@@ -3506,6 +3667,7 @@
                         title: title || 'Canción sin título',
                         singer,
                         key,
+                        category,
                         url,
                         isNew
                     });
@@ -3565,7 +3727,7 @@
 
             songs.forEach((song) => {
                 const row = document.createElement('div');
-                row.className = 'song-edit-row bg-[#121316] p-2.5 rounded-xl border border-white/10 space-y-2';
+                row.className = 'song-edit-row bg-[#121316] p-2.5 rounded-xl border border-white/10 space-y-2 relative';
 
                 const singerOptionsHtml = `<option value="">Cantante...</option>` + musicians.map(m =>
                     `<option value="${m}" ${m === (song.singer || '') ? 'selected' : ''}>${m}</option>`
@@ -3575,15 +3737,38 @@
                     `<option value="${k}" ${k === (song.key || 'Original') ? 'selected' : ''}>${k}</option>`
                 ).join('');
 
+                const curCat = (song.category === 'alabanza') ? 'alabanza' : 'adoracion';
+
                 row.innerHTML = `
-                    <div class="flex items-center gap-1.5">
-                        <input type="text" placeholder="Nombre de la canción..." value="${(song.title || '').replace(/"/g, '&quot;')}" class="song-title-input flex-1 bg-[#191919] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none">
-                        <label class="inline-flex items-center gap-1 bg-red-600/20 border border-red-500/40 px-2 py-1.5 rounded-lg text-[10px] font-black text-red-300 cursor-pointer shrink-0">
-                            <input type="checkbox" class="song-new-checkbox accent-red-600" ${song.isNew ? 'checked' : ''}> NUEVA
-                        </label>
-                        <button type="button" class="btn-remove-song w-7 h-7 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-xs font-bold flex items-center justify-center cursor-pointer shrink-0">✕</button>
+                    <div class="relative">
+                        <div class="flex items-center gap-1.5">
+                            <input type="text" placeholder="Toca para elegir o escribir canción..." value="${(song.title || '').replace(/"/g, '&quot;')}" autocomplete="off" class="song-title-input flex-1 bg-[#191919] border border-white/15 focus:border-[#2F80ED] rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none">
+                            <label class="inline-flex items-center gap-1 bg-red-600/20 border border-red-500/40 px-2 py-1.5 rounded-lg text-[10px] font-black text-red-300 cursor-pointer shrink-0">
+                                <input type="checkbox" class="song-new-checkbox accent-red-600" ${song.isNew ? 'checked' : ''}> NUEVA
+                            </label>
+                            <button type="button" class="btn-remove-song w-7 h-7 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-xs font-bold flex items-center justify-center cursor-pointer shrink-0">✕</button>
+                        </div>
+                        <div class="song-picker-dropdown hidden mt-1.5 bg-[#0B0E14] border border-[#2F80ED]/50 rounded-xl p-2.5 shadow-2xl space-y-2 z-30">
+                            <div class="flex items-center justify-between gap-1.5">
+                                <span class="text-[10.5px] font-extrabold text-[#93C5FD]">¿Qué tipo de canción buscas?</span>
+                                <button type="button" class="btn-close-song-picker text-[11px] font-bold text-white/60 hover:text-white px-1.5 cursor-pointer">✕</button>
+                            </div>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button" data-pick-cat="adoracion" class="btn-filter-cat py-1.5 px-2 rounded-lg text-[11px] font-extrabold border transition cursor-pointer">
+                                    🕊️ Adoración (Lenta)
+                                </button>
+                                <button type="button" data-pick-cat="alabanza" class="btn-filter-cat py-1.5 px-2 rounded-lg text-[11px] font-extrabold border transition cursor-pointer">
+                                    🔥 Alabanza (Rápida)
+                                </button>
+                            </div>
+                            <div class="song-picker-results max-h-36 overflow-y-auto space-y-1"></div>
+                        </div>
                     </div>
-                    <div class="grid grid-cols-3 gap-1.5">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                        <select class="song-category-select bg-[#191919] border border-white/15 rounded-lg px-2 py-1.5 text-xs font-bold text-[#93C5FD] focus:outline-none cursor-pointer" title="Etiqueta de categoría">
+                            <option value="adoracion" ${curCat === 'adoracion' ? 'selected' : ''}>🕊️ Adoración (Lenta)</option>
+                            <option value="alabanza" ${curCat === 'alabanza' ? 'selected' : ''}>🔥 Alabanza (Rápida)</option>
+                        </select>
                         <select class="song-singer-select bg-[#191919] border border-white/15 rounded-lg px-2 py-1.5 text-xs font-semibold text-white focus:outline-none cursor-pointer">
                             ${singerOptionsHtml}
                         </select>
@@ -3595,23 +3780,125 @@
                 `;
 
                 const titleInp = row.querySelector('.song-title-input');
+                const catSel = row.querySelector('.song-category-select');
                 const singerSel = row.querySelector('.song-singer-select');
                 const keySel = row.querySelector('.song-key-select');
+                const pickerDropdown = row.querySelector('.song-picker-dropdown');
+                const pickerResults = row.querySelector('.song-picker-results');
+                const catBtns = row.querySelectorAll('.btn-filter-cat');
+
+                let activePickerCat = curCat;
 
                 const tryAutofillSavedKey = () => {
                     const normTitle = (titleInp.value || '').trim().toLowerCase();
-                    const chosenSinger = singerSel.value;
-                    if (!normTitle || !chosenSinger || !state.songLibrary) return;
+                    if (!normTitle || !state.songLibrary) return;
                     const found = Object.values(state.songLibrary).find(
                         item => (item.title || '').trim().toLowerCase() === normTitle
                     );
-                    if (found && found.singerKeys && found.singerKeys[chosenSinger]) {
-                        keySel.value = found.singerKeys[chosenSinger];
+                    if (!found) return;
+                    if (found.category === 'alabanza' || found.category === 'adoracion') {
+                        catSel.value = found.category;
+                        activePickerCat = found.category;
+                    }
+                    const chosenSinger = (singerSel.value || '').trim();
+                    if (chosenSinger && found.singerKeys) {
+                        const matchedSingerKey = Object.entries(found.singerKeys).find(
+                            ([sg]) => sg.trim().toLowerCase() === chosenSinger.toLowerCase()
+                        );
+                        if (matchedSingerKey && matchedSingerKey[1]) {
+                            keySel.value = matchedSingerKey[1];
+                        }
                     }
                 };
 
+                const renderPickerList = () => {
+                    catBtns.forEach(b => {
+                        const isSel = b.getAttribute('data-pick-cat') === activePickerCat;
+                        b.className = isSel
+                            ? 'btn-filter-cat py-1.5 px-2 rounded-lg text-[11px] font-extrabold border border-[#2F80ED] bg-[#2F80ED] text-white shadow cursor-pointer'
+                            : 'btn-filter-cat py-1.5 px-2 rounded-lg text-[11px] font-bold border border-white/15 bg-[#161922] text-[#9CA3AF] hover:text-white cursor-pointer';
+                    });
+
+                    const query = (titleInp.value || '').trim().toLowerCase();
+                    const allSongs = Object.values(state.songLibrary || {})
+                        .sort((a, b) => (a.title || '').localeCompare(b.title || '', 'es', { sensitivity: 'base' }));
+
+                    const filtered = allSongs.filter(item => {
+                        const itemCat = (item.category === 'alabanza') ? 'alabanza' : 'adoracion';
+                        if (itemCat !== activePickerCat) return false;
+                        if (!query) return true;
+                        return (item.title || '').toLowerCase().includes(query);
+                    });
+
+                    if (filtered.length === 0) {
+                        const labelCat = activePickerCat === 'alabanza' ? 'Alabanza (Rápida)' : 'Adoración (Lenta)';
+                        pickerResults.innerHTML = `<p class="text-[11px] text-[#9CA3AF] py-2 px-1">No hay canciones guardadas en <strong>${labelCat}</strong>${query ? ` que coincidan con "${titleInp.value.trim()}"` : ''}. Escribe el nombre arriba para agregarla como nueva.</p>`;
+                        return;
+                    }
+
+                    pickerResults.innerHTML = filtered.map(item => {
+                        const singerNotes = Object.entries(item.singerKeys || {}).map(([sg, k]) => `${sg}: ${k}`).join(' • ');
+                        return `
+                            <button type="button" data-pick-title="${(item.title || '').replace(/"/g, '&quot;')}" class="w-full text-left flex items-center justify-between gap-2 bg-[#161922] hover:bg-[#2F80ED]/25 border border-white/10 px-2.5 py-1.5 rounded-lg text-xs text-white transition cursor-pointer">
+                                <div class="min-w-0">
+                                    <span class="font-extrabold block truncate">${item.title}</span>
+                                    ${singerNotes ? `<span class="text-[10px] text-[#93C5FD] block truncate">${singerNotes}</span>` : ''}
+                                </div>
+                                <span class="text-[10.5px] font-bold px-2 py-0.5 rounded bg-white/10 text-white shrink-0">${item.defaultKey || 'Original'}</span>
+                            </button>
+                        `;
+                    }).join('');
+
+                    pickerResults.querySelectorAll('[data-pick-title]').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            titleInp.value = btn.getAttribute('data-pick-title') || '';
+                            catSel.value = activePickerCat;
+                            tryAutofillSavedKey();
+                            pickerDropdown.classList.add('hidden');
+                            SoundEngine.playTap();
+                        });
+                    });
+                };
+
+                titleInp.addEventListener('focus', () => {
+                    document.querySelectorAll('#edit-songs-list .song-picker-dropdown').forEach(d => {
+                        if (d !== pickerDropdown) d.classList.add('hidden');
+                    });
+                    pickerDropdown.classList.remove('hidden');
+                    renderPickerList();
+                });
+
+                titleInp.addEventListener('input', () => {
+                    pickerDropdown.classList.remove('hidden');
+                    renderPickerList();
+                });
+
+                catBtns.forEach(b => {
+                    b.addEventListener('click', () => {
+                        activePickerCat = b.getAttribute('data-pick-cat') || 'adoracion';
+                        catSel.value = activePickerCat;
+                        renderPickerList();
+                        SoundEngine.playTap();
+                    });
+                });
+
+                catSel.addEventListener('change', () => {
+                    activePickerCat = catSel.value;
+                    if (!pickerDropdown.classList.contains('hidden')) {
+                        renderPickerList();
+                    }
+                });
+
+                row.querySelector('.btn-close-song-picker')?.addEventListener('click', () => {
+                    pickerDropdown.classList.add('hidden');
+                });
+
                 singerSel.addEventListener('change', tryAutofillSavedKey);
-                titleInp.addEventListener('blur', tryAutofillSavedKey);
+                titleInp.addEventListener('blur', () => {
+                    setTimeout(() => {
+                        tryAutofillSavedKey();
+                    }, 180);
+                });
 
                 row.querySelector('.btn-remove-song').addEventListener('click', () => {
                     row.remove();
@@ -3628,10 +3915,12 @@
                 const cleanTitle = (s.title || '').trim();
                 if (!cleanTitle || cleanTitle === 'Canción sin título') return;
                 const libKey = cleanTitle.toLowerCase();
+                const catVal = (s.category === 'alabanza') ? 'alabanza' : 'adoracion';
                 if (!state.songLibrary[libKey] || typeof state.songLibrary[libKey] !== 'object') {
-                    state.songLibrary[libKey] = { title: cleanTitle, defaultKey: 'Original', singerKeys: {} };
+                    state.songLibrary[libKey] = { title: cleanTitle, defaultKey: 'Original', category: catVal, singerKeys: {} };
                 } else {
                     state.songLibrary[libKey].title = cleanTitle;
+                    state.songLibrary[libKey].category = catVal;
                     if (!state.songLibrary[libKey].singerKeys || typeof state.songLibrary[libKey].singerKeys !== 'object') {
                         state.songLibrary[libKey].singerKeys = {};
                     }
@@ -3664,13 +3953,20 @@
             }
 
             container.innerHTML = entries.map(item => {
+                const isAlabanza = item.category === 'alabanza';
+                const catBadge = isAlabanza
+                    ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/35">🔥 Alabanza</span>`
+                    : `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/35">🕊️ Adoración</span>`;
                 const pairs = Object.entries(item.singerKeys || {});
                 const badges = pairs.length > 0
                     ? pairs.map(([sg, k]) => `<span class="inline-flex items-center gap-1 bg-[#2F80ED]/15 border border-[#2F80ED]/30 text-[#93C5FD] text-[11px] font-bold px-2 py-0.5 rounded-lg">${sg}: <strong>${k}</strong></span>`).join(' ')
                     : `<span class="text-[11px] text-[#9CA3AF]">Tono base: ${item.defaultKey || 'Original'}</span>`;
                 return `
                     <div class="bg-[#0E1015] border border-white/10 rounded-xl p-3 space-y-1.5">
-                        <div class="text-sm font-extrabold text-white">${item.title}</div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-sm font-extrabold text-white">${item.title}</span>
+                            ${catBadge}
+                        </div>
                         <div class="flex flex-wrap gap-1.5">${badges}</div>
                     </div>
                 `;
@@ -3738,6 +4034,12 @@
                     song.singer || selectedMusicianForAvail,
                     globalAlert
                 );
+
+                OneSignalBridge.sendPushNotification(
+                    'Turno Worship ♪',
+                    globalAlert.message,
+                    null
+                );
             }
 
             SoundEngine.playConfirm();
@@ -3774,25 +4076,32 @@
             if (teamList) {
                 const roles = [
                     { k: 'D', name: 'Batería' },
-                    { k: 'K', name: 'Teclado' },
+                    { k: 'K', name: 'Piano' },
                     { k: 'B', name: 'Bajo' },
-                    { k: 'EG', name: 'Guit. Eléctrica' },
+                    { k: 'EG1', name: 'Guit. Eléctrica 1' },
+                    { k: 'EG2', name: 'Guit. Eléctrica 2' },
                     { k: 'AG', name: 'Guit. Acústica' },
                     { k: 'V', name: 'Voces' },
                     { k: 'S', name: 'Sonido' }
                 ];
                 teamList.innerHTML = roles.map(r => {
-                    const val = (svc[r.k] || '').trim();
-                    if (!val) return '';
-                    const bg = state.roleColors?.[r.k] || '#2F80ED';
+                    const rawVal = r.k === 'EG1'
+                        ? (svc.EG1 !== undefined ? svc.EG1 : (svc.EG || ''))
+                        : (svc[r.k] || '');
+                    const val = (rawVal || '').trim();
+                    const alwaysShow = (r.k === 'EG1' || r.k === 'EG2');
+                    if (!val && !alwaysShow) return '';
+                    const bg = state.roleColors?.[r.k] || state.roleColors?.EG || '#2F80ED';
                     const txt = getContrastTextColor(bg);
-                    const peopleHtml = val.split(',').map(p => p.trim()).filter(Boolean).map(personName => {
-                        const photo = state.profilePhotos?.[personName];
-                        const avatar = photo
-                            ? `<img src="${photo}" alt="${personName}" class="w-5 h-5 rounded-full object-cover border border-white/25 shrink-0">`
-                            : '';
-                        return `<span class="inline-flex items-center gap-1">${avatar}<span>${personName}</span></span>`;
-                    }).join('<span class="text-white/40">, </span>');
+                    const peopleHtml = val
+                        ? val.split(',').map(p => p.trim()).filter(Boolean).map(personName => {
+                            const photo = state.profilePhotos?.[personName];
+                            const avatar = photo
+                                ? `<img src="${photo}" alt="${personName}" class="w-5 h-5 rounded-full object-cover border border-white/25 shrink-0">`
+                                : '';
+                            return `<span class="inline-flex items-center gap-1">${avatar}<span>${personName}</span></span>`;
+                        }).join('<span class="text-white/40">, </span>')
+                        : `<span class="text-white/45 font-semibold">Sin asignar</span>`;
                     return `
                         <div class="flex items-center justify-between py-1 border-b border-white/5 last:border-b-0 gap-2">
                             <span class="inline-flex items-center gap-2 text-xs text-[#9CA3AF] font-semibold shrink-0">
