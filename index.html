@@ -1289,11 +1289,11 @@
                 if (!memberName) return { ok: false };
                 const base = getRoomBaseUrl(roomId);
                 const safeMember = cleanKey(memberName);
-                const existingOwner = await fbGet(`${base}/activeDevices_v2/${safeMember}`);
+                const existingOwner = await fbGet(`${base}/activeDevices_v3/${safeMember}`);
                 if (existingOwner && existingOwner !== DEVICE_ID) {
                     return { ok: false, owner: existingOwner };
                 }
-                const allClaimed = (await fbGet(`${base}/activeDevices_v2`)) || {};
+                const allClaimed = (await fbGet(`${base}/activeDevices_v3`)) || {};
                 const nextClaimed = { ...allClaimed };
                 Object.keys(nextClaimed).forEach(k => {
                     if (nextClaimed[k] === DEVICE_ID && k !== safeMember) {
@@ -1301,12 +1301,13 @@
                     }
                 });
                 nextClaimed[safeMember] = DEVICE_ID;
-                await fbPut(`${base}/activeDevices_v2`, nextClaimed);
+                await fbPut(`${base}/activeDevices_v3`, nextClaimed);
                 return { ok: true, claimedMap: nextClaimed };
             }
 
             async function clearAllClaimedDevicesInCloud(roomId) {
                 const base = getRoomBaseUrl(roomId);
+                await fbPut(`${base}/activeDevices_v3`, {});
                 await fbPut(`${base}/activeDevices_v2`, {});
                 await fbPut(`${base}/claimedDevices`, {});
                 return true;
@@ -1315,9 +1316,10 @@
             async function pushSingerKeyUpdate(roomId, dayNum, songIdx, keyVal, songTitle, singerName, newGlobalAlert = null) {
                 const base = getRoomBaseUrl(roomId);
                 const safeSinger = cleanKey(singerName || 'singer');
+                const safeTitle = cleanKey((songTitle || 'song').toLowerCase());
                 const dNum = Number(dayNum);
                 const sIdx = Number(songIdx);
-                const confirmedNodeKey = `${state.year}_${state.month}_${dNum}_${sIdx}`;
+                const confirmedNodeKey = `${state.year}_${state.month}_${dNum}_${sIdx}_${safeTitle}`;
                 const overrideKey = `${dNum}_${sIdx}`;
                 const libKey = (songTitle || '').trim().toLowerCase().replace(/[.#$\[\]\/]/g, '_');
                 const nowTs = Date.now();
@@ -1339,9 +1341,9 @@
                 ]);
 
                 const reqs = [
-                    withTimeout(fbPatch(`${base}/confirmedKeys`, { [confirmedNodeKey]: keyRecord })),
-                    withTimeout(fbPatch(`${base}/members/${safeSinger}/keyOverrides`, { [overrideKey]: keyRecord })),
-                    withTimeout(fbPatch(`${base}/director/days/${dNum}/songs/${sIdx}`, { key: keyVal })),
+                    withTimeout(fbPut(`${base}/confirmedKeys/${confirmedNodeKey}`, keyRecord)),
+                    withTimeout(fbPut(`${base}/members/${safeSinger}/keyOverrides/${overrideKey}`, keyRecord)),
+                    withTimeout(fbPut(`${base}/director/days/${dNum}/songs/${sIdx}/key`, keyVal)),
                     withTimeout(fbPatch(`${base}/members/${safeSinger}`, {
                         member: singerName,
                         updatedAt: nowTs
@@ -1366,14 +1368,15 @@
                 if (!memberName) return false;
                 const base = getRoomBaseUrl(roomId);
                 const safeMember = cleanKey(memberName);
+                const currentPhoto = stateObj.profilePhotos?.[memberName] || '';
                 const memberPatch = {
                     member: memberName,
                     availability: stateObj.availability?.[memberName] || {},
-                    photo: stateObj.profilePhotos?.[memberName] || '',
+                    photo_v2: currentPhoto,
                     updatedAt: Date.now()
                 };
-                if (stateObj.profilePhotos?.[memberName]) {
-                    fbPut(`${base}/director/profilePhotos/${safeMember}`, stateObj.profilePhotos[memberName]).catch(() => {});
+                if (currentPhoto) {
+                    fbPut(`${base}/profilePhotos_v2/${safeMember}`, currentPhoto).catch(() => {});
                 }
                 return await fbPatch(`${base}/members/${safeMember}`, memberPatch);
             }
@@ -1388,7 +1391,8 @@
 
                     const dirDoc = roomData.director || null;
                     const membersObj = roomData.members || {};
-                    const rootClaimedObj = roomData.activeDevices_v2 || {};
+                    const rootClaimedObj = roomData.activeDevices_v3 || {};
+                    const rootPhotosObj = roomData.profilePhotos_v2 || {};
                     const rootConfirmedKeys = roomData.confirmedKeys || {};
 
                     const memberNames = new Set([
@@ -1397,12 +1401,14 @@
                     ]);
 
                     const mergedAvailability = { ...(currentState.availability || {}) };
-                    const mergedPhotos = {
-                        ...(currentState.profilePhotos || {}),
-                        ...((dirDoc && dirDoc.profilePhotos) || {})
-                    };
+                    const mergedPhotos = {};
+                    if (rootPhotosObj && typeof rootPhotosObj === 'object') {
+                        Object.entries(rootPhotosObj).forEach(([k, val]) => {
+                            if (val && typeof val === 'string') mergedPhotos[k] = val;
+                        });
+                    }
 
-                    // Solo considerar reclamados los nombres registrados en activeDevices_v2
+                    // Solo considerar reclamados los nombres registrados en activeDevices_v3
                     const mergedClaimed = {};
                     if (rootClaimedObj && typeof rootClaimedObj === 'object') {
                         Object.entries(rootClaimedObj).forEach(([k, devId]) => {
@@ -1443,8 +1449,8 @@
                                 mergedAvailability[mName] = { ...docData.availability };
                             }
                         }
-                        if (docData.photo) {
-                            mergedPhotos[mName] = docData.photo;
+                        if (docData.photo_v2) {
+                            mergedPhotos[mName] = docData.photo_v2;
                         }
                         if (docData.keyOverrides && typeof docData.keyOverrides === 'object') {
                             Object.values(docData.keyOverrides).forEach(ko => {
@@ -1475,9 +1481,13 @@
                         const dKey = Number(ko.day);
                         const dObj = mergedDays[dKey] || mergedDays[String(dKey)];
                         if (dObj && Array.isArray(dObj.songs)) {
-                            const targetSong = dObj.songs[Number(ko.songIdx)] || dObj.songs.find(
+                            const byIdx = dObj.songs[Number(ko.songIdx)];
+                            const byTitle = dObj.songs.find(
                                 s => s && ko.title && (s.title || '').trim().toLowerCase() === ko.title.trim().toLowerCase()
                             );
+                            const targetSong = (byIdx && (!ko.title || (byIdx.title || '').trim().toLowerCase() === ko.title.trim().toLowerCase()))
+                                ? byIdx
+                                : (byTitle || byIdx);
                             if (targetSong && ko.key && ko.key !== 'Pendiente') {
                                 targetSong.key = ko.key;
                             }
@@ -2199,6 +2209,8 @@
         function loadStateFromLocal() {
             const currentYear = nowDate.getFullYear();
             const currentMonth = nowDate.getMonth();
+            const resetMarkerKey = 'turno_worship_clean_launch_v3';
+            const isFirstCleanLaunch = localStorage.getItem(resetMarkerKey) !== '1';
             try {
                 const raw = localStorage.getItem('turno_worship_state_v2');
                 if (raw) {
@@ -2210,11 +2222,19 @@
                         cardColors: { ...DEFAULT_CARD_COLORS, ...(parsed.cardColors || {}) },
                         design: { ...DEFAULT_DESIGN_SETTINGS, ...(parsed.design || {}) },
                         claimedDevices: {},
-                        profilePhotos: parsed.profilePhotos || {},
+                        profilePhotos: isFirstCleanLaunch ? {} : (parsed.profilePhotos || {}),
                         menuVerse: { ...DEFAULT_VERSE, ...(parsed.menuVerse || {}) }
                     };
                 }
             } catch (e) {}
+
+            if (isFirstCleanLaunch) {
+                selectedMusicianForAvail = '';
+                localStorage.removeItem('turno_worship_saved_musician_v1');
+                state.claimedDevices = {};
+                state.profilePhotos = {};
+                localStorage.setItem(resetMarkerKey, '1');
+            }
 
             if (state.year !== currentYear || state.month !== currentMonth) {
                 state.year = currentYear;
@@ -3603,15 +3623,18 @@
 
         function recordSongsInLibrary(songs) {
             if (!Array.isArray(songs) || songs.length === 0) return;
-            if (!state.songLibrary) state.songLibrary = {};
+            if (!state.songLibrary || typeof state.songLibrary !== 'object') state.songLibrary = {};
             songs.forEach(s => {
                 const cleanTitle = (s.title || '').trim();
                 if (!cleanTitle || cleanTitle === 'Canción sin título') return;
                 const libKey = cleanTitle.toLowerCase();
-                if (!state.songLibrary[libKey]) {
+                if (!state.songLibrary[libKey] || typeof state.songLibrary[libKey] !== 'object') {
                     state.songLibrary[libKey] = { title: cleanTitle, defaultKey: 'Original', singerKeys: {} };
                 } else {
                     state.songLibrary[libKey].title = cleanTitle;
+                    if (!state.songLibrary[libKey].singerKeys || typeof state.songLibrary[libKey].singerKeys !== 'object') {
+                        state.songLibrary[libKey].singerKeys = {};
+                    }
                 }
                 if (s.key && s.key !== 'Pendiente') {
                     state.songLibrary[libKey].defaultKey = s.key;
@@ -3655,7 +3678,7 @@
         }
 
         // Confirmación directa e infalible para iPhone/Android al tocar "Aceptar" en el tono de una canción pendiente
-        function confirmSingerSongKey(dayNum, idx, btnEl, selKey) {
+        async function confirmSingerSongKey(dayNum, idx, btnEl, selKey) {
             if (!btnEl || btnEl.dataset.confirmed === '1') return;
             const chosenKey = selKey ? selKey.value : '';
             if (!chosenKey || chosenKey === 'Pendiente') {
@@ -3683,12 +3706,13 @@
                 box.classList.add('key-confirmed-box');
             }
 
-            // 2. Guardar en el estado local y en localStorage
+            // 2. Guardar en el estado local y esperar confirmación en Firebase antes de cerrar
             const svc = state.days?.[dayNum] || state.days?.[String(dayNum)];
             const song = svc?.songs?.[idx];
             if (svc && song) {
                 song.key = chosenKey;
                 state.updatedAt = Date.now();
+                lastSyncedHash = '';
                 recordSongsInLibrary([song]);
 
                 const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, Number(dayNum)).getDay()];
@@ -3705,8 +3729,7 @@
                     localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
                 } catch (e) {}
 
-                // 3. Guardar en la nube (Firebase Realtime Database) para todos los usuarios
-                CloudRelay.pushSingerKeyUpdate(
+                await CloudRelay.pushSingerKeyUpdate(
                     currentRoomId,
                     Number(dayNum),
                     Number(idx),
@@ -3714,16 +3737,16 @@
                     song.title,
                     song.singer || selectedMusicianForAvail,
                     globalAlert
-                ).catch(() => {});
+                );
             }
 
             SoundEngine.playConfirm();
             renderCalendar();
 
-            // 4. Si ya no quedan canciones pendientes por confirmar, regresar automáticamente a la página principal
+            // 3. Si ya no quedan canciones pendientes por confirmar, regresar automáticamente a la página principal
             const remainingPickers = document.querySelectorAll('#view-songs-list .key-picker-box').length;
             if (remainingPickers === 0) {
-                showToast(`✓ Guardado (${chosenKey}) en la nube`);
+                showToast(`✓ Guardado (${chosenKey}) para todo el equipo`);
                 setTimeout(() => {
                     currentViewingDay = null;
                     const modal = document.getElementById('view-setlist-modal');
@@ -3732,7 +3755,7 @@
                         modal.classList.remove('flex');
                     }
                     setMainMenuOpen(false);
-                }, 420);
+                }, 300);
             } else {
                 showToast(`✓ Guardado (${chosenKey}). Confirma las ${remainingPickers} restantes`);
             }
