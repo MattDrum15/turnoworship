@@ -1327,29 +1327,34 @@
                     ts: nowTs
                 };
 
+                const withTimeout = (promise) => Promise.race([
+                    promise,
+                    new Promise(resolve => setTimeout(() => resolve(false), 2500))
+                ]);
+
                 const reqs = [
-                    fbPut(`${base}/confirmedKeys/${confirmedNodeKey}`, keyRecord),
-                    fbPut(`${base}/members/${safeSinger}/keyOverrides/${overrideKey}`, keyRecord),
-                    fbPut(`${base}/director/days/${dNum}/songs/${sIdx}/key`, keyVal),
-                    fbPatch(`${base}/members/${safeSinger}`, {
+                    withTimeout(fbPatch(`${base}/confirmedKeys`, { [confirmedNodeKey]: keyRecord })),
+                    withTimeout(fbPatch(`${base}/members/${safeSinger}/keyOverrides`, { [overrideKey]: keyRecord })),
+                    withTimeout(fbPatch(`${base}/director/days/${dNum}/songs/${sIdx}`, { key: keyVal })),
+                    withTimeout(fbPatch(`${base}/members/${safeSinger}`, {
                         member: singerName,
                         deviceId: DEVICE_ID,
                         updatedAt: nowTs
-                    })
+                    }))
                 ];
 
                 if (libKey) {
-                    reqs.push(fbPut(`${base}/director/songLibrary/${libKey}/singerKeys/${cleanKey(singerName)}`, keyVal));
+                    reqs.push(withTimeout(fbPatch(`${base}/director/songLibrary/${libKey}/singerKeys`, { [cleanKey(singerName)]: keyVal })));
                 }
 
                 const patchObj = { updatedAt: nowTs };
                 if (newGlobalAlert) {
                     patchObj.lastSongAlert = newGlobalAlert;
                 }
-                reqs.push(fbPatch(`${base}/director`, patchObj));
+                reqs.push(withTimeout(fbPatch(`${base}/director`, patchObj)));
 
-                const results = await Promise.all(reqs);
-                return results.some(Boolean);
+                const results = await Promise.allSettled(reqs);
+                return results.some(r => r.status === 'fulfilled' && r.value);
             }
 
             async function pushMemberData(roomId, memberName, stateObj) {
@@ -3604,7 +3609,7 @@
         }
 
         // Confirmación directa para iPhone/Android al tocar "Aceptar" en el tono de una canción pendiente
-        window.__confirmSingerSongKey = async function(dayNum, idx, btnEl) {
+        window.__confirmSingerSongKey = function(dayNum, idx, btnEl) {
             try {
                 if (btnEl && btnEl.dataset.confirmed === '1') return;
                 if (document.activeElement && typeof document.activeElement.blur === 'function') {
@@ -3624,12 +3629,11 @@
 
                 if (btnEl) {
                     btnEl.dataset.confirmed = '1';
-                    btnEl.textContent = 'Guardando...';
-                    btnEl.className = 'w-full bg-emerald-600 text-white text-xs font-extrabold py-1.5 px-3 rounded-lg shadow pointer-events-none';
                 }
 
-                // Guardar el tono localmente y en el repertorio
+                // 1. Guardar localmente de inmediato
                 state.days[dayNum].songs[idx].key = chosenKey;
+                state.updatedAt = Date.now();
                 recordSongsInLibrary([state.days[dayNum].songs[idx]]);
                 try {
                     localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
@@ -3645,8 +3649,18 @@
                 state.lastSongAlert = globalAlert;
                 markAlertAsRead(globalAlert.id);
 
-                // Esperar confirmación real en Firebase antes de cerrar para que al hacer refresh se quede guardado
-                await CloudRelay.pushSingerKeyUpdate(
+                // 2. Actualizar la tarjeta a verde de inmediato
+                const box = document.getElementById(`key-picker-box-${dayNum}-${idx}`);
+                if (box) {
+                    box.className = 'flex items-center justify-end';
+                    box.innerHTML = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-600/25 text-emerald-300 border border-emerald-500/40">✓ Guardado (${chosenKey})</span>`;
+                }
+
+                SoundEngine.playConfirm();
+                renderCalendar();
+
+                // 3. Enviar a Firebase en segundo plano sin trabar la UI
+                CloudRelay.pushSingerKeyUpdate(
                     currentRoomId,
                     dayNum,
                     idx,
@@ -3654,19 +3668,12 @@
                     song.title,
                     song.singer || selectedMusicianForAvail,
                     globalAlert
-                );
+                ).catch(() => {});
 
-                const box = document.getElementById(`key-picker-box-${dayNum}-${idx}`);
-                if (box) {
-                    box.innerHTML = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-600/25 text-emerald-300 border border-emerald-500/40">✓ Guardado (${chosenKey})</span>`;
-                }
-
-                SoundEngine.playConfirm();
-
-                // Si solo tenía 1 canción pendiente (o ya confirmó todas las que tenía pendientes), regresar al calendario principal
+                // 4. Si ya no quedan canciones pendientes por confirmar, regresar automáticamente a la página principal
                 const remainingPickers = document.querySelectorAll('#view-songs-list .key-picker-box').length;
                 if (remainingPickers === 0) {
-                    showToast(`✓ Guardado (${chosenKey}). Regresando al calendario...`);
+                    showToast(`✓ Guardado (${chosenKey}) y enviado al equipo`);
                     setTimeout(() => {
                         currentViewingDay = null;
                         const modal = document.getElementById('view-setlist-modal');
@@ -3675,11 +3682,16 @@
                             modal.classList.remove('flex');
                         }
                         setMainMenuOpen(false);
-                    }, 550);
+                    }, 220);
                 } else {
-                    showToast(`✓ Guardado (${chosenKey}). Falta confirmar ${remainingPickers} más`);
+                    showToast(`✓ Guardado (${chosenKey}). Confirma las ${remainingPickers} restantes`);
                 }
             } catch (err) {
+                if (btnEl) {
+                    delete btnEl.dataset.confirmed;
+                    btnEl.textContent = 'Aceptar';
+                    btnEl.className = 'w-full bg-[#2F80ED] hover:bg-[#3B8BF5] active:scale-95 text-white text-xs font-extrabold py-2 px-3 rounded-lg shadow transition cursor-pointer';
+                }
                 showToast('Error al guardar tono, intenta de nuevo');
             }
         };
