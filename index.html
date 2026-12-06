@@ -270,11 +270,11 @@
                         <label for="menu-input-new-musician" class="block text-[11px] font-bold uppercase tracking-wider text-[#9CA3AF]">Agregar o quitar integrante (Director)</label>
                         <div class="flex gap-2">
                             <input type="text" id="menu-input-new-musician" placeholder="Nombre del nuevo integrante..." class="flex-1 bg-[#0E1015] border border-white/15 focus:border-[#2F80ED] rounded-xl px-3 py-2 text-xs font-semibold text-white focus:outline-none">
-                            <button type="button" id="menu-btn-add-musician" class="bg-[#2F80ED] hover:bg-[#3B8BF5] text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition cursor-pointer shrink-0">
+                            <button type="button" id="menu-btn-add-musician" style="touch-action: manipulation;" class="bg-[#2F80ED] hover:bg-[#3B8BF5] text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition cursor-pointer shrink-0">
                                 + Agregar
                             </button>
                         </div>
-                        <div id="menu-admin-musicians-chips" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
+                        <div id="menu-admin-musicians-chips" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto pt-1"></div>
                     </div>
                 </div>
 
@@ -1133,6 +1133,8 @@
         let currentRoomId = localStorage.getItem('turno_worship_room_id') || 'equipo-alabanza';
         let activeLibraryCategoryFilter = 'alabanza';
         let isApplyingRemoteUpdate = false;
+        let isSavingDirector = false;
+        let lastDirectorSaveTs = 0;
         let lastSyncedHash = '';
         let cloudPollTimer = null;
         let liveEventSource = null;
@@ -1354,7 +1356,7 @@
                     const rootConfirmedKeys = roomData.confirmedKeys || {};
 
                     const memberNames = new Set(
-                        (dirDoc && Array.isArray(dirDoc.musicians) && dirDoc.musicians.length > 0)
+                        (dirDoc && Array.isArray(dirDoc.musicians))
                             ? dirDoc.musicians
                             : (currentState.musicians || [])
                     );
@@ -1742,7 +1744,14 @@
                 let okDir = false;
                 let okMem = false;
                 if (isAdminUnlocked) {
-                    okDir = await CloudRelay.pushDirectorState(currentRoomId, dataToSave);
+                    isSavingDirector = true;
+                    lastDirectorSaveTs = Date.now();
+                    try {
+                        okDir = await CloudRelay.pushDirectorState(currentRoomId, dataToSave);
+                    } finally {
+                        isSavingDirector = false;
+                        lastDirectorSaveTs = Date.now();
+                    }
                 }
                 if (selectedMusicianForAvail) {
                     okMem = await CloudRelay.pushMemberData(currentRoomId, selectedMusicianForAvail, dataToSave);
@@ -1764,6 +1773,9 @@
 
         function applyIncomingRemoteState(remote) {
             if (!remote || typeof remote !== 'object') return;
+            if (isSavingDirector || (isAdminUnlocked && (Date.now() - lastDirectorSaveTs) < 4000)) {
+                return;
+            }
             const incomingHash = JSON.stringify({
                 u: remote.updatedAt,
                 a: remote.lastSongAlert?.id,
@@ -1802,7 +1814,7 @@
                     showToast(`⚠️ Ese nombre (${takenName}) ya se está utilizando en otro celular`);
                 }
 
-                const hasRemoteDays = remote.days && typeof remote.days === 'object' && Object.keys(remote.days).length > 0;
+                const hasRemoteDays = remote.days && typeof remote.days === 'object';
                 const nextDays = hasRemoteDays ? { ...remote.days } : state.days;
 
                 state = {
@@ -1814,7 +1826,7 @@
                     roleColors: remote.roleColors ? { ...state.roleColors, ...remote.roleColors } : state.roleColors,
                     cardColors: remote.cardColors ? { ...state.cardColors, ...remote.cardColors } : state.cardColors,
                     design: remote.design ? { ...state.design, ...remote.design } : state.design,
-                    musicians: Array.isArray(remote.musicians) && remote.musicians.length > 0 ? remote.musicians : state.musicians,
+                    musicians: Array.isArray(remote.musicians) ? remote.musicians : state.musicians,
                     availability: mergedAvailability,
                     adminPin: remote.adminPin ?? state.adminPin,
                     lastSongAlert: remote.lastSongAlert ?? state.lastSongAlert,
@@ -2485,108 +2497,94 @@
         function renderMenuAdminMusicianChips() {
             const box = document.getElementById('menu-admin-musicians-chips');
             if (!box) return;
-            box.innerHTML = (state.musicians || []).map(m => `
-                <span class="inline-flex items-center gap-1 bg-[#0E1015] border border-white/15 px-2 py-1 rounded-lg text-[11px] font-bold text-white">
-                    <span>${m}</span>
-                    <button type="button" data-menu-del-member="${m}" title="Eliminar integrante" class="text-rose-400 hover:text-rose-300 px-0.5 cursor-pointer">✕</button>
-                </span>
-            `).join('');
+            box.innerHTML = '';
+            (state.musicians || []).forEach(m => {
+                const chip = document.createElement('span');
+                chip.className = 'inline-flex items-center gap-1.5 bg-[#0E1015] border border-white/15 px-2.5 py-1.5 rounded-lg text-xs font-bold text-white';
 
-            box.querySelectorAll('[data-menu-del-member]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const target = btn.getAttribute('data-menu-del-member');
-                    state.musicians = (state.musicians || []).filter(x => x !== target);
-                    if (state.claimedDevices) delete state.claimedDevices[target];
-                    if (selectedMusicianForAvail === target) {
+                const labelSpan = document.createElement('span');
+                labelSpan.textContent = m;
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.title = `Eliminar a ${m}`;
+                delBtn.style.touchAction = 'manipulation';
+                delBtn.className = 'w-5 h-5 rounded-md bg-rose-500/20 hover:bg-rose-500/40 text-rose-300 font-extrabold flex items-center justify-center cursor-pointer';
+                delBtn.textContent = '✕';
+
+                delBtn.addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    state.musicians = (state.musicians || []).filter(x => x !== m);
+                    if (state.claimedDevices) delete state.claimedDevices[m];
+                    if (state.availability) delete state.availability[m];
+                    if (selectedMusicianForAvail === m) {
                         selectedMusicianForAvail = '';
                         localStorage.removeItem('turno_worship_saved_musician_v1');
                     }
+                    SoundEngine.playTap();
                     syncMusicianSelectors();
-                    saveState();
-                    showToast(`${target} eliminado del equipo`);
+                    await saveState();
+                    showToast(`✓ ${m} eliminado del equipo`);
                 });
+
+                chip.appendChild(labelSpan);
+                chip.appendChild(delBtn);
+                box.appendChild(chip);
             });
         }
 
         function renderMenuVerseUI() {
-            const v = state.menuVerse || DEFAULT_VERSE;
-            const refEl = document.getElementById('display-verse-ref');
-            const verEl = document.getElementById('display-verse-version');
-            const txtEl = document.getElementById('display-verse-text');
-            if (refEl) refEl.textContent = v.ref || DEFAULT_VERSE.ref;
-            if (verEl) verEl.textContent = v.version || DEFAULT_VERSE.version;
-            if (txtEl) txtEl.textContent = v.text || DEFAULT_VERSE.text;
-
-            const inRef = document.getElementById('input-verse-ref');
-            const inVer = document.getElementById('input-verse-version');
-            const inTxt = document.getElementById('input-verse-text');
-            if (inRef) inRef.value = v.ref || DEFAULT_VERSE.ref;
-            if (inVer) inVer.value = v.version || DEFAULT_VERSE.version;
-            if (inTxt) inTxt.value = v.text || DEFAULT_VERSE.text;
+            // Versículo removido por solicitud del usuario
         }
 
         function applyAdminModeUI() {
-            const adminElements = document.querySelectorAll('.admin-only');
-            const icon = document.getElementById('admin-lock-icon');
-            const label = document.getElementById('admin-mode-label');
-            const btn = document.getElementById('btn-admin-mode');
+            const adminEls = document.querySelectorAll('.admin-only');
+            const lockIcon = document.getElementById('admin-lock-icon');
+            const modeLabel = document.getElementById('admin-mode-label');
             const titleEl = document.getElementById('poster-title');
 
-            adminElements.forEach(el => {
+            adminEls.forEach(el => {
                 if (isAdminUnlocked) el.classList.remove('hidden');
                 else el.classList.add('hidden');
             });
 
-            if (isAdminUnlocked) {
-                if (icon) icon.textContent = '🔓';
-                if (label) label.textContent = 'Director Activo';
-                if (btn) btn.className = 'flex items-center justify-center gap-2 bg-[#2F80ED] hover:bg-[#3B8BF5] text-white text-xs font-extrabold p-3.5 rounded-2xl shadow transition cursor-pointer';
-                if (titleEl) {
-                    titleEl.setAttribute('contenteditable', 'true');
-                    titleEl.classList.add('editable-title');
-                }
-            } else {
-                if (icon) icon.textContent = '🔒';
-                if (label) label.textContent = 'Modo Director';
-                if (btn) btn.className = 'flex items-center justify-center gap-2 bg-[#161922] hover:bg-[#1E2330] text-[#E5E7EB] text-xs font-bold p-3.5 rounded-2xl border border-white/[0.08] transition cursor-pointer';
-                if (titleEl) {
-                    titleEl.setAttribute('contenteditable', 'false');
-                    titleEl.classList.remove('editable-title');
-                }
+            if (lockIcon) lockIcon.textContent = isAdminUnlocked ? '🔓' : '🔒';
+            if (modeLabel) modeLabel.textContent = isAdminUnlocked ? 'Director Activo' : 'Modo Director';
+            if (titleEl) {
+                titleEl.contentEditable = isAdminUnlocked ? 'true' : 'false';
+                if (isAdminUnlocked) titleEl.classList.add('editable-title');
+                else titleEl.classList.remove('editable-title');
             }
-            renderCalendar();
-            setTimeout(updateResponsiveScale, 50);
+            renderMenuAdminMusicianChips();
         }
 
         async function forceSyncNow() {
-            const res = await CloudRelay.pullFullRoomState(currentRoomId, state);
-            if (res && res.connected) {
-                setSyncBadge('live', 'En vivo');
-                if (res.state) {
-                    applyIncomingRemoteState(res.state);
+            try {
+                const res = await CloudRelay.pullFullRoomState(currentRoomId, state);
+                if (res && res.connected) {
+                    setSyncBadge('live', 'En vivo');
+                    if (res.state) {
+                        applyIncomingRemoteState(res.state);
+                    }
+                } else {
+                    setSyncBadge('local', 'Modo local');
                 }
-                return true;
-            }
-            return false;
+            } catch (e) {}
         }
 
         function startCloudRelayPolling() {
             if (cloudPollTimer) clearInterval(cloudPollTimer);
             if (liveEventSource) {
                 try { liveEventSource.close(); } catch (e) {}
+                liveEventSource = null;
             }
 
-            const syncOnce = async () => {
-                const connected = await forceSyncNow();
-                if (!connected) {
-                    const pingOk = await CloudRelay.pingConnection(currentRoomId);
-                    setSyncBadge(pingOk ? 'live' : 'local', pingOk ? 'En vivo' : 'Modo local');
-                }
-            };
+            const syncOnce = () => forceSyncNow();
 
             try {
-                liveEventSource = new EventSource(CloudRelay.getStreamUrl(currentRoomId));
-                liveEventSource.onopen = () => setSyncBadge('live', 'En vivo');
+                const streamUrl = CloudRelay.getStreamUrl(currentRoomId);
+                liveEventSource = new EventSource(streamUrl);
                 liveEventSource.addEventListener('put', () => {
                     setSyncBadge('live', 'En vivo');
                     syncOnce();
@@ -2606,49 +2604,149 @@
         }
 
         function initFirebaseSync() {
-            const urlSala = new URLSearchParams(window.location.search).get('sala');
-            if (urlSala && urlSala.trim()) {
-                currentRoomId = urlSala.trim();
-                localStorage.setItem('turno_worship_room_id', currentRoomId);
-            }
             startCloudRelayPolling();
         }
 
-        function triggerSystemPushNotification(title, body) {
-            if (!('Notification' in window) || Notification.permission !== 'granted') return;
-            try {
-                new Notification(title, { body });
-            } catch (e) {}
+        function getDayAvailabilitySummary(year, month, dayNum) {
+            const yesList = [];
+            const noList = [];
+            const key = `${year}-${month}-${dayNum}`;
+            (state.musicians || []).forEach(m => {
+                const status = state.availability?.[m]?.[key];
+                if (status === 'yes') yesList.push(m);
+                else if (status === 'no') noList.push(m);
+            });
+            return { yesList, noList };
         }
 
-        function markAlertAsRead(alertId) {
-            if (alertId) {
-                dismissedAlertIds.add(alertId);
-                try {
-                    localStorage.setItem('turno_worship_dismissed_alerts_v1', JSON.stringify([...dismissedAlertIds]));
-                } catch (e) {}
+        function buildMemberSelectOptions(selectedVal, dayNum) {
+            const { yesList, noList } = getDayAvailabilitySummary(state.year, state.month, dayNum);
+            let html = `<option value="">— Sin asignar —</option>`;
+            (state.musicians || []).forEach(m => {
+                let tag = '';
+                if (yesList.includes(m)) tag = ' (✓ Sí puede)';
+                else if (noList.includes(m)) tag = ' (✕ No puede)';
+                const sel = (m === selectedVal) ? 'selected' : '';
+                html += `<option value="${m}" ${sel}>${m}${tag}</option>`;
+            });
+            if (selectedVal && !(state.musicians || []).includes(selectedVal)) {
+                html += `<option value="${selectedVal}" selected>${selectedVal}</option>`;
             }
-            const banner = document.getElementById('song-alert-banner');
-            if (banner) banner.classList.add('hidden');
-            updateResponsiveScale();
+            return html;
+        }
+
+        function renderEditSongRows(songsArray) {
+            const container = document.getElementById('edit-songs-list');
+            if (!container) return;
+            container.innerHTML = '';
+            const list = Array.isArray(songsArray) ? songsArray : [];
+            if (list.length === 0) {
+                container.innerHTML = `<p class="text-xs text-[#9D9D9C] italic py-2 text-center">Sin canciones agregadas. Toca "+ Canción" para añadir.</p>`;
+                return;
+            }
+            list.forEach((song) => {
+                addSongRowElement(song);
+            });
+        }
+
+        function addSongRowElement(song = {}) {
+            const container = document.getElementById('edit-songs-list');
+            if (!container) return;
+            const emptyMsg = container.querySelector('p.italic');
+            if (emptyMsg) emptyMsg.remove();
+
+            const row = document.createElement('div');
+            row.className = 'song-edit-row bg-[#121316] border border-white/10 rounded-xl p-2.5 space-y-2';
+            const singersOptions = `<option value="">Cantante...</option>` + (state.musicians || []).map(m =>
+                `<option value="${m}" ${m === (song.singer || '') ? 'selected' : ''}>${m}</option>`
+            ).join('');
+            const keyOpts = [`<option value="Pendiente" ${(song.key || 'Pendiente') === 'Pendiente' ? 'selected' : ''}>Tono: Pendiente</option>`]
+                .concat(CHROMATIC_KEYS.map(k => `<option value="${k}" ${song.key === k ? 'selected' : ''}>${k}</option>`)).join('');
+
+            row.innerHTML = `
+                <div class="flex items-center gap-1.5">
+                    <input type="text" class="song-title-input flex-1 bg-[#191919] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none" placeholder="Nombre de la canción..." value="${(song.title || '').replace(/"/g, '&quot;')}">
+                    <button type="button" class="btn-remove-song w-7 h-7 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-xs font-bold flex items-center justify-center cursor-pointer">✕</button>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 items-center">
+                    <select class="song-singer-select bg-[#191919] border border-white/15 rounded-lg px-2 py-1.5 text-xs font-semibold text-white focus:outline-none">${singersOptions}</select>
+                    <select class="song-key-select bg-[#191919] border border-white/15 rounded-lg px-2 py-1.5 text-xs font-semibold text-white focus:outline-none">${keyOpts}</select>
+                    <select class="song-category-select bg-[#191919] border border-white/15 rounded-lg px-2 py-1.5 text-xs font-semibold text-white focus:outline-none">
+                        <option value="alabanza" ${(song.category || 'alabanza') === 'alabanza' ? 'selected' : ''}>🔥 Alabanza</option>
+                        <option value="adoracion" ${song.category === 'adoracion' ? 'selected' : ''}>🕊️ Adoración</option>
+                    </select>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <input type="url" class="song-link-input flex-1 bg-[#191919] border border-white/15 rounded-lg px-2.5 py-1 text-[11px] text-[#9CA3AF] focus:outline-none" placeholder="Enlace YouTube / Spotify (opcional)" value="${(song.link || '').replace(/"/g, '&quot;')}">
+                    <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-rose-400 cursor-pointer shrink-0">
+                        <input type="checkbox" class="song-new-check accent-rose-600" ${song.isNew ? 'checked' : ''}> NUEVA
+                    </label>
+                </div>
+            `;
+            row.querySelector('.btn-remove-song')?.addEventListener('click', () => {
+                row.remove();
+                if (container.querySelectorAll('.song-edit-row').length === 0) {
+                    renderEditSongRows([]);
+                }
+            });
+            container.appendChild(row);
+        }
+
+        function collectSongsFromModal() {
+            const rows = document.querySelectorAll('#edit-songs-list .song-edit-row');
+            const list = [];
+            rows.forEach(r => {
+                const title = (r.querySelector('.song-title-input')?.value || '').trim();
+                if (!title) return;
+                list.push({
+                    title,
+                    singer: (r.querySelector('.song-singer-select')?.value || '').trim(),
+                    key: r.querySelector('.song-key-select')?.value || 'Pendiente',
+                    category: r.querySelector('.song-category-select')?.value || 'alabanza',
+                    link: (r.querySelector('.song-link-input')?.value || '').trim(),
+                    isNew: !!r.querySelector('.song-new-check')?.checked
+                });
+            });
+            return list;
+        }
+
+        function recordSongsInLibrary(songs) {
+            if (!state.songLibrary || typeof state.songLibrary !== 'object') state.songLibrary = {};
+            (songs || []).forEach(s => {
+                const title = (s.title || '').trim();
+                if (!title) return;
+                const libKey = title.toLowerCase().replace(/[.#$\[\]\/]/g, '_');
+                const existing = state.songLibrary[libKey] || { title, category: s.category || 'alabanza', link: '', singerKeys: {} };
+                existing.title = title;
+                existing.category = s.category || existing.category || 'alabanza';
+                if (s.link) existing.link = s.link;
+                if (s.singer && s.key && s.key !== 'Pendiente') {
+                    if (!existing.singerKeys) existing.singerKeys = {};
+                    existing.singerKeys[s.singer] = s.key;
+                }
+                state.songLibrary[libKey] = existing;
+            });
+            updateLibraryCategoryCounts();
         }
 
         function getScheduledMembersForService(svc) {
-            if (!svc || typeof svc !== 'object') return [];
+            if (!svc || !svc.active) return [];
             const members = new Set();
-            ['D', 'K', 'B', 'EG1', 'EG2', 'EG', 'AG', 'S'].forEach(rk => {
-                const val = (svc[rk] || '').trim();
+            ['D', 'K', 'B', 'EG1', 'EG2', 'AG', 'S'].forEach(rk => {
+                const val = (rk === 'EG1' ? (svc.EG1 ?? svc.EG ?? '') : (svc[rk] || '')).trim();
                 if (val) members.add(val);
             });
-            if (svc.V) {
-                svc.V.split(',').map(v => v.trim()).filter(Boolean).forEach(v => members.add(v));
-            }
-            if (Array.isArray(svc.songs)) {
-                svc.songs.forEach(s => {
-                    if (s && s.singer && s.singer.trim()) members.add(s.singer.trim());
-                });
-            }
+            (svc.V || '').split(',').map(v => v.trim()).filter(Boolean).forEach(v => members.add(v));
             return [...members];
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById('edit-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+            currentEditingDay = null;
         }
 
         function checkSongAlertBanner() {
@@ -2656,71 +2754,267 @@
             const textEl = document.getElementById('song-alert-text');
             if (!banner || !textEl) return;
 
-            const currentMe = (selectedMusicianForAvail || '').trim().toLowerCase();
-            let activeAlert = null;
-
-            if (state.lastSongAlert && !dismissedAlertIds.has(state.lastSongAlert.id)) {
-                const alertObj = state.lastSongAlert;
-                const targets = Array.isArray(alertObj.targetMembers) ? alertObj.targetMembers.map(t => String(t).trim().toLowerCase()) : null;
-                if (!targets || targets.length === 0 || (currentMe && targets.includes(currentMe))) {
-                    activeAlert = alertObj;
-                }
-            }
-
-            if (!activeAlert && currentMe && state.days) {
-                const sortedDays = Object.keys(state.days).map(Number).sort((a, b) => a - b);
-                for (const d of sortedDays) {
-                    const svc = state.days[d];
-                    if (!svc || !svc.active || !Array.isArray(svc.songs)) continue;
-                    const pendingForMe = svc.songs.filter(
-                        s => (s.singer || '').trim().toLowerCase() === currentMe && s.key === 'Pendiente'
-                    );
-                    if (pendingForMe.length > 0) {
-                        const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, d).getDay()];
-                        const alertId = `pending-${state.year}-${state.month}-${d}-${pendingForMe.map(s => s.title).join(',')}`;
-                        if (!dismissedAlertIds.has(alertId)) {
-                            activeAlert = {
-                                id: alertId,
-                                day: d,
-                                message: `⚠️ ${selectedMusicianForAvail}, debes elegir tu tono para "${pendingForMe[0].title}" (${dow} ${d}).`
-                            };
-                            break;
-                        }
-                    }
-                }
-            }
-
-            if (activeAlert) {
-                activeNotifiedDay = activeAlert.day;
-                banner.dataset.currentAlertId = activeAlert.id;
-                textEl.textContent = activeAlert.message;
-                banner.classList.remove('hidden');
-
-                if (lastPlayedAlertId !== activeAlert.id) {
-                    lastPlayedAlertId = activeAlert.id;
-                    try { localStorage.setItem('turno_worship_last_played_alert_v1', activeAlert.id); } catch (e) {}
-                    SoundEngine.playDrumRoll();
-                    triggerSystemPushNotification('Turno Worship', activeAlert.message);
-                }
-            } else {
+            const alertObj = state.lastSongAlert;
+            if (!alertObj || !alertObj.id || dismissedAlertIds.has(alertObj.id)) {
                 banner.classList.add('hidden');
+                updateResponsiveScale();
+                return;
+            }
+
+            if (Array.isArray(alertObj.targetMembers) && alertObj.targetMembers.length > 0 && selectedMusicianForAvail) {
+                const isTargeted = alertObj.targetMembers.some(m => m.toLowerCase() === selectedMusicianForAvail.toLowerCase());
+                if (!isTargeted) {
+                    banner.classList.add('hidden');
+                    updateResponsiveScale();
+                    return;
+                }
+            }
+
+            activeNotifiedDay = alertObj.day || null;
+            textEl.textContent = alertObj.message || 'Actualización en el repertorio.';
+            banner.classList.remove('hidden');
+
+            if (lastPlayedAlertId !== alertObj.id) {
+                lastPlayedAlertId = alertObj.id;
+                localStorage.setItem('turno_worship_last_played_alert_v1', alertObj.id);
+                SoundEngine.playDrumRoll();
             }
             updateResponsiveScale();
         }
 
-        function renderTeamMembersAvatars() {
-            const box = document.getElementById('team-members-avatars-list');
-            if (!box) return;
-            box.innerHTML = (state.musicians || []).map(name => {
-                const photo = state.profilePhotos?.[name];
-                const initials = name.slice(0, 2).toUpperCase();
-                const avatarHtml = photo
-                    ? `<img src="${photo}" alt="${name}" class="w-8 h-8 rounded-full object-cover border border-[#2F80ED]/50 shrink-0">`
-                    : `<span class="w-8 h-8 rounded-full bg-[#161922] border border-white/15 flex items-center justify-center text-[11px] font-extrabold text-[#60A5FA] shrink-0">${initials}</span>`;
+        function updateLibraryCategoryCounts() {
+            const entries = Object.values(state.songLibrary || {});
+            const alabanzaCount = entries.filter(e => (e.category || 'alabanza') === 'alabanza').length;
+            const adoracionCount = entries.filter(e => e.category === 'adoracion').length;
+            const bAla = document.getElementById('count-alabanza-badge');
+            const bAdo = document.getElementById('count-adoracion-badge');
+            if (bAla) bAla.textContent = String(alabanzaCount);
+            if (bAdo) bAdo.textContent = String(adoracionCount);
+        }
+
+        function renderLibraryList(searchTerm = '') {
+            const container = document.getElementById('library-list-container');
+            if (!container) return;
+            const query = searchTerm.trim().toLowerCase();
+            const entries = Object.values(state.songLibrary || {})
+                .filter(e => (e.category || 'alabanza') === activeLibraryCategoryFilter)
+                .filter(e => !query || (e.title || '').toLowerCase().includes(query) || JSON.stringify(e.singerKeys || {}).toLowerCase().includes(query))
+                .sort((a, b) => (a.title || '').localeCompare(b.title || '', 'es'));
+
+            if (entries.length === 0) {
+                container.innerHTML = `<p class="text-xs text-[#9CA3AF] text-center py-6">No hay canciones guardadas en esta categoría aún.</p>`;
+                return;
+            }
+
+            container.innerHTML = entries.map(song => {
+                const keysHtml = Object.entries(song.singerKeys || {}).map(([singer, k]) =>
+                    `<span class="inline-flex items-center gap-1 bg-white/10 text-white text-[11px] font-bold px-2 py-0.5 rounded-md">${singer}: <strong class="text-[#60A5FA]">${k}</strong></span>`
+                ).join(' ');
+                const linkBtn = song.link
+                    ? `<a href="${song.link}" target="_blank" rel="noopener" class="text-[11px] font-bold text-emerald-400 underline">Escuchar ↗</a>`
+                    : '';
                 return `
-                    <div class="flex items-center gap-2 bg-[#0E1015] border border-white/10 rounded-xl px-2.5 py-2">
+                    <div class="bg-[#0E1015] border border-white/10 rounded-xl p-3 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-sm font-extrabold text-white">${song.title}</span>
+                            ${linkBtn}
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">${keysHtml || '<span class="text-[11px] text-[#9CA3AF]">Sin tonos registrados</span>'}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openLibraryModal(category) {
+            activeLibraryCategoryFilter = category;
+            const titleEl = document.getElementById('library-modal-title');
+            if (titleEl) {
+                titleEl.textContent = category === 'adoracion' ? '🕊️ Adoración (A–Z)' : '🔥 Alabanza (A–Z)';
+            }
+            const searchInp = document.getElementById('input-search-library');
+            if (searchInp) searchInp.value = '';
+            renderLibraryList('');
+            const modal = document.getElementById('library-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function renderAvailabilityModal() {
+            const titleEl = document.getElementById('avail-modal-title');
+            if (titleEl) titleEl.textContent = `Disponibilidad — ${MONTH_NAMES[state.month]} ${state.year}`;
+            syncMusicianSelectors();
+
+            const grid = document.getElementById('avail-calendar-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            const totalDays = new Date(state.year, state.month + 1, 0).getDate();
+            const firstDow = new Date(state.year, state.month, 1).getDay();
+
+            for (let i = 0; i < firstDow; i++) {
+                const blank = document.createElement('div');
+                grid.appendChild(blank);
+            }
+
+            const member = selectedMusicianForAvail;
+            for (let d = 1; d <= totalDays; d++) {
+                const dow = new Date(state.year, state.month, d).getDay();
+                const isServiceDay = (dow === 0 || dow === 4);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+
+                if (!isServiceDay) {
+                    btn.disabled = true;
+                    btn.className = 'h-11 rounded-xl bg-white/[0.02] border border-white/[0.04] text-[#4B5563] text-xs font-bold flex items-center justify-center opacity-45 cursor-not-allowed';
+                    btn.textContent = String(d);
+                    grid.appendChild(btn);
+                    continue;
+                }
+
+                const key = `${state.year}-${state.month}-${d}`;
+                const status = member ? state.availability?.[member]?.[key] : null;
+                let styleClass = 'bg-[#191919] border-white/15 text-white hover:border-[#2F80ED]';
+                let mark = '';
+                if (status === 'yes') {
+                    styleClass = 'bg-emerald-600/90 border-emerald-400 text-white shadow-md shadow-emerald-900/40';
+                    mark = '✓';
+                } else if (status === 'no') {
+                    styleClass = 'bg-rose-600/90 border-rose-400 text-white shadow-md shadow-rose-900/40';
+                    mark = '✕';
+                }
+
+                btn.className = `h-11 rounded-xl border text-xs font-extrabold flex flex-col items-center justify-center transition cursor-pointer ${styleClass}`;
+                btn.innerHTML = `<span>${d}</span>${mark ? `<span class="text-[10px] leading-none">${mark}</span>` : ''}`;
+
+                btn.addEventListener('click', () => {
+                    if (!selectedMusicianForAvail) {
+                        showToast('Primero selecciona tu nombre arriba en "Tu Nombre"');
+                        return;
+                    }
+                    if (!state.availability) state.availability = {};
+                    if (!state.availability[selectedMusicianForAvail]) state.availability[selectedMusicianForAvail] = {};
+                    const curr = state.availability[selectedMusicianForAvail][key];
+                    if (!curr) state.availability[selectedMusicianForAvail][key] = 'yes';
+                    else if (curr === 'yes') state.availability[selectedMusicianForAvail][key] = 'no';
+                    else delete state.availability[selectedMusicianForAvail][key];
+
+                    SoundEngine.playCardTick();
+                    renderAvailabilityModal();
+                    saveState();
+                });
+
+                grid.appendChild(btn);
+            }
+        }
+
+        function openSetlistViewModal(dayNum) {
+            currentViewingDay = dayNum;
+            const svc = state.days?.[dayNum];
+            if (!svc) return;
+            const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, dayNum).getDay()];
+            const titleEl = document.getElementById('view-day-title');
+            if (titleEl) titleEl.textContent = `${dow} ${dayNum} de ${MONTH_NAMES[state.month]}`;
+
+            const teamList = document.getElementById('view-team-list');
+            if (teamList) {
+                const roles = [
+                    { k: 'D', name: 'Batería', val: svc.D },
+                    { k: 'K', name: 'Piano', val: svc.K },
+                    { k: 'B', name: 'Bajo', val: svc.B },
+                    { k: 'EG1', name: 'Guit. Eléc. 1', val: svc.EG1 ?? svc.EG },
+                    { k: 'EG2', name: 'Guit. Eléc. 2', val: svc.EG2 },
+                    { k: 'AG', name: 'Guit. Acústica', val: svc.AG },
+                    { k: 'V', name: 'Voces', val: svc.V },
+                    { k: 'S', name: 'Sonido', val: svc.S }
+                ].filter(r => (r.val || '').trim());
+
+                teamList.innerHTML = roles.length
+                    ? roles.map(r => `<div class="flex items-center justify-between py-0.5"><span class="text-[#9CA3AF] text-xs font-bold">${r.name}</span><span class="text-white font-extrabold text-xs">${r.val}</span></div>`).join('')
+                    : `<p class="text-xs text-[#9CA3AF]">Sin integrantes asignados.</p>`;
+            }
+
+            const songsList = document.getElementById('view-songs-list');
+            if (songsList) {
+                const songs = Array.isArray(svc.songs) ? svc.songs : [];
+                if (songs.length === 0) {
+                    songsList.innerHTML = `<p class="text-xs text-[#9CA3AF] bg-[#0E1015]/85 p-3.5 rounded-xl border border-white/10 text-center">El director aún no ha agregado canciones para este día.</p>`;
+                } else {
+                    songsList.innerHTML = '';
+                    songs.forEach((song, idx) => {
+                        const card = document.createElement('div');
+                        card.className = 'bg-[#0E1015]/90 border border-white/10 rounded-xl p-3.5 space-y-2';
+                        const isPending = (song.key || 'Pendiente') === 'Pendiente';
+                        const canPickKey = selectedMusicianForAvail && (!song.singer || song.singer.toLowerCase() === selectedMusicianForAvail.toLowerCase() || isAdminUnlocked);
+
+                        card.innerHTML = `
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-sm font-extrabold text-white">${idx + 1}. ${song.title}</span>
+                                        ${song.isNew ? '<span class="bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded">NUEVA</span>' : ''}
+                                    </div>
+                                    <p class="text-xs text-[#9CA3AF]">Canta: <strong class="text-white">${song.singer || 'Por definir'}</strong> • Tono: <strong class="${isPending ? 'text-amber-400' : 'text-emerald-400'}">${song.key || 'Pendiente'}</strong></p>
+                                </div>
+                                ${song.link ? `<a href="${song.link}" target="_blank" rel="noopener" class="bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shrink-0">Escuchar ↗</a>` : ''}
+                            </div>
+                            ${canPickKey ? `
+                                <div class="key-picker-box flex items-center gap-2 pt-1">
+                                    <select class="singer-key-choice flex-1 bg-[#161922] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+                                        ${CHROMATIC_KEYS.map(k => `<option value="${k}" ${song.key === k ? 'selected' : ''}>Tono: ${k}</option>`).join('')}
+                                    </select>
+                                    <button type="button" class="btn-confirm-key bg-[#2F80ED] hover:bg-[#3B8BF5] text-white text-xs font-extrabold px-3 py-1.5 rounded-lg cursor-pointer">Aceptar</button>
+                                </div>
+                            ` : ''}
+                        `;
+
+                        const confirmBtn = card.querySelector('.btn-confirm-key');
+                        if (confirmBtn) {
+                            confirmBtn.addEventListener('click', async () => {
+                                const chosenKey = card.querySelector('.singer-key-choice')?.value || 'Original';
+                                song.key = chosenKey;
+                                recordSongsInLibrary([song]);
+                                const actor = selectedMusicianForAvail || song.singer || 'Cantante';
+                                const newAlert = {
+                                    id: `key-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                                    day: dayNum,
+                                    targetMembers: null,
+                                    message: `🎵 ${actor} eligió tono ${chosenKey} para "${song.title}" (${dow} ${dayNum}).`
+                                };
+                                state.lastSongAlert = newAlert;
+                                SoundEngine.playConfirm();
+                                openSetlistViewModal(dayNum);
+                                await CloudRelay.pushSingerKeyUpdate(currentRoomId, dayNum, idx, chosenKey, song.title, actor, newAlert);
+                                OneSignalBridge.sendPushNotification('Turno Worship ♪', newAlert.message, null);
+                                showToast(`✓ Tono ${chosenKey} guardado`);
+                            });
+                        }
+
+                        songsList.appendChild(card);
+                    });
+                }
+            }
+
+            const modal = document.getElementById('view-setlist-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function renderTeamMembersAvatars() {
+            const container = document.getElementById('team-members-avatars-list');
+            if (!container) return;
+            container.innerHTML = (state.musicians || []).map(m => {
+                const photo = state.profilePhotos?.[m];
+                const avatarHtml = photo
+                    ? `<img src="${photo}" alt="${m}" class="w-8 h-8 rounded-full object-cover border border-white/20">`
+                    : `<div class="w-8 h-8 rounded-full bg-[#1C222D] border border-white/15 flex items-center justify-center text-xs font-extrabold text-[#60A5FA]">${m.slice(0, 2).toUpperCase()}</div>`;
+                return `
+                    <div class="flex items-center gap-2 bg-[#0E1015] border border-white/10 rounded-xl p-2">
                         ${avatarHtml}
-                        <span class="text-xs font-bold text-white truncate">${name}</span>
+                        <span class="text-xs font-bold text-white truncate">${m}</span>
                     </div>
                 `;
             }).join('');
@@ -2730,208 +3024,64 @@
             loadStateFromLocal();
             checkAutoMonthRollover(false);
 
-            setInterval(() => checkAutoMonthRollover(true), 60000);
-            document.addEventListener('visibilitychange', () => {
-                if (document.visibilityState === 'visible') {
-                    checkAutoMonthRollover(true);
-                }
-            });
-
-            SoundEngine.playStartup();
-            document.addEventListener('pointerdown', (e) => {
-                SoundEngine.unlockAudio();
-                const interactive = e.target.closest('button, select, label, a');
-                if (interactive && !interactive.classList.contains('day-card-interactive')) {
-                    if (interactive.id && interactive.id.includes('accept')) {
-                        SoundEngine.playConfirm();
-                    } else {
-                        SoundEngine.playTap();
-                    }
-                }
-            }, { passive: true });
-
-            const selMonth = document.getElementById('select-month');
-            const selYear = document.getElementById('select-year');
-            if (selMonth) selMonth.value = String(state.month);
-            if (selYear) selYear.value = String(state.year);
+            const selM = document.getElementById('select-month');
+            const selY = document.getElementById('select-year');
+            if (selM) selM.value = String(state.month);
+            if (selY) selY.value = String(state.year);
 
             applyDesignVariables();
-            renderRoleColorControls();
+            applyAdminModeUI();
             syncMusicianSelectors();
             updateLibraryCategoryCounts();
-            renderMenuVerseUI();
-            applyAdminModeUI();
-            // Modales separados de Alabanza (Rápida) y Adoración (Lenta)
-            function openCategoryLibraryModal(cat) {
-                activeLibraryCategoryFilter = cat;
-                const titleEl = document.getElementById('library-modal-title');
-                const subEl = document.getElementById('library-modal-subtitle');
-                if (titleEl) {
-                    titleEl.textContent = cat === 'alabanza'
-                        ? '🔥 Canciones de Alabanza (A–Z)'
-                        : '🕊️ Canciones de Adoración (A–Z)';
+            renderCalendar();
+            checkSongAlertBanner();
+            updateResponsiveScale();
+
+            OneSignalBridge.init();
+            initFirebaseSync();
+
+            window.addEventListener('resize', updateResponsiveScale);
+            document.body.addEventListener('pointerdown', () => SoundEngine.unlockAudio(), { once: true });
+
+            // Primera vez: mostrar modal de notificaciones si nunca se ha respondido
+            if (localStorage.getItem('turno_worship_notif_prompted_v1') !== '1') {
+                const notifModal = document.getElementById('first-time-notif-modal');
+                if (notifModal) {
+                    notifModal.classList.remove('hidden');
+                    notifModal.classList.add('flex');
                 }
-                if (subEl) {
-                    subEl.textContent = cat === 'alabanza'
-                        ? 'Repertorio rápido guardado y tonos de cada cantante'
-                        : 'Repertorio lento guardado y tonos de cada cantante';
+            }
+
+            document.getElementById('btn-grant-initial-notif')?.addEventListener('click', () => {
+                localStorage.setItem('turno_worship_notif_prompted_v1', '1');
+                const notifModal = document.getElementById('first-time-notif-modal');
+                if (notifModal) {
+                    notifModal.classList.add('hidden');
+                    notifModal.classList.remove('flex');
                 }
-                const searchInp = document.getElementById('input-search-library');
-                if (searchInp) searchInp.value = '';
-                renderSongLibraryModal('', cat);
-                document.getElementById('library-modal').classList.remove('hidden');
-                document.getElementById('library-modal').classList.add('flex');
-            }
-            document.getElementById('btn-library-alabanza')?.addEventListener('click', () => {
-                openCategoryLibraryModal('alabanza');
-            });
-            document.getElementById('btn-library-adoracion')?.addEventListener('click', () => {
-                openCategoryLibraryModal('adoracion');
-            });
-            function closeLibraryModal() {
-                document.getElementById('library-modal').classList.add('hidden');
-                document.getElementById('library-modal').classList.remove('flex');
-            }
-            document.getElementById('btn-close-library-modal')?.addEventListener('click', closeLibraryModal);
-            document.getElementById('btn-accept-library')?.addEventListener('click', closeLibraryModal);
-            document.getElementById('input-search-library')?.addEventListener('input', (e) => {
-                renderSongLibraryModal(e.target.value, activeLibraryCategoryFilter);
+                OneSignalBridge.requestPushPermission();
             });
 
-            // Abrir menú principal desde ☰ o avatar
+            document.getElementById('btn-skip-initial-notif')?.addEventListener('click', () => {
+                localStorage.setItem('turno_worship_notif_prompted_v1', '1');
+                const notifModal = document.getElementById('first-time-notif-modal');
+                if (notifModal) {
+                    notifModal.classList.add('hidden');
+                    notifModal.classList.remove('flex');
+                }
+            });
+
+            // Abrir y cerrar menú principal
             document.getElementById('btn-toggle-menu')?.addEventListener('click', () => {
+                SoundEngine.playTap();
                 setMainMenuOpen(true);
             });
             document.getElementById('btn-header-avatar')?.addEventListener('click', () => {
+                SoundEngine.playTap();
                 setMainMenuOpen(true);
             });
 
-            // Modal inicial para permitir notificaciones
-            const firstNotifModal = document.getElementById('first-time-notif-modal');
-            const notifPromptHandled = localStorage.getItem('turno_worship_notif_prompt_done_v1') === '1';
-            const alreadyGranted = ('Notification' in window) && Notification.permission === 'granted';
-            if (firstNotifModal && !notifPromptHandled && !alreadyGranted) {
-                firstNotifModal.classList.remove('hidden');
-                firstNotifModal.classList.add('flex');
-            }
-            document.getElementById('btn-grant-initial-notif')?.addEventListener('click', async () => {
-                localStorage.setItem('turno_worship_notif_prompt_done_v1', '1');
-                if (firstNotifModal) {
-                    firstNotifModal.classList.add('hidden');
-                    firstNotifModal.classList.remove('flex');
-                }
-                OneSignalBridge.requestPushPermission();
-                if ('Notification' in window) {
-                    try {
-                        const perm = await Notification.requestPermission();
-                        if (perm === 'granted') {
-                            SoundEngine.playDrumRoll();
-                            showToast('Notificaciones activadas en este dispositivo');
-                        }
-                    } catch (e) {}
-                }
-            });
-            document.getElementById('btn-skip-initial-notif')?.addEventListener('click', () => {
-                localStorage.setItem('turno_worship_notif_prompt_done_v1', '1');
-                if (firstNotifModal) {
-                    firstNotifModal.classList.add('hidden');
-                    firstNotifModal.classList.remove('flex');
-                }
-            });
-
-            // Pull-to-Refresh + feedback táctil sobre tarjetas sin bloquear clics
-            const mainWorkspaceEl = document.getElementById('main-workspace');
-            const scaleWrapperEl = document.getElementById('scale-wrapper');
-            const pullIndicator = document.getElementById('pull-refresh-indicator');
-            const pullSpinner = document.getElementById('pull-refresh-spinner');
-            const pullLabel = document.getElementById('pull-refresh-label');
-            let touchStartY = 0;
-            let pullDistance = 0;
-            let isRefreshingPull = false;
-            let lastHoveredCard = null;
-
-            if (mainWorkspaceEl && scaleWrapperEl) {
-                mainWorkspaceEl.addEventListener('touchstart', (e) => {
-                    if (e.touches.length === 1 && !isRefreshingPull) {
-                        touchStartY = e.touches[0].clientY;
-                        pullDistance = 0;
-                    }
-                }, { passive: true });
-
-                mainWorkspaceEl.addEventListener('touchmove', (e) => {
-                    if (e.touches.length !== 1) return;
-                    const touch = e.touches[0];
-                    const deltaY = touch.clientY - touchStartY;
-
-                    if (deltaY > 14 && !isRefreshingPull) {
-                        pullDistance = Math.min(82, (deltaY - 14) * 0.48);
-                        scaleWrapperEl.style.transition = 'none';
-                        scaleWrapperEl.style.marginTop = `${pullDistance}px`;
-                        if (pullIndicator) {
-                            pullIndicator.style.opacity = String(Math.min(1, pullDistance / 36));
-                            if (pullLabel) {
-                                pullLabel.textContent = pullDistance >= 48 ? 'Suelta para actualizar' : 'Desliza para actualizar';
-                            }
-                        }
-                    } else if (deltaY < -10 && !isRefreshingPull) {
-                        const dampedY = Math.max(-20, deltaY * 0.14);
-                        scaleWrapperEl.style.transition = 'none';
-                        scaleWrapperEl.style.marginTop = `${dampedY}px`;
-                    }
-
-                    const elUnderFinger = document.elementFromPoint(touch.clientX, touch.clientY);
-                    const card = elUnderFinger ? elUnderFinger.closest('.day-card-interactive') : null;
-                    if (card !== lastHoveredCard) {
-                        if (lastHoveredCard) lastHoveredCard.classList.remove('touch-hovered');
-                        if (card) {
-                            card.classList.add('touch-hovered');
-                            SoundEngine.playCardTick();
-                            if (navigator.vibrate) navigator.vibrate(10);
-                        }
-                        lastHoveredCard = card;
-                    }
-                }, { passive: true });
-
-                const resetTouchMotion = async () => {
-                    if (lastHoveredCard) {
-                        lastHoveredCard.classList.remove('touch-hovered');
-                        lastHoveredCard = null;
-                    }
-                    if (pullDistance >= 48 && !isRefreshingPull) {
-                        isRefreshingPull = true;
-                        if (pullIndicator) pullIndicator.style.opacity = '1';
-                        if (pullSpinner) pullSpinner.classList.add('animate-spin');
-                        if (pullLabel) pullLabel.textContent = 'Actualizando datos...';
-                        scaleWrapperEl.style.transition = 'margin-top 0.25s ease';
-                        scaleWrapperEl.style.marginTop = '44px';
-                        SoundEngine.playTap();
-
-                        await forceSyncNow();
-                        renderCalendar();
-                        updateResponsiveScale();
-
-                        setTimeout(() => {
-                            if (pullSpinner) pullSpinner.classList.remove('animate-spin');
-                            if (pullIndicator) pullIndicator.style.opacity = '0';
-                            scaleWrapperEl.style.transition = 'margin-top 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
-                            scaleWrapperEl.style.marginTop = '0px';
-                            isRefreshingPull = false;
-                            pullDistance = 0;
-                            showToast('✓ Calendario actualizado');
-                        }, 450);
-                        return;
-                    }
-
-                    pullDistance = 0;
-                    if (pullIndicator) pullIndicator.style.opacity = '0';
-                    scaleWrapperEl.style.transition = 'margin-top 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
-                    scaleWrapperEl.style.marginTop = '0px';
-                };
-                mainWorkspaceEl.addEventListener('touchend', resetTouchMotion, { passive: true });
-                mainWorkspaceEl.addEventListener('touchcancel', resetTouchMotion, { passive: true });
-            }
-
-            // Botón ACEPTAR dentro del menú: cierra el menú siempre y regresa al calendario
+            // Botón ACEPTAR dentro del menú
             document.getElementById('btn-accept-menu')?.addEventListener('click', async (e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -2940,224 +3090,206 @@
                     if (menuSel && menuSel.value && menuSel.value !== selectedMusicianForAvail) {
                         await setSelectedMusicianIdentity(menuSel.value);
                     }
+                    if (isAdminUnlocked) {
+                        await saveState();
+                    }
                 } catch (err) {}
                 setMainMenuOpen(false);
-                showToast(selectedMusicianForAvail ? `Listo, ${selectedMusicianForAvail}` : 'Menú cerrado');
+                showToast(isAdminUnlocked ? '✓ Cambios guardados para todo el equipo' : (selectedMusicianForAvail ? `Listo, ${selectedMusicianForAvail}` : 'Menú cerrado'));
             });
 
-            // Agregar integrante nuevo desde la tarjeta "¿Quién eres?" en Modo Director
-            document.getElementById('menu-btn-add-musician')?.addEventListener('click', () => {
-                const inp = document.getElementById('menu-input-new-musician');
-                const name = (inp?.value || '').trim();
-                if (!name) return;
-                if (!state.musicians) state.musicians = [...DEFAULT_MUSICIANS];
-                if (!state.musicians.includes(name)) {
-                    state.musicians.push(name);
-                }
-                inp.value = '';
-                syncMusicianSelectors();
-                saveState();
-                showToast(`${name} agregado al equipo`);
-            });
-
-            // Guardar identidad al cambiar el selector "¿Quién eres?" en el menú
+            // Selector "¿Quién eres?" en el menú
             document.getElementById('menu-select-musician')?.addEventListener('change', async (e) => {
-                if (await setSelectedMusicianIdentity(e.target.value)) {
-                    checkSongAlertBanner();
-                    showToast(`Guardado como ${e.target.value}`);
-                }
+                await setSelectedMusicianIdentity(e.target.value);
             });
 
-            // Subir foto de perfil circular
+            // Foto de perfil circular
             document.getElementById('input-profile-photo')?.addEventListener('change', (e) => {
                 const file = e.target.files?.[0];
-                const name = selectedMusicianForAvail;
-                if (!file || !name) {
-                    showToast('Selecciona primero tu nombre arriba');
+                if (!file) return;
+                if (!selectedMusicianForAvail) {
+                    showToast('Primero selecciona tu nombre arriba en "¿Quién eres?"');
                     return;
                 }
                 const reader = new FileReader();
-                reader.onload = () => {
+                reader.onload = (ev) => {
                     const img = new Image();
                     img.onload = () => {
-                        const c = document.createElement('canvas');
-                        c.width = 72;
-                        c.height = 72;
-                        const ctx = c.getContext('2d');
+                        const canvas = document.createElement('canvas');
+                        const size = 160;
+                        canvas.width = size;
+                        canvas.height = size;
+                        const ctx = canvas.getContext('2d');
                         const minSide = Math.min(img.width, img.height);
                         const sx = (img.width - minSide) / 2;
                         const sy = (img.height - minSide) / 2;
-                        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 72, 72);
+                        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
                         if (!state.profilePhotos) state.profilePhotos = {};
-                        const dataUrl = c.toDataURL('image/jpeg', 0.58);
-                        state.profilePhotos[name] = dataUrl;
+                        state.profilePhotos[selectedMusicianForAvail] = canvas.toDataURL('image/jpeg', 0.8);
                         updateProfileAvatarUI();
-                        saveState({ profilePhotos: state.profilePhotos });
-                        showToast('Foto de perfil guardada para todo el equipo');
+                        saveState();
+                        showToast('✓ Foto de perfil actualizada');
                     };
-                    img.src = reader.result;
+                    img.src = ev.target.result;
                 };
                 reader.readAsDataURL(file);
             });
 
-            // Modal de Equipo / Sala
+            // Agregar integrante nuevo desde el menú en Modo Director
+            document.getElementById('menu-btn-add-musician')?.addEventListener('click', async (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const inp = document.getElementById('menu-input-new-musician');
+                const name = (inp?.value || '').trim();
+                if (!name) {
+                    showToast('Escribe primero el nombre del integrante');
+                    return;
+                }
+                if (!Array.isArray(state.musicians)) state.musicians = [];
+                if (!state.musicians.includes(name)) {
+                    state.musicians.push(name);
+                }
+                inp.value = '';
+                SoundEngine.playConfirm();
+                syncMusicianSelectors();
+                await saveState();
+                showToast(`✓ ${name} agregado al equipo`);
+            });
+
+            // Modal de Disponibilidad
+            document.getElementById('btn-availability')?.addEventListener('click', () => {
+                SoundEngine.playTap();
+                renderAvailabilityModal();
+                const modal = document.getElementById('availability-modal');
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
+            });
+            ['btn-close-avail-modal', 'btn-accept-avail'].forEach(id => {
+                document.getElementById(id)?.addEventListener('click', () => {
+                    const modal = document.getElementById('availability-modal');
+                    if (modal) {
+                        modal.classList.add('hidden');
+                        modal.classList.remove('flex');
+                    }
+                });
+            });
+            document.getElementById('select-musician-avail')?.addEventListener('change', async (e) => {
+                await setSelectedMusicianIdentity(e.target.value);
+                renderAvailabilityModal();
+            });
+
+            // Botones Alabanza y Adoración
+            document.getElementById('btn-library-alabanza')?.addEventListener('click', () => {
+                SoundEngine.playTap();
+                openLibraryModal('alabanza');
+            });
+            document.getElementById('btn-library-adoracion')?.addEventListener('click', () => {
+                SoundEngine.playTap();
+                openLibraryModal('adoracion');
+            });
+            ['btn-close-library-modal', 'btn-accept-library'].forEach(id => {
+                document.getElementById(id)?.addEventListener('click', () => {
+                    const modal = document.getElementById('library-modal');
+                    if (modal) {
+                        modal.classList.add('hidden');
+                        modal.classList.remove('flex');
+                    }
+                });
+            });
+            document.getElementById('input-search-library')?.addEventListener('input', (e) => {
+                renderLibraryList(e.target.value);
+            });
+
+            // Equipo / Sala
             document.getElementById('btn-share-team')?.addEventListener('click', () => {
-                const roomInp = document.getElementById('input-room-code');
-                if (roomInp) roomInp.value = currentRoomId;
+                SoundEngine.playTap();
+                const inp = document.getElementById('input-room-code');
+                if (inp) inp.value = currentRoomId;
                 renderTeamMembersAvatars();
-                document.getElementById('team-modal').classList.remove('hidden');
-                document.getElementById('team-modal').classList.add('flex');
+                const modal = document.getElementById('team-modal');
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
             });
             document.getElementById('btn-close-team-modal')?.addEventListener('click', () => {
-                document.getElementById('team-modal').classList.add('hidden');
-                document.getElementById('team-modal').classList.remove('flex');
+                const modal = document.getElementById('team-modal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
             });
             document.getElementById('btn-join-room')?.addEventListener('click', () => {
-                const code = (document.getElementById('input-room-code').value || '').trim();
-                if (!code) return;
-                currentRoomId = code;
-                localStorage.setItem('turno_worship_room_id', code);
-                OneSignalBridge.syncTags();
-                initFirebaseSync();
-                showToast(`Conectado a sala: ${code}`);
+                const val = (document.getElementById('input-room-code')?.value || '').trim();
+                if (!val) return;
+                currentRoomId = val;
+                localStorage.setItem('turno_worship_room_id', currentRoomId);
+                lastSyncedHash = '';
+                startCloudRelayPolling();
+                showToast(`✓ Conectado a sala: ${currentRoomId}`);
             });
-            document.getElementById('btn-copy-room-link')?.addEventListener('click', () => {
-                const url = `${window.location.origin}${window.location.pathname}?sala=${encodeURIComponent(currentRoomId)}`;
-                const buf = document.getElementById('hidden-copy-buffer');
-                if (buf) {
-                    buf.value = url;
-                    buf.select();
-                    document.execCommand('copy');
-                    showToast('Enlace de sala copiado');
+            document.getElementById('btn-copy-room-link')?.addEventListener('click', async () => {
+                const url = window.location.href.split('?')[0];
+                try {
+                    await navigator.clipboard.writeText(url);
+                    showToast('✓ Enlace copiado al portapapeles');
+                } catch (e) {
+                    showToast(url);
                 }
             });
 
-            // Guardar versículo del menú (Modo Director)
-            document.getElementById('btn-save-verse')?.addEventListener('click', () => {
-                state.menuVerse = {
-                    ref: document.getElementById('input-verse-ref').value.trim() || DEFAULT_VERSE.ref,
-                    version: document.getElementById('input-verse-version').value.trim() || DEFAULT_VERSE.version,
-                    text: document.getElementById('input-verse-text').value.trim() || DEFAULT_VERSE.text
-                };
-                renderMenuVerseUI();
-                saveState();
-                SoundEngine.playConfirm();
-                showToast('Versículo actualizado para todo el equipo');
-            });
-
-            // Modal de Repertorio Alfabético (A-Z)
-            document.getElementById('btn-song-library')?.addEventListener('click', () => {
-                const searchInp = document.getElementById('input-search-library');
-                if (searchInp) searchInp.value = '';
-                renderSongLibraryModal('');
-                document.getElementById('library-modal').classList.remove('hidden');
-                document.getElementById('library-modal').classList.add('flex');
-            });
-            function closeLibraryModal() {
-                document.getElementById('library-modal').classList.add('hidden');
-                document.getElementById('library-modal').classList.remove('flex');
-            }
-            document.getElementById('btn-close-library-modal')?.addEventListener('click', closeLibraryModal);
-            document.getElementById('btn-accept-library')?.addEventListener('click', closeLibraryModal);
-            document.getElementById('input-search-library')?.addEventListener('input', (e) => {
-                renderSongLibraryModal(e.target.value);
-            });
-
-            // Cambio de Mes / Año
-            function handleMonthYearChange() {
-                state.month = parseInt(selMonth.value, 10);
-                state.year = parseInt(selYear.value, 10);
-                state.customTitle = MONTH_NAMES[state.month];
-                state.days = buildRotationForMonth(state.year, state.month);
-                applyDesignVariables();
-                renderCalendar();
-                updateResponsiveScale();
-                saveState();
-            }
-            selMonth?.addEventListener('change', handleMonthYearChange);
-            selYear?.addEventListener('change', handleMonthYearChange);
-
-            // Copiar al mes siguiente
-            document.getElementById('btn-next-month')?.addEventListener('click', () => {
-                let nextM = state.month + 1;
-                let nextY = state.year;
-                if (nextM > 11) { nextM = 0; nextY++; }
-                state.month = nextM;
-                state.year = nextY;
-                state.customTitle = MONTH_NAMES[nextM];
-                state.days = buildRotationForMonth(nextY, nextM);
-                selMonth.value = String(nextM);
-                selYear.value = String(nextY);
-                applyDesignVariables();
-                renderCalendar();
-                updateResponsiveScale();
-                saveState();
-                showToast(`Calendario generado para ${MONTH_NAMES[nextM]} ${nextY}`);
-            });
-
-            // Restaurar
-            document.getElementById('btn-reset')?.addEventListener('click', () => {
-                state.days = buildRotationForMonth(state.year, state.month);
-                state.roleColors = { ...ROLE_PRESETS.earth };
-                state.cardColors = { ...DEFAULT_CARD_COLORS };
-                state.design = { ...DEFAULT_DESIGN_SETTINGS };
-                state.customTitle = MONTH_NAMES[state.month];
-                applyDesignVariables();
-                renderRoleColorControls();
-                renderCalendar();
-                updateResponsiveScale();
-                saveState();
-                showToast('Diseño y rotación restaurados');
-            });
-
-            // Título editable directo
-            document.getElementById('poster-title')?.addEventListener('blur', (e) => {
-                state.customTitle = e.target.textContent.trim() || MONTH_NAMES[state.month];
-                saveState();
-            });
-
-            // Modo Director / PIN
+            // Modo Director (PIN)
             document.getElementById('btn-admin-mode')?.addEventListener('click', () => {
                 if (isAdminUnlocked) {
                     isAdminUnlocked = false;
                     applyAdminModeUI();
-                    showToast('Modo Solo Lectura activado');
-                } else {
-                    document.getElementById('input-admin-pin').value = '';
-                    document.getElementById('admin-pin-modal').classList.remove('hidden');
-                    document.getElementById('admin-pin-modal').classList.add('flex');
-                    setTimeout(() => document.getElementById('input-admin-pin').focus(), 80);
+                    renderCalendar();
+                    showToast('Modo Director bloqueado');
+                    return;
+                }
+                const modal = document.getElementById('admin-pin-modal');
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                    document.getElementById('input-admin-pin')?.focus();
                 }
             });
-
             document.getElementById('btn-close-pin-modal')?.addEventListener('click', () => {
-                document.getElementById('admin-pin-modal').classList.add('hidden');
-                document.getElementById('admin-pin-modal').classList.remove('flex');
+                const modal = document.getElementById('admin-pin-modal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
             });
-
             document.getElementById('admin-pin-form')?.addEventListener('submit', (e) => {
                 e.preventDefault();
-                const val = document.getElementById('input-admin-pin').value.trim();
-                if (val === (state.adminPin || '1234')) {
+                const entered = (document.getElementById('input-admin-pin')?.value || '').trim();
+                if (entered === (state.adminPin || '1234')) {
                     isAdminUnlocked = true;
-                    document.getElementById('admin-pin-modal').classList.add('hidden');
-                    document.getElementById('admin-pin-modal').classList.remove('flex');
+                    document.getElementById('input-admin-pin').value = '';
+                    const modal = document.getElementById('admin-pin-modal');
+                    if (modal) {
+                        modal.classList.add('hidden');
+                        modal.classList.remove('flex');
+                    }
                     applyAdminModeUI();
-                    showToast('Modo Director desbloqueado');
+                    renderCalendar();
+                    SoundEngine.playConfirm();
+                    showToast('🔓 Modo Director activado');
                 } else {
                     showToast('PIN incorrecto');
                 }
             });
-
             document.getElementById('btn-change-pin-toggle')?.addEventListener('click', () => {
-                document.getElementById('change-pin-box').classList.toggle('hidden');
+                document.getElementById('change-pin-box')?.classList.toggle('hidden');
             });
-
-            document.getElementById('btn-save-new-pin')?.addEventListener('click', () => {
-                const cur = document.getElementById('input-admin-pin').value.trim();
-                const next = document.getElementById('input-new-admin-pin').value.trim();
-                if (cur !== (state.adminPin || '1234')) {
-                    showToast('Escribe primero tu PIN actual arriba');
+            document.getElementById('btn-save-new-pin')?.addEventListener('click', async () => {
+                const curr = (document.getElementById('input-admin-pin')?.value || '').trim();
+                const next = (document.getElementById('input-new-admin-pin')?.value || '').trim();
+                if (curr !== (state.adminPin || '1234')) {
+                    showToast('Ingresa primero el PIN actual arriba');
                     return;
                 }
                 if (next.length < 4) {
@@ -3165,268 +3297,94 @@
                     return;
                 }
                 state.adminPin = next;
-                saveState();
-                showToast('Nuevo PIN guardado correctamente');
-                document.getElementById('change-pin-box').classList.add('hidden');
+                await saveState();
+                showToast('✓ Nuevo PIN guardado');
             });
 
-            // Pestañas Sidebar
-            document.getElementById('tab-design')?.addEventListener('click', () => {
-                document.getElementById('panel-design').classList.remove('hidden');
-                document.getElementById('panel-guide').classList.add('hidden');
-                document.getElementById('tab-design').className = 'bg-[#2F80ED] text-white text-xs font-bold py-2 px-2.5 rounded-lg shadow transition cursor-pointer';
-                document.getElementById('tab-guide').className = 'text-[#8E95A5] hover:text-white text-xs font-bold py-2 px-2.5 rounded-lg transition cursor-pointer';
-            });
-
-            document.getElementById('tab-guide')?.addEventListener('click', () => {
-                document.getElementById('panel-guide').classList.remove('hidden');
-                document.getElementById('panel-design').classList.add('hidden');
-                document.getElementById('tab-guide').className = 'bg-[#2F80ED] text-white text-xs font-bold py-2 px-2.5 rounded-lg shadow transition cursor-pointer';
-                document.getElementById('tab-design').className = 'text-[#8E95A5] hover:text-white text-xs font-bold py-2 px-2.5 rounded-lg transition cursor-pointer';
-            });
-
-            // Controles de Diseño y Colores
-            document.getElementById('select-title-font')?.addEventListener('change', (e) => {
-                state.design.titleFont = e.target.value;
-                applyDesignVariables();
-                saveState();
-            });
-            document.getElementById('select-body-font')?.addEventListener('change', (e) => {
-                state.design.bodyFont = e.target.value;
-                applyDesignVariables();
-                saveState();
-            });
-
-            ['color-poster-bg', 'header-color-poster-bg'].forEach(id => {
-                document.getElementById(id)?.addEventListener('input', (e) => {
-                    state.design.posterBg = e.target.value;
-                    applyDesignVariables();
-                    saveState();
-                });
-            });
-
-            document.getElementById('color-title-text')?.addEventListener('input', (e) => {
-                state.design.titleColor = e.target.value;
-                applyDesignVariables();
-                saveState();
-            });
-            document.getElementById('color-legend-bg')?.addEventListener('input', (e) => {
-                state.design.legendBg = e.target.value;
-                applyDesignVariables();
-                saveState();
-            });
-            document.getElementById('color-freeday-bg')?.addEventListener('input', (e) => {
-                state.design.freeDayBg = e.target.value;
+            // Selector de Mes y Año (Director)
+            document.getElementById('select-month')?.addEventListener('change', async (e) => {
+                state.month = Number(e.target.value);
+                state.customTitle = MONTH_NAMES[state.month];
+                state.days = buildRotationForMonth(state.year, state.month);
                 applyDesignVariables();
                 renderCalendar();
-                saveState();
-            });
-
-            ['terracotta', 'olive', 'ochre', 'cream'].forEach(k => {
-                document.getElementById(`color-card-${k}`)?.addEventListener('input', (e) => {
-                    state.cardColors[k] = e.target.value;
-                    applyDesignVariables();
-                    renderCalendar();
-                    saveState();
-                });
-            });
-
-            // Presets de círculos
-            document.getElementById('preset-earth')?.addEventListener('click', () => {
-                state.roleColors = { ...ROLE_PRESETS.earth };
-                applyDesignVariables();
-                renderRoleColorControls();
-                renderCalendar();
-                saveState();
-            });
-            document.getElementById('preset-vibrant')?.addEventListener('click', () => {
-                state.roleColors = { ...ROLE_PRESETS.vibrant };
-                applyDesignVariables();
-                renderRoleColorControls();
-                renderCalendar();
-                saveState();
-            });
-            document.getElementById('preset-uniform')?.addEventListener('click', () => {
-                state.roleColors = { ...ROLE_PRESETS.uniform };
-                applyDesignVariables();
-                renderRoleColorControls();
-                renderCalendar();
-                saveState();
-            });
-
-            // Zoom slider
-            document.getElementById('zoom-slider')?.addEventListener('input', (e) => {
-                const pct = parseInt(e.target.value, 10);
-                manualZoom = pct / 100;
-                document.getElementById('zoom-label').textContent = `${pct}%`;
                 updateResponsiveScale();
+                await saveState();
+            });
+            document.getElementById('select-year')?.addEventListener('change', async (e) => {
+                state.year = Number(e.target.value);
+                state.days = buildRotationForMonth(state.year, state.month);
+                applyDesignVariables();
+                renderCalendar();
+                updateResponsiveScale();
+                await saveState();
+            });
+            document.getElementById('btn-next-month')?.addEventListener('click', async () => {
+                let nextM = state.month + 1;
+                let nextY = state.year;
+                if (nextM > 11) { nextM = 0; nextY++; }
+                state.month = nextM;
+                state.year = nextY;
+                state.customTitle = MONTH_NAMES[nextM];
+                state.days = buildRotationForMonth(nextY, nextM);
+                if (selM) selM.value = String(nextM);
+                if (selY) selY.value = String(nextY);
+                applyDesignVariables();
+                renderCalendar();
+                updateResponsiveScale();
+                await saveState();
+                showToast(`✓ Calendario copiado a ${MONTH_NAMES[nextM]} ${nextY}`);
+            });
+            document.getElementById('btn-reset')?.addEventListener('click', async () => {
+                state.days = buildRotationForMonth(state.year, state.month);
+                renderCalendar();
+                updateResponsiveScale();
+                await saveState();
+                showToast('✓ Rol del mes restaurado');
             });
 
-            // Modal Edición de Día
-            document.getElementById('btn-close-modal')?.addEventListener('click', closeEditModal);
-            document.getElementById('btn-cancel-modal')?.addEventListener('click', closeEditModal);
-
-            // Modal Vista de Canciones (Músicos)
-            document.getElementById('btn-close-view-modal')?.addEventListener('click', () => {
-                currentViewingDay = null;
-                const vm = document.getElementById('view-setlist-modal');
-                if (vm) {
-                    vm.classList.add('hidden');
-                    vm.classList.remove('flex');
-                }
+            // Controles del Modal de Edición de Día
+            ['btn-close-modal', 'btn-cancel-modal'].forEach(id => {
+                document.getElementById(id)?.addEventListener('click', closeEditModal);
             });
-
-            // Banner de Notificaciones
-            document.getElementById('btn-open-notified-day')?.addEventListener('click', () => {
-                const banner = document.getElementById('song-alert-banner');
-                const currentAlertId = banner?.dataset?.currentAlertId;
-                const targetDay = activeNotifiedDay;
-                markAlertAsRead(currentAlertId);
-                if (targetDay) {
-                    openSetlistViewModal(targetDay);
-                }
-            });
-            document.getElementById('btn-dismiss-song-alert')?.addEventListener('click', () => {
-                const banner = document.getElementById('song-alert-banner');
-                markAlertAsRead(banner?.dataset?.currentAlertId);
-            });
-
-            // Copiar repertorio para WhatsApp
-            document.getElementById('btn-whatsapp-songs')?.addEventListener('click', () => {
-                if (!currentEditingDay) return;
-                const songs = collectSongsFromModal();
-                const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, currentEditingDay).getDay()];
-                const lines = [`*Repertorio ${dow} ${currentEditingDay} de ${MONTH_NAMES[state.month]}*`];
-                songs.forEach((s, i) => {
-                    lines.push(`${i + 1}. ${s.title}${s.singer ? ` (${s.singer})` : ''} - Tono: ${s.key || 'Original'}${s.url ? `\n   ${s.url}` : ''}`);
-                });
-                const buf = document.getElementById('hidden-copy-buffer');
-                if (buf) {
-                    buf.value = lines.join('\n');
-                    buf.select();
-                    document.execCommand('copy');
-                    showToast('Lista copiada para WhatsApp');
-                }
-            });
-
             document.getElementById('input-active')?.addEventListener('change', (e) => {
-                document.getElementById('service-fields').style.opacity = e.target.checked ? '1' : '0.45';
+                const fieldsBox = document.getElementById('service-fields');
+                if (fieldsBox) fieldsBox.style.opacity = e.target.checked ? '1' : '0.45';
             });
-
             document.querySelectorAll('.color-opt').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    selectedCardColor = btn.dataset.color;
+                    selectedCardColor = btn.dataset.color || 'terracotta';
                     document.querySelectorAll('.color-opt').forEach(b => {
                         b.style.borderColor = b.dataset.color === selectedCardColor ? '#2F80ED' : 'transparent';
                     });
                 });
             });
-
-            // Agregar una nueva voz en Modo Director
             document.getElementById('btn-add-voice-row')?.addEventListener('click', () => {
-                if (!currentEditingDay) return;
-                const container = document.getElementById('edit-voices-list');
-                if (!container) return;
-                const currentVals = Array.from(container.querySelectorAll('.voice-member-select')).map(s => s.value);
-                currentVals.push('');
-                renderEditVoiceRows(currentVals, currentEditingDay);
-                SoundEngine.playTap();
+                const current = collectVoicesFromModal();
+                current.push('');
+                renderEditVoiceRows(current, currentEditingDay);
             });
-
             document.getElementById('btn-add-song-row')?.addEventListener('click', () => {
-                const current = collectSongsFromModal();
-                current.push({ title: '', singer: '', key: 'Original', url: '', isNew: false });
-                renderEditSongRows(current);
+                addSongRowElement({ title: '', singer: '', key: 'Pendiente', category: 'alabanza', link: '', isNew: false });
             });
-
-            // Sugerencias de repertorio con IA
-            document.getElementById('btn-ai-suggest-songs')?.addEventListener('click', async () => {
-                const box = document.getElementById('ai-suggestions-box');
-                if (!box) return;
-                box.classList.remove('hidden');
-                box.innerHTML = `<p class="text-xs text-purple-200 animate-pulse font-semibold">✨ Pensando sugerencias de repertorio para este servicio...</p>`;
-
-                const voices = collectVoicesFromModal().join(', ') || 'Equipo de voces';
-                const existingTitles = Object.values(state.songLibrary || {}).map(s => s.title).slice(0, 25).join(', ');
-                const prompt = `Sugiere 4 canciones cristianas contemporáneas de adoración y alabanza ideales para un servicio de iglesia con estas voces: ${voices}. ${existingTitles ? `Repertorio conocido del equipo: ${existingTitles}.` : ''} Devuelve un JSON con un arreglo "songs" donde cada objeto tenga "title" (nombre de canción), "key" (tono original en cifrado americano, ej. "G", "D", "A", "C", "E"), y "singer" (uno de: ${voices}).`;
-
+            document.getElementById('btn-whatsapp-songs')?.addEventListener('click', async () => {
+                const songs = collectSongsFromModal();
+                const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, currentEditingDay).getDay()];
+                const lines = [`*Repertorio ${dow} ${currentEditingDay} ${MONTH_NAMES[state.month]}*`];
+                songs.forEach((s, i) => {
+                    lines.push(`${i + 1}. ${s.title} (${s.key}) — ${s.singer || 'Voz'}`);
+                });
                 try {
-                    const apiKey = "";
-                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-                    const payload = {
-                        contents: [{ parts: [{ text: prompt }] }],
-                        generationConfig: {
-                            responseMimeType: "application/json",
-                            responseSchema: {
-                                type: "OBJECT",
-                                properties: {
-                                    songs: {
-                                        type: "ARRAY",
-                                        items: {
-                                            type: "OBJECT",
-                                            properties: {
-                                                title: { type: "STRING" },
-                                                key: { type: "STRING" },
-                                                singer: { type: "STRING" }
-                                            },
-                                            required: ["title", "key", "singer"]
-                                        }
-                                    }
-                                },
-                                required: ["songs"]
-                            }
-                        }
-                    };
-                    const res = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                    const data = await res.json();
-                    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    const parsed = JSON.parse(rawText || '{"songs":[]}');
-                    const suggestions = parsed.songs || [];
-
-                    if (suggestions.length === 0) {
-                        box.innerHTML = `<p class="text-xs text-purple-200">No se pudieron generar sugerencias ahora. Intenta de nuevo.</p>`;
-                        return;
-                    }
-
-                    box.innerHTML = `
-                        <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-extrabold text-purple-200">✨ Sugerencias de IA (Toca para agregar):</span>
-                            <button type="button" id="btn-close-ai-box" class="text-purple-300 text-xs font-bold cursor-pointer">✕</button>
-                        </div>
-                        <div class="space-y-1.5">
-                            ${suggestions.map((sg, idx) => `
-                                <button type="button" data-ai-idx="${idx}" class="w-full text-left flex items-center justify-between bg-[#0E1015] hover:bg-purple-950/60 border border-purple-500/30 px-2.5 py-1.5 rounded-lg text-xs text-white cursor-pointer">
-                                    <span><strong>${sg.title}</strong> • <span class="text-purple-300">${sg.key}</span> (${sg.singer})</span>
-                                    <span class="text-emerald-400 font-extrabold">+ Agregar</span>
-                                </button>
-                            `).join('')}
-                        </div>
-                    `;
-                    document.getElementById('btn-close-ai-box')?.addEventListener('click', () => box.classList.add('hidden'));
-                    box.querySelectorAll('[data-ai-idx]').forEach(btn => {
-                        btn.addEventListener('click', () => {
-                            const item = suggestions[parseInt(btn.getAttribute('data-ai-idx'), 10)];
-                            if (!item) return;
-                            const current = collectSongsFromModal();
-                            current.push({ title: item.title, singer: item.singer || '', key: item.key || 'Original', category: 'adoracion', url: '', isNew: false });
-                            renderEditSongRows(current);
-                            btn.remove();
-                            SoundEngine.playTap();
-                        });
-                    });
-                } catch (err) {
-                    box.innerHTML = `<p class="text-xs text-rose-300">No se pudo conectar con la IA en este momento.</p>`;
-                }
+                    await navigator.clipboard.writeText(lines.join('\n'));
+                    showToast('✓ Lista copiada para WhatsApp');
+                } catch (e) {}
             });
 
-            document.getElementById('edit-form')?.addEventListener('submit', (e) => {
+            document.getElementById('edit-form')?.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 if (!currentEditingDay) return;
 
+                const dayToSave = Number(currentEditingDay);
                 const newSongs = collectSongsFromModal();
                 const isActive = document.getElementById('input-active').checked;
                 const voicesCombined = collectVoicesFromModal().join(', ');
@@ -3444,7 +3402,8 @@
                     S: document.getElementById('input-S').value.trim(),
                     songs: newSongs
                 };
-                state.days[currentEditingDay] = updatedSvc;
+                if (!state.days || typeof state.days !== 'object') state.days = {};
+                state.days[dayToSave] = updatedSvc;
 
                 recordSongsInLibrary(newSongs);
 
@@ -3453,29 +3412,29 @@
                     newSongs.filter(s => s.key === 'Pendiente' && s.singer).map(s => s.singer.trim())
                 )];
                 const scheduledMembers = getScheduledMembersForService(updatedSvc);
-                const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, currentEditingDay).getDay()];
+                const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, dayToSave).getDay()];
 
                 if (newSongs.length > 0) {
                     if (hasNewSong) {
                         state.lastSongAlert = {
                             id: `new-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-                            day: currentEditingDay,
+                            day: dayToSave,
                             targetMembers: null,
-                            message: `🔴 Se agregó una canción nueva para que la escuches (${dow} ${currentEditingDay}).`
+                            message: `🔴 Se agregó una canción nueva para que la escuches (${dow} ${dayToSave}).`
                         };
                     } else if (pendingSingers.length > 0) {
                         state.lastSongAlert = {
                             id: `pend-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-                            day: currentEditingDay,
+                            day: dayToSave,
                             targetMembers: scheduledMembers,
-                            message: `🎸 Tu lista de adoración ya está lista (${dow} ${currentEditingDay}). ${pendingSingers.join(', ')}: falta elegir tu tono.`
+                            message: `🎸 Tu lista de adoración ya está lista (${dow} ${dayToSave}). ${pendingSingers.join(', ')}: falta elegir tu tono.`
                         };
                     } else {
                         state.lastSongAlert = {
                             id: `ready-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-                            day: currentEditingDay,
+                            day: dayToSave,
                             targetMembers: scheduledMembers,
-                            message: `🎸 Tu lista de adoración ya está lista (${dow} ${currentEditingDay}).`
+                            message: `🎸 Tu lista de adoración ya está lista (${dow} ${dayToSave}).`
                         };
                     }
                     checkSongAlertBanner();
@@ -3487,9 +3446,9 @@
                 } else if (isActive && scheduledMembers.length > 0) {
                     state.lastSongAlert = {
                         id: `rol-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-                        day: currentEditingDay,
+                        day: dayToSave,
                         targetMembers: scheduledMembers,
-                        message: `🎸 Ya está publicado tu turno para el ${dow} ${currentEditingDay}.`
+                        message: `🎸 Ya está publicado tu turno para el ${dow} ${dayToSave}.`
                     };
                     checkSongAlertBanner();
                     OneSignalBridge.sendPushNotification(
@@ -3501,742 +3460,38 @@
 
                 renderCalendar();
                 updateResponsiveScale();
-                saveState();
                 closeEditModal();
-                showToast('Cambios guardados y notificaciones enviadas al equipo');
+                SoundEngine.playConfirm();
+                await saveState();
+                showToast('✓ Cambios guardados y sincronizados para todo el equipo');
             });
 
-            document.getElementById('btn-enable-push')?.addEventListener('click', async () => {
+            // Modal de Vista de Servicio (Músicos)
+            document.getElementById('btn-close-view-modal')?.addEventListener('click', () => {
+                const modal = document.getElementById('view-setlist-modal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
+                currentViewingDay = null;
+            });
+
+            // Banner de alerta en vivo
+            document.getElementById('btn-open-notified-day')?.addEventListener('click', () => {
+                if (activeNotifiedDay) openSetlistViewModal(activeNotifiedDay);
+            });
+            document.getElementById('btn-enable-push')?.addEventListener('click', () => {
                 OneSignalBridge.requestPushPermission();
-                if ('Notification' in window) {
-                    const perm = await Notification.requestPermission();
-                    if (perm === 'granted') showToast('Notificaciones activadas en este dispositivo');
-                    else showToast('Permiso de notificaciones bloqueado en el navegador');
+            });
+            document.getElementById('btn-dismiss-song-alert')?.addEventListener('click', () => {
+                if (state.lastSongAlert?.id) {
+                    dismissedAlertIds.add(state.lastSongAlert.id);
+                    localStorage.setItem('turno_worship_dismissed_alerts_v1', JSON.stringify([...dismissedAlertIds]));
                 }
+                document.getElementById('song-alert-banner')?.classList.add('hidden');
+                updateResponsiveScale();
             });
-
-            // Modal Disponibilidad
-            document.getElementById('btn-availability')?.addEventListener('click', async () => {
-                renderAvailabilityModal();
-                document.getElementById('availability-modal').classList.remove('hidden');
-                document.getElementById('availability-modal').classList.add('flex');
-                await forceSyncNow();
-                renderAvailabilityModal();
-            });
-            function closeAvailabilityModal() {
-                const availModal = document.getElementById('availability-modal');
-                if (availModal) {
-                    availModal.classList.add('hidden');
-                    availModal.classList.remove('flex');
-                }
-            }
-            document.getElementById('btn-close-avail-modal')?.addEventListener('click', closeAvailabilityModal);
-            document.getElementById('btn-accept-avail')?.addEventListener('click', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                closeAvailabilityModal();
-                showToast('Disponibilidad guardada y enviada al Director');
-                saveState().catch(() => {});
-            });
-            document.getElementById('select-musician-avail')?.addEventListener('change', async (e) => {
-                if (await setSelectedMusicianIdentity(e.target.value)) {
-                    renderAvailabilityModal();
-                }
-            });
-
-            document.getElementById('btn-add-musician')?.addEventListener('click', () => {
-                const inp = document.getElementById('input-new-musician');
-                const name = (inp?.value || '').trim();
-                if (!name) return;
-                if (!state.musicians) state.musicians = [...DEFAULT_MUSICIANS];
-                if (!state.musicians.includes(name)) {
-                    state.musicians.push(name);
-                }
-                inp.value = '';
-                renderAvailabilityModal();
-                saveState();
-                showToast(`${name} agregado al equipo`);
-            });
-
-            document.getElementById('btn-unlock-all-devices')?.addEventListener('click', async () => {
-                state.claimedDevices = {};
-                await CloudRelay.clearAllClaimedDevicesInCloud(currentRoomId);
-                renderAvailabilityModal();
-                saveState();
-                showToast('🔓 Todos los nombres fueron liberados');
-            });
-
-            OneSignalBridge.init();
-            initFirebaseSync();
         });
-
-        function collectSongsFromModal() {
-            const rows = document.querySelectorAll('#edit-songs-list .song-edit-row');
-            const result = [];
-            rows.forEach(row => {
-                const title = (row.querySelector('.song-title-input')?.value || '').trim();
-                const singer = (row.querySelector('.song-singer-select')?.value || '').trim();
-                const key = (row.querySelector('.song-key-select')?.value || 'Original').trim();
-                const category = (row.querySelector('.song-category-select')?.value || 'adoracion').trim();
-                const url = (row.querySelector('.song-url-input')?.value || '').trim();
-                const isNew = !!row.querySelector('.song-new-checkbox')?.checked;
-                if (title || singer || url) {
-                    result.push({
-                        title: title || 'Canción sin título',
-                        singer,
-                        key,
-                        category,
-                        url,
-                        isNew
-                    });
-                }
-            });
-            return result;
-        }
-
-        function getDayAvailabilitySummary(year, month, dayNum) {
-            const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
-            const yesList = [];
-            const noList = [];
-            (state.musicians || []).forEach(m => {
-                const st = state.availability?.[m]?.[dateKey];
-                if (st === 'yes') yesList.push(m);
-                else if (st === 'no') noList.push(m);
-            });
-            return { yesList, noList };
-        }
-
-        function buildMemberSelectOptions(selectedVal, dayNum) {
-            const musicians = state.musicians || DEFAULT_MUSICIANS;
-            const dateKey = `${state.year}-${String(state.month + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
-            let html = `<option value="">— Sin asignar —</option>`;
-            musicians.forEach(m => {
-                const st = state.availability?.[m]?.[dateKey];
-                const tag = st === 'yes' ? ' ✓' : (st === 'no' ? ' ✕' : '');
-                html += `<option value="${m}" ${m === selectedVal ? 'selected' : ''}>${m}${tag}</option>`;
-            });
-            if (selectedVal && !musicians.includes(selectedVal)) {
-                html += `<option value="${selectedVal}" selected>${selectedVal}</option>`;
-            }
-            return html;
-        }
-
-        function closeEditModal() {
-            currentEditingDay = null;
-            const modal = document.getElementById('edit-modal');
-            if (modal) {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            }
-        }
-
-        function renderEditSongRows(songs) {
-            const container = document.getElementById('edit-songs-list');
-            if (!container) return;
-            container.innerHTML = '';
-
-            if (!songs || songs.length === 0) {
-                container.innerHTML = `<p class="text-xs text-[#9D9D9C] italic">No hay canciones agregadas aún. Toca "+ Canción" o "✨ Sugerir con IA".</p>`;
-                return;
-            }
-
-            const musicians = state.musicians || DEFAULT_MUSICIANS;
-            const keyOptions = ['Pendiente', ...CHROMATIC_KEYS];
-
-            songs.forEach((song) => {
-                const row = document.createElement('div');
-                row.className = 'song-edit-row bg-[#121316] p-2.5 rounded-xl border border-white/10 space-y-2 relative';
-
-                const singerOptionsHtml = `<option value="">Cantante...</option>` + musicians.map(m =>
-                    `<option value="${m}" ${m === (song.singer || '') ? 'selected' : ''}>${m}</option>`
-                ).join('');
-
-                const keyOptionsHtml = keyOptions.map(k =>
-                    `<option value="${k}" ${k === (song.key || 'Original') ? 'selected' : ''}>${k}</option>`
-                ).join('');
-
-                const curCat = (song.category === 'alabanza') ? 'alabanza' : 'adoracion';
-
-                row.innerHTML = `
-                    <div class="relative">
-                        <div class="flex items-center gap-1.5">
-                            <input type="text" placeholder="Toca para elegir o escribir canción..." value="${(song.title || '').replace(/"/g, '&quot;')}" autocomplete="off" class="song-title-input flex-1 bg-[#191919] border border-white/15 focus:border-[#2F80ED] rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none">
-                            <label class="inline-flex items-center gap-1 bg-red-600/20 border border-red-500/40 px-2 py-1.5 rounded-lg text-[10px] font-black text-red-300 cursor-pointer shrink-0">
-                                <input type="checkbox" class="song-new-checkbox accent-red-600" ${song.isNew ? 'checked' : ''}> NUEVA
-                            </label>
-                            <button type="button" class="btn-remove-song w-7 h-7 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-xs font-bold flex items-center justify-center cursor-pointer shrink-0">✕</button>
-                        </div>
-                        <div class="song-picker-dropdown hidden mt-1.5 bg-[#0B0E14] border border-[#2F80ED]/50 rounded-xl p-2.5 shadow-2xl space-y-2 z-30">
-                            <div class="flex items-center justify-between gap-1.5">
-                                <span class="text-[10.5px] font-extrabold text-[#93C5FD]">¿Qué tipo de canción buscas?</span>
-                                <button type="button" class="btn-close-song-picker text-[11px] font-bold text-white/60 hover:text-white px-1.5 cursor-pointer">✕</button>
-                            </div>
-                            <div class="grid grid-cols-2 gap-1.5">
-                                <button type="button" data-pick-cat="adoracion" class="btn-filter-cat py-1.5 px-2 rounded-lg text-[11px] font-extrabold border transition cursor-pointer">
-                                    🕊️ Adoración (Lenta)
-                                </button>
-                                <button type="button" data-pick-cat="alabanza" class="btn-filter-cat py-1.5 px-2 rounded-lg text-[11px] font-extrabold border transition cursor-pointer">
-                                    🔥 Alabanza (Rápida)
-                                </button>
-                            </div>
-                            <div class="song-picker-results max-h-36 overflow-y-auto space-y-1"></div>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                        <select class="song-category-select bg-[#191919] border border-white/15 rounded-lg px-2 py-1.5 text-xs font-bold text-[#93C5FD] focus:outline-none cursor-pointer" title="Etiqueta de categoría">
-                            <option value="adoracion" ${curCat === 'adoracion' ? 'selected' : ''}>🕊️ Adoración (Lenta)</option>
-                            <option value="alabanza" ${curCat === 'alabanza' ? 'selected' : ''}>🔥 Alabanza (Rápida)</option>
-                        </select>
-                        <select class="song-singer-select bg-[#191919] border border-white/15 rounded-lg px-2 py-1.5 text-xs font-semibold text-white focus:outline-none cursor-pointer">
-                            ${singerOptionsHtml}
-                        </select>
-                        <select class="song-key-select bg-[#191919] border border-white/15 rounded-lg px-2 py-1.5 text-xs font-semibold text-white focus:outline-none cursor-pointer">
-                            ${keyOptionsHtml}
-                        </select>
-                        <input type="url" placeholder="Link YouTube/Spotify..." value="${(song.url || '').replace(/"/g, '&quot;')}" class="song-url-input bg-[#191919] border border-white/15 rounded-lg px-2 py-1.5 text-xs text-[#9CA3AF] focus:outline-none">
-                    </div>
-                `;
-
-                const titleInp = row.querySelector('.song-title-input');
-                const catSel = row.querySelector('.song-category-select');
-                const singerSel = row.querySelector('.song-singer-select');
-                const keySel = row.querySelector('.song-key-select');
-                const pickerDropdown = row.querySelector('.song-picker-dropdown');
-                const pickerResults = row.querySelector('.song-picker-results');
-                const catBtns = row.querySelectorAll('.btn-filter-cat');
-
-                let activePickerCat = curCat;
-
-                const tryAutofillSavedKey = () => {
-                    const normTitle = (titleInp.value || '').trim().toLowerCase();
-                    if (!normTitle || !state.songLibrary) return;
-                    const found = Object.values(state.songLibrary).find(
-                        item => (item.title || '').trim().toLowerCase() === normTitle
-                    );
-                    if (!found) return;
-                    if (found.category === 'alabanza' || found.category === 'adoracion') {
-                        catSel.value = found.category;
-                        activePickerCat = found.category;
-                    }
-                    const chosenSinger = (singerSel.value || '').trim();
-                    if (chosenSinger && found.singerKeys) {
-                        const matchedSingerKey = Object.entries(found.singerKeys).find(
-                            ([sg]) => sg.trim().toLowerCase() === chosenSinger.toLowerCase()
-                        );
-                        if (matchedSingerKey && matchedSingerKey[1]) {
-                            keySel.value = matchedSingerKey[1];
-                        }
-                    }
-                };
-
-                const renderPickerList = () => {
-                    catBtns.forEach(b => {
-                        const isSel = b.getAttribute('data-pick-cat') === activePickerCat;
-                        b.className = isSel
-                            ? 'btn-filter-cat py-1.5 px-2 rounded-lg text-[11px] font-extrabold border border-[#2F80ED] bg-[#2F80ED] text-white shadow cursor-pointer'
-                            : 'btn-filter-cat py-1.5 px-2 rounded-lg text-[11px] font-bold border border-white/15 bg-[#161922] text-[#9CA3AF] hover:text-white cursor-pointer';
-                    });
-
-                    const query = (titleInp.value || '').trim().toLowerCase();
-                    const allSongs = Object.values(state.songLibrary || {})
-                        .sort((a, b) => (a.title || '').localeCompare(b.title || '', 'es', { sensitivity: 'base' }));
-
-                    const filtered = allSongs.filter(item => {
-                        const itemCat = (item.category === 'alabanza') ? 'alabanza' : 'adoracion';
-                        if (itemCat !== activePickerCat) return false;
-                        if (!query) return true;
-                        return (item.title || '').toLowerCase().includes(query);
-                    });
-
-                    if (filtered.length === 0) {
-                        const labelCat = activePickerCat === 'alabanza' ? 'Alabanza (Rápida)' : 'Adoración (Lenta)';
-                        pickerResults.innerHTML = `<p class="text-[11px] text-[#9CA3AF] py-2 px-1">No hay canciones guardadas en <strong>${labelCat}</strong>${query ? ` que coincidan con "${titleInp.value.trim()}"` : ''}. Escribe el nombre arriba para agregarla como nueva.</p>`;
-                        return;
-                    }
-
-                    pickerResults.innerHTML = filtered.map(item => {
-                        const singerNotes = Object.entries(item.singerKeys || {}).map(([sg, k]) => `${sg}: ${k}`).join(' • ');
-                        return `
-                            <button type="button" data-pick-title="${(item.title || '').replace(/"/g, '&quot;')}" class="w-full text-left flex items-center justify-between gap-2 bg-[#161922] hover:bg-[#2F80ED]/25 border border-white/10 px-2.5 py-1.5 rounded-lg text-xs text-white transition cursor-pointer">
-                                <div class="min-w-0">
-                                    <span class="font-extrabold block truncate">${item.title}</span>
-                                    ${singerNotes ? `<span class="text-[10px] text-[#93C5FD] block truncate">${singerNotes}</span>` : ''}
-                                </div>
-                                <span class="text-[10.5px] font-bold px-2 py-0.5 rounded bg-white/10 text-white shrink-0">${item.defaultKey || 'Original'}</span>
-                            </button>
-                        `;
-                    }).join('');
-
-                    pickerResults.querySelectorAll('[data-pick-title]').forEach(btn => {
-                        btn.addEventListener('click', () => {
-                            titleInp.value = btn.getAttribute('data-pick-title') || '';
-                            catSel.value = activePickerCat;
-                            tryAutofillSavedKey();
-                            pickerDropdown.classList.add('hidden');
-                            SoundEngine.playTap();
-                        });
-                    });
-                };
-
-                titleInp.addEventListener('focus', () => {
-                    document.querySelectorAll('#edit-songs-list .song-picker-dropdown').forEach(d => {
-                        if (d !== pickerDropdown) d.classList.add('hidden');
-                    });
-                    pickerDropdown.classList.remove('hidden');
-                    renderPickerList();
-                });
-
-                titleInp.addEventListener('input', () => {
-                    pickerDropdown.classList.remove('hidden');
-                    renderPickerList();
-                });
-
-                catBtns.forEach(b => {
-                    b.addEventListener('click', () => {
-                        activePickerCat = b.getAttribute('data-pick-cat') || 'adoracion';
-                        catSel.value = activePickerCat;
-                        renderPickerList();
-                        SoundEngine.playTap();
-                    });
-                });
-
-                catSel.addEventListener('change', () => {
-                    activePickerCat = catSel.value;
-                    if (!pickerDropdown.classList.contains('hidden')) {
-                        renderPickerList();
-                    }
-                });
-
-                row.querySelector('.btn-close-song-picker')?.addEventListener('click', () => {
-                    pickerDropdown.classList.add('hidden');
-                });
-
-                singerSel.addEventListener('change', tryAutofillSavedKey);
-                titleInp.addEventListener('blur', () => {
-                    setTimeout(() => {
-                        tryAutofillSavedKey();
-                    }, 180);
-                });
-
-                row.querySelector('.btn-remove-song').addEventListener('click', () => {
-                    row.remove();
-                });
-
-                container.appendChild(row);
-            });
-        }
-
-        function recordSongsInLibrary(songs) {
-            if (!Array.isArray(songs) || songs.length === 0) return;
-            if (!state.songLibrary || typeof state.songLibrary !== 'object') state.songLibrary = {};
-            songs.forEach(s => {
-                const cleanTitle = (s.title || '').trim();
-                if (!cleanTitle || cleanTitle === 'Canción sin título') return;
-                const libKey = cleanTitle.toLowerCase();
-                const catVal = (s.category === 'alabanza') ? 'alabanza' : 'adoracion';
-                if (!state.songLibrary[libKey] || typeof state.songLibrary[libKey] !== 'object') {
-                    state.songLibrary[libKey] = { title: cleanTitle, defaultKey: 'Original', category: catVal, singerKeys: {} };
-                } else {
-                    state.songLibrary[libKey].title = cleanTitle;
-                    state.songLibrary[libKey].category = catVal;
-                    if (!state.songLibrary[libKey].singerKeys || typeof state.songLibrary[libKey].singerKeys !== 'object') {
-                        state.songLibrary[libKey].singerKeys = {};
-                    }
-                }
-                if (s.key && s.key !== 'Pendiente') {
-                    state.songLibrary[libKey].defaultKey = s.key;
-                    if (s.singer) {
-                        state.songLibrary[libKey].singerKeys[s.singer] = s.key;
-                    }
-                }
-            });
-            updateLibraryCategoryCounts();
-        }
-
-        function updateLibraryCategoryCounts() {
-            const entries = Object.values(state.songLibrary || {});
-            let alabanzaCount = 0;
-            let adoracionCount = 0;
-            entries.forEach(item => {
-                if (!item || typeof item !== 'object') return;
-                if (item.category === 'alabanza') alabanzaCount++;
-                else adoracionCount++;
-            });
-            const badgeAlabanza = document.getElementById('count-alabanza-badge');
-            const badgeAdoracion = document.getElementById('count-adoracion-badge');
-            if (badgeAlabanza) badgeAlabanza.textContent = String(alabanzaCount);
-            if (badgeAdoracion) badgeAdoracion.textContent = String(adoracionCount);
-        }
-
-        function renderSongLibraryModal(filterQuery = '', categoryFilter = activeLibraryCategoryFilter) {
-            const container = document.getElementById('library-list-container');
-            if (!container) return;
-            const q = (filterQuery || '').trim().toLowerCase();
-            const targetCat = categoryFilter === 'alabanza' ? 'alabanza' : 'adoracion';
-            const entries = Object.values(state.songLibrary || {})
-                .sort((a, b) => (a.title || '').localeCompare(b.title || '', 'es', { sensitivity: 'base' }))
-                .filter(item => {
-                    const itemCat = item.category === 'alabanza' ? 'alabanza' : 'adoracion';
-                    if (itemCat !== targetCat) return false;
-                    if (!q) return true;
-                    const inTitle = (item.title || '').toLowerCase().includes(q);
-                    const inSingers = Object.keys(item.singerKeys || {}).some(sg => sg.toLowerCase().includes(q));
-                    return inTitle || inSingers;
-                });
-
-            if (entries.length === 0) {
-                const labelEmpty = targetCat === 'alabanza' ? 'Alabanza' : 'Adoración';
-                container.innerHTML = `<p class="text-xs text-[#9CA3AF] text-center py-6">Aún no hay canciones guardadas en <strong>${labelEmpty}</strong>.</p>`;
-                return;
-            }
-
-            container.innerHTML = entries.map(item => {
-                const isAlabanza = item.category === 'alabanza';
-                const catBadge = isAlabanza
-                    ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/35">🔥 Alabanza</span>`
-                    : `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/35">🕊️ Adoración</span>`;
-                const pairs = Object.entries(item.singerKeys || {});
-                const badges = pairs.length > 0
-                    ? pairs.map(([sg, k]) => `<span class="inline-flex items-center gap-1 bg-[#2F80ED]/15 border border-[#2F80ED]/30 text-[#93C5FD] text-[11px] font-bold px-2 py-0.5 rounded-lg">${sg}: <strong>${k}</strong></span>`).join(' ')
-                    : `<span class="text-[11px] text-[#9CA3AF]">Tono base: ${item.defaultKey || 'Original'}</span>`;
-                return `
-                    <div class="bg-[#0E1015] border border-white/10 rounded-xl p-3 space-y-1.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-sm font-extrabold text-white">${item.title}</span>
-                            ${catBadge}
-                        </div>
-                        <div class="flex flex-wrap gap-1.5">${badges}</div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // Confirmación directa e infalible para iPhone/Android al tocar "Aceptar" en el tono de una canción pendiente
-        async function confirmSingerSongKey(dayNum, idx, btnEl, selKey) {
-            if (!btnEl || btnEl.dataset.confirmed === '1') return;
-            const chosenKey = selKey ? selKey.value : '';
-            if (!chosenKey || chosenKey === 'Pendiente') {
-                showToast('Elige primero tu tono en la lista');
-                return;
-            }
-
-            btnEl.dataset.confirmed = '1';
-            btnEl.disabled = true;
-            if (selKey) {
-                selKey.disabled = true;
-                try { selKey.blur(); } catch (e) {}
-            }
-            try {
-                if (document.activeElement) document.activeElement.blur();
-            } catch (e) {}
-
-            // 1. Pintar inmediatamente el botón de verde en pantalla
-            btnEl.className = 'btn-confirm-singer-key w-full bg-emerald-600 text-white text-xs font-extrabold py-2 px-3 rounded-lg shadow transition';
-            btnEl.textContent = `✓ Guardado (${chosenKey})`;
-
-            const box = btnEl.closest('.key-picker-box');
-            if (box) {
-                box.classList.remove('key-picker-box');
-                box.classList.add('key-confirmed-box');
-            }
-
-            // 2. Guardar en el estado local y esperar confirmación en Firebase antes de cerrar
-            const svc = state.days?.[dayNum] || state.days?.[String(dayNum)];
-            const song = svc?.songs?.[idx];
-            if (svc && song) {
-                song.key = chosenKey;
-                state.updatedAt = Date.now();
-                lastSyncedHash = '';
-                recordSongsInLibrary([song]);
-
-                const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, Number(dayNum)).getDay()];
-                const globalAlert = {
-                    id: `key-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-                    day: Number(dayNum),
-                    targetMembers: null,
-                    message: `🎵 ${song.singer || selectedMusicianForAvail} eligió tono ${chosenKey} para "${song.title}" (${dow} ${dayNum}).`
-                };
-                state.lastSongAlert = globalAlert;
-                markAlertAsRead(globalAlert.id);
-
-                try {
-                    localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
-                } catch (e) {}
-
-                await CloudRelay.pushSingerKeyUpdate(
-                    currentRoomId,
-                    Number(dayNum),
-                    Number(idx),
-                    chosenKey,
-                    song.title,
-                    song.singer || selectedMusicianForAvail,
-                    globalAlert
-                );
-
-                OneSignalBridge.sendPushNotification(
-                    'Turno Worship ♪',
-                    globalAlert.message,
-                    null
-                );
-            }
-
-            SoundEngine.playConfirm();
-            renderCalendar();
-
-            // 3. Si ya no quedan canciones pendientes por confirmar, regresar automáticamente a la página principal
-            const remainingPickers = document.querySelectorAll('#view-songs-list .key-picker-box').length;
-            if (remainingPickers === 0) {
-                showToast(`✓ Guardado (${chosenKey}) para todo el equipo`);
-                setTimeout(() => {
-                    currentViewingDay = null;
-                    const modal = document.getElementById('view-setlist-modal');
-                    if (modal) {
-                        modal.classList.add('hidden');
-                        modal.classList.remove('flex');
-                    }
-                    setMainMenuOpen(false);
-                }, 300);
-            } else {
-                showToast(`✓ Guardado (${chosenKey}). Confirma las ${remainingPickers} restantes`);
-            }
-        }
-
-        function openSetlistViewModal(dayNum) {
-            const svc = state.days?.[dayNum] || state.days?.[String(dayNum)];
-            if (!svc || !svc.active) return;
-            currentViewingDay = dayNum;
-
-            const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, dayNum).getDay()];
-            const titleEl = document.getElementById('view-day-title');
-            if (titleEl) titleEl.textContent = `Servicio ${dow} ${dayNum} de ${MONTH_NAMES[state.month]}`;
-
-            const teamList = document.getElementById('view-team-list');
-            if (teamList) {
-                const roles = [
-                    { k: 'D', name: 'Batería' },
-                    { k: 'K', name: 'Piano' },
-                    { k: 'B', name: 'Bajo' },
-                    { k: 'EG1', name: 'Guit. Eléctrica 1' },
-                    { k: 'EG2', name: 'Guit. Eléctrica 2' },
-                    { k: 'AG', name: 'Guit. Acústica' },
-                    { k: 'V', name: 'Voces' },
-                    { k: 'S', name: 'Sonido' }
-                ];
-                teamList.innerHTML = roles.map(r => {
-                    const rawVal = r.k === 'EG1'
-                        ? (svc.EG1 !== undefined ? svc.EG1 : (svc.EG || ''))
-                        : (svc[r.k] || '');
-                    const val = (rawVal || '').trim();
-                    const alwaysShow = (r.k === 'EG1' || r.k === 'EG2');
-                    if (!val && !alwaysShow) return '';
-                    const bg = state.roleColors?.[r.k] || state.roleColors?.EG || '#2F80ED';
-                    const txt = getContrastTextColor(bg);
-                    const peopleHtml = val
-                        ? val.split(',').map(p => p.trim()).filter(Boolean).map(personName => {
-                            const photo = state.profilePhotos?.[personName];
-                            const avatar = photo
-                                ? `<img src="${photo}" alt="${personName}" class="w-5 h-5 rounded-full object-cover border border-white/25 shrink-0">`
-                                : '';
-                            return `<span class="inline-flex items-center gap-1">${avatar}<span>${personName}</span></span>`;
-                        }).join('<span class="text-white/40">, </span>')
-                        : `<span class="text-white/45 font-semibold">Sin asignar</span>`;
-                    return `
-                        <div class="flex items-center justify-between py-1 border-b border-white/5 last:border-b-0 gap-2">
-                            <span class="inline-flex items-center gap-2 text-xs text-[#9CA3AF] font-semibold shrink-0">
-                                <span class="role-badge" style="background-color:${bg};color:${txt};">${r.k}</span>${r.name}
-                            </span>
-                            <span class="inline-flex items-center justify-end flex-wrap gap-1 text-xs font-extrabold text-white">${peopleHtml}</span>
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            const songsList = document.getElementById('view-songs-list');
-            const songs = Array.isArray(svc.songs) ? svc.songs : [];
-            const currentMe = (selectedMusicianForAvail || '').trim().toLowerCase();
-
-            if (songsList) {
-                if (songs.length === 0) {
-                    songsList.innerHTML = `<p class="text-xs text-[#9CA3AF] bg-[#0E1015]/80 p-3.5 rounded-xl border border-white/10">El director aún no ha subido canciones para este día.</p>`;
-                } else {
-                    songsList.innerHTML = '';
-                    songs.forEach((song, idx) => {
-                        const isMyPendingSong = currentMe && (song.singer || '').trim().toLowerCase() === currentMe && song.key === 'Pendiente';
-                        const card = document.createElement('div');
-                        card.className = 'bg-[#0E1015] border border-white/10 rounded-xl p-3.5 space-y-2';
-
-                        const keyControlHtml = isMyPendingSong
-                            ? `<div class="key-picker-box flex flex-col items-end gap-1.5">
-                                    <select class="singer-pick-key bg-[#171C28] border border-[#2F80ED] rounded-lg px-2.5 py-1.5 text-xs font-extrabold text-white focus:outline-none cursor-pointer">
-                                        <option value="Pendiente" selected>Pendiente (Elige tu tono)</option>
-                                        ${CHROMATIC_KEYS.map(k => `<option value="${k}">${k}</option>`).join('')}
-                                    </select>
-                                    <button type="button" style="touch-action: manipulation;" class="btn-confirm-singer-key w-full bg-[#2F80ED] hover:bg-[#3B8BF5] active:scale-95 text-white text-xs font-extrabold py-2 px-3 rounded-lg shadow transition cursor-pointer">
-                                        Aceptar
-                                    </button>
-                               </div>`
-                            : `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${song.key === 'Pendiente' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-white/10 text-white'}">${song.key || 'Original'}</span>`;
-
-                        card.innerHTML = `
-                            <div class="flex items-start justify-between gap-2">
-                                <div class="space-y-0.5">
-                                    <div class="flex items-center gap-2 flex-wrap">
-                                        <span class="text-sm font-extrabold text-white">${idx + 1}. ${song.title}</span>
-                                        ${song.isNew ? `<span class="bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded uppercase">NUEVA</span>` : ''}
-                                    </div>
-                                    ${song.singer ? `<p class="text-xs text-[#9CA3AF]">Canta: <strong class="text-white">${song.singer}</strong></p>` : ''}
-                                </div>
-                                <div>${keyControlHtml}</div>
-                            </div>
-                            ${song.url ? `<a href="${song.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-bold text-[#60A5FA] hover:underline">▶ Escuchar referencia</a>` : ''}
-                        `;
-
-                        if (isMyPendingSong) {
-                            const selKeyEl = card.querySelector('.singer-pick-key');
-                            const btnAcceptEl = card.querySelector('.btn-confirm-singer-key');
-                            if (btnAcceptEl && selKeyEl) {
-                                const handleAcceptTrigger = (e) => {
-                                    if (e) {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                    }
-                                    confirmSingerSongKey(dayNum, idx, btnAcceptEl, selKeyEl);
-                                };
-                                btnAcceptEl.addEventListener('touchend', handleAcceptTrigger, { passive: false });
-                                btnAcceptEl.addEventListener('click', handleAcceptTrigger);
-                            }
-                        }
-
-                        songsList.appendChild(card);
-                    });
-                }
-            }
-
-            const modal = document.getElementById('view-setlist-modal');
-            if (modal) {
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-            }
-        }
-
-        function renderAvailabilityModal() {
-            const titleEl = document.getElementById('avail-modal-title');
-            if (titleEl) titleEl.textContent = `Disponibilidad del Equipo — ${MONTH_NAMES[state.month]} ${state.year}`;
-
-            syncMusicianSelectors();
-
-            const chipsBox = document.getElementById('admin-musicians-chips');
-            if (chipsBox) {
-                chipsBox.innerHTML = (state.musicians || []).map(m => {
-                    const isLocked = !!(state.claimedDevices && state.claimedDevices[m]);
-                    return `
-                        <span class="inline-flex items-center gap-1 bg-[#191919] border border-white/15 px-2 py-1 rounded-lg text-[11px] font-bold text-white">
-                            <span>${m}</span>
-                            ${isLocked ? `<button type="button" data-unlock-member="${m}" title="Liberar celular vinculado" class="text-amber-400 hover:text-amber-300 px-0.5 cursor-pointer">🔓</button>` : ''}
-                            <button type="button" data-delete-member="${m}" title="Eliminar integrante" class="text-rose-400 hover:text-rose-300 px-0.5 cursor-pointer">✕</button>
-                        </span>
-                    `;
-                }).join('');
-
-                chipsBox.querySelectorAll('[data-delete-member]').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const target = btn.getAttribute('data-delete-member');
-                        state.musicians = (state.musicians || []).filter(x => x !== target);
-                        if (state.claimedDevices) delete state.claimedDevices[target];
-                        if (selectedMusicianForAvail === target) selectedMusicianForAvail = '';
-                        renderAvailabilityModal();
-                        saveState();
-                        showToast(`${target} eliminado del equipo`);
-                    });
-                });
-
-                chipsBox.querySelectorAll('[data-unlock-member]').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const target = btn.getAttribute('data-unlock-member');
-                        if (state.claimedDevices) delete state.claimedDevices[target];
-                        renderAvailabilityModal();
-                        saveState();
-                        showToast(`Celular de ${target} desvinculado`);
-                    });
-                });
-            }
-
-            const grid = document.getElementById('avail-calendar-grid');
-            if (!grid) return;
-            grid.innerHTML = '';
-
-            const year = state.year;
-            const month = state.month;
-            const totalDays = new Date(year, month + 1, 0).getDate();
-            const firstDow = new Date(year, month, 1).getDay();
-            const musician = selectedMusicianForAvail;
-
-            for (let i = 0; i < firstDow; i++) {
-                const empty = document.createElement('div');
-                empty.className = 'h-16 sm:h-20 rounded-xl bg-white/[0.02]';
-                grid.appendChild(empty);
-            }
-
-            for (let d = 1; d <= totalDays; d++) {
-                const dow = new Date(year, month, d).getDay();
-                const isSelectableDay = (dow === 0 || dow === 4);
-                const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                const status = (isSelectableDay && musician) ? state.availability?.[musician]?.[dateKey] : null;
-                const isServiceDay = !!(state.days?.[d]?.active);
-
-                const btn = document.createElement('button');
-                btn.type = 'button';
-
-                if (!isSelectableDay) {
-                    btn.disabled = true;
-                    btn.className = 'h-16 sm:h-20 rounded-xl border border-white/[0.04] bg-[#0B0D11]/60 text-white/25 flex flex-col items-center justify-center gap-0.5 cursor-not-allowed select-none';
-                    btn.innerHTML = `
-                        <span class="text-sm sm:text-base font-bold leading-none">${d}</span>
-                        <span class="text-[10px] font-semibold opacity-40">—</span>
-                    `;
-                    grid.appendChild(btn);
-                    continue;
-                }
-
-                let bgClass = 'bg-[#191919] border-white/20 text-white hover:border-[#2F80ED]';
-                let iconTxt = '•';
-                if (status === 'yes') {
-                    bgClass = 'bg-emerald-600/90 border-emerald-400 text-white shadow-md shadow-emerald-900/40';
-                    iconTxt = '✓';
-                } else if (status === 'no') {
-                    bgClass = 'bg-rose-600/90 border-rose-400 text-white shadow-md shadow-rose-900/40';
-                    iconTxt = '✕';
-                }
-
-                btn.className = `h-16 sm:h-20 rounded-xl border ${bgClass} flex flex-col items-center justify-center gap-0.5 transition active:scale-95 cursor-pointer relative`;
-                btn.innerHTML = `
-                    <span class="text-base sm:text-lg font-extrabold leading-none">${d}</span>
-                    <span class="text-xs font-extrabold opacity-90">${iconTxt}</span>
-                    ${isServiceDay ? `<span class="w-1.5 h-1.5 rounded-full bg-[#60A5FA] absolute top-1.5 right-1.5" title="Día de servicio"></span>` : ''}
-                `;
-
-                btn.addEventListener('click', () => {
-                    if (!musician) {
-                        showToast('Selecciona primero tu nombre arriba');
-                        return;
-                    }
-                    if (!state.availability) state.availability = {};
-                    if (!state.availability[musician]) state.availability[musician] = {};
-
-                    const cur = state.availability[musician][dateKey];
-                    if (!cur) state.availability[musician][dateKey] = 'yes';
-                    else if (cur === 'yes') state.availability[musician][dateKey] = 'no';
-                    else delete state.availability[musician][dateKey];
-
-                    SoundEngine.playCardTick();
-                    if (navigator.vibrate) navigator.vibrate(10);
-                    renderAvailabilityModal();
-                    saveState();
-                });
-
-                grid.appendChild(btn);
-            }
-        }
     </script>
 </body>
 </html>
