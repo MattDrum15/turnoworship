@@ -42,8 +42,8 @@
                 linear-gradient(165deg, #151A27 0%, #0E1015 55%, #121620 100%);
             background-size: cover;
             background-repeat: no-repeat;
-            padding-top: env(safe-area-inset-top, 0px);
-            padding-bottom: env(safe-area-inset-bottom, 0px);
+            padding-top: 0px;
+            padding-bottom: 0px;
         }
 
         .font-condensed {
@@ -558,22 +558,22 @@
     </div>
 
     <!-- Área Principal: Vista Única del Calendario a Pantalla Completa -->
-    <main id="main-workspace" class="flex-1 flex items-center justify-center p-0 w-full h-full overflow-hidden">
+    <main id="main-workspace" class="flex-1 flex items-start justify-center p-0 w-full h-full overflow-hidden">
         
-        <!-- Contenedor Responsivo con Escalado Automático del Lienzo 9:16 -->
-        <div id="canvas-viewport" class="w-full h-full flex justify-center items-center overflow-hidden">
-            <div id="scale-wrapper" class="origin-center">
+        <!-- Contenedor Responsivo con Escalado Automático del Lienzo -->
+        <div id="canvas-viewport" class="w-full h-full flex justify-center items-start overflow-hidden">
+            <div id="scale-wrapper" class="origin-top">
                 
                 <!-- ========================================================= -->
-                <!-- LIENZO DEL PÓSTER (Ancho y alto completos sin marcos)     -->
+                <!-- LIENZO DEL PÓSTER (Ancho con margen sutil y alto completo) -->
                 <!-- ========================================================= -->
-                <div id="poster-canvas" class="px-0.5 pt-1 pb-1 flex flex-col justify-between">
+                <div id="poster-canvas" class="px-3 pt-2 pb-4 flex flex-col justify-between">
                     
                     <!-- Encabezado Superior -->
                     <div class="relative z-10">
-                        <!-- Foto de Perfil Circular Grande a la Izquierda + Título del Mes Centrado + Menú a la Derecha -->
-                        <div class="relative flex items-center justify-center mb-1.5 pt-0 min-h-[64px]">
-                            <button type="button" id="btn-header-avatar" title="Tu perfil" class="no-export absolute left-1 top-1/2 -translate-y-1/2 w-[62px] h-[62px] rounded-full bg-[#171C28] hover:bg-[#1F2738] active:scale-95 border-[3px] border-[#2F80ED]/80 flex items-center justify-center overflow-hidden shadow-xl shadow-black/50 transition cursor-pointer z-20">
+                        <!-- Foto de Perfil Circular y Menú acercados al centro + Título del Mes Centrado -->
+                        <div class="relative flex items-center justify-center mb-2 pt-0 min-h-[64px]">
+                            <button type="button" id="btn-header-avatar" title="Tu perfil" class="no-export absolute left-[13%] top-1/2 -translate-y-1/2 w-[62px] h-[62px] rounded-full bg-[#171C28] hover:bg-[#1F2738] active:scale-95 border-[3px] border-[#2F80ED]/80 flex items-center justify-center overflow-hidden shadow-xl shadow-black/50 transition cursor-pointer z-20">
                                 <img id="header-profile-avatar-img" src="" alt="Perfil" class="w-full h-full object-cover hidden">
                                 <span id="header-profile-avatar-initials" class="text-lg font-extrabold text-[#60A5FA]">TW</span>
                             </button>
@@ -581,10 +581,10 @@
                                 contenteditable="false" 
                                 spellcheck="false"
                                 title="Título del mes"
-                                class="font-condensed text-[42px] font-extrabold tracking-[-0.02em] text-white leading-none uppercase text-center pl-18 pr-14 focus:outline-none focus:bg-white/10 rounded-lg">
+                                class="font-condensed text-[42px] font-extrabold tracking-[-0.02em] text-white leading-none uppercase text-center px-24 focus:outline-none focus:bg-white/10 rounded-lg">
                                 DICIEMBRE
                             </h2>
-                            <button type="button" id="btn-toggle-menu" title="Abrir menú principal" class="no-export absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 rounded-2xl bg-[#2F80ED] hover:bg-[#3B8BF5] active:scale-95 text-white border border-white/25 flex items-center justify-center shadow-lg transition cursor-pointer z-20">
+                            <button type="button" id="btn-toggle-menu" title="Abrir menú principal" class="no-export absolute right-[13%] top-1/2 -translate-y-1/2 w-12 h-12 rounded-2xl bg-[#2F80ED] hover:bg-[#3B8BF5] active:scale-95 text-white border border-white/25 flex items-center justify-center shadow-lg transition cursor-pointer z-20">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
                             </button>
                         </div>
@@ -2486,26 +2486,31 @@
             if (!viewport || !wrapper || !poster) return;
 
             const bannerHeight = (banner && !banner.classList.contains('hidden')) ? banner.offsetHeight : 0;
-            const availW = document.documentElement.clientWidth || window.innerWidth;
-            const safeTop = parseFloat(getComputedStyle(document.body).paddingTop) || 0;
-            const safeBottom = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
-            const availH = Math.max(260, (document.documentElement.clientHeight || window.innerHeight) - bannerHeight - safeTop - safeBottom - 4);
+            const fullW = document.documentElement.clientWidth || window.innerWidth;
+            const fullH = (document.documentElement.clientHeight || window.innerHeight) - bannerHeight;
+            // Dejar un margen sutil a izquierda y derecha para que no pegue al borde de la pantalla
+            const sideMargin = 10;
+            const availW = Math.max(280, fullW - sideMargin);
+            const availH = Math.max(260, fullH);
 
             // Resetear altura temporalmente para medir la altura natural completa sin recortar ninguna fila
             poster.style.height = 'auto';
             poster.style.minHeight = '0px';
+            poster.style.width = '720px';
             const naturalHeight = Math.max(980, poster.scrollHeight);
 
             const scaleX = availW / 720;
             const scaleY = availH / naturalHeight;
             const finalScale = manualZoom !== null ? manualZoom : Math.min(scaleX, scaleY);
 
-            // Ajustar ancho dinámico del lienzo para que, aunque escale por altura, ocupe el 100% de ancho sin marcos laterales
+            // Ajustar ancho y altura exactos para rellenar hasta abajo y dejar un pequeño aire lateral
             const dynamicPosterWidth = Math.max(720, Math.round(availW / finalScale));
+            const dynamicPosterHeight = Math.round(availH / finalScale);
             poster.style.width = `${dynamicPosterWidth}px`;
-            poster.style.minHeight = `${Math.round(availH / finalScale)}px`;
+            poster.style.height = `${dynamicPosterHeight}px`;
+            poster.style.minHeight = `${dynamicPosterHeight}px`;
 
-            wrapper.style.transformOrigin = 'center center';
+            wrapper.style.transformOrigin = 'top center';
             wrapper.style.transform = `scale(${finalScale})`;
             viewport.style.height = `${availH}px`;
         }
