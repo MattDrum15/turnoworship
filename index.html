@@ -278,8 +278,8 @@
                     </div>
                 </div>
 
-                <!-- Acciones Principales para el Equipo -->
-                <div class="grid grid-cols-1 gap-2.5">
+                <!-- Marcar Disponibilidad arriba -->
+                <div>
                     <button id="btn-availability" type="button" class="w-full flex items-center justify-between bg-[#161922] hover:bg-[#1E2330] text-white p-4 rounded-2xl border border-[#2F80ED]/40 shadow transition cursor-pointer">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-xl bg-[#2F80ED]/15 text-[#2F80ED] flex items-center justify-center">
@@ -292,37 +292,9 @@
                         </div>
                         <span class="text-[#60A5FA] font-bold text-lg">›</span>
                     </button>
-
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <button id="btn-library-alabanza" type="button" class="flex items-center justify-between bg-[#161922] hover:bg-[#1E2330] text-[#D1D5DB] text-xs font-bold p-3.5 rounded-2xl border border-amber-500/30 transition cursor-pointer">
-                            <span class="inline-flex items-center gap-1.5">
-                                <span class="text-amber-400 font-extrabold">🔥</span>
-                                <span class="text-white font-extrabold">Alabanza</span>
-                            </span>
-                            <span id="count-alabanza-badge" class="bg-amber-500/20 text-amber-300 border border-amber-500/35 text-[11px] font-black px-2 py-0.5 rounded-full">0</span>
-                        </button>
-
-                        <button id="btn-library-adoracion" type="button" class="flex items-center justify-between bg-[#161922] hover:bg-[#1E2330] text-[#D1D5DB] text-xs font-bold p-3.5 rounded-2xl border border-sky-500/30 transition cursor-pointer">
-                            <span class="inline-flex items-center gap-1.5">
-                                <span class="text-sky-400 font-extrabold">🕊️</span>
-                                <span class="text-white font-extrabold">Adoración</span>
-                            </span>
-                            <span id="count-adoracion-badge" class="bg-sky-500/20 text-sky-300 border border-sky-500/35 text-[11px] font-black px-2 py-0.5 rounded-full">0</span>
-                        </button>
-
-                        <button id="btn-share-team" type="button" class="flex items-center justify-center gap-2 bg-[#161922] hover:bg-[#1E2330] text-[#D1D5DB] text-xs font-bold p-3.5 rounded-2xl border border-white/[0.08] transition cursor-pointer">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#8E95A5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                            <span>Equipo / Sala</span>
-                        </button>
-
-                        <button id="btn-admin-mode" type="button" class="flex items-center justify-center gap-2 bg-[#161922] hover:bg-[#1E2330] text-[#E5E7EB] text-xs font-bold p-3.5 rounded-2xl border border-white/[0.08] transition cursor-pointer">
-                            <span id="admin-lock-icon">🔒</span>
-                            <span id="admin-mode-label">Modo Director</span>
-                        </button>
-                    </div>
                 </div>
 
-                <!-- Selector de Mes y Año + Editor de Versículo (Solo visible en Modo Director) -->
+                <!-- Selector de Mes y Año (Solo visible en Modo Director) -->
                 <div class="admin-only hidden bg-[#161922] border border-white/[0.08] rounded-2xl p-4 space-y-3">
                     <span class="block text-xs font-bold uppercase tracking-wider text-[#9CA3AF]">Mes y Año del Calendario</span>
                     <div class="grid grid-cols-2 gap-2">
@@ -348,148 +320,6 @@
                         </select>
                     </div>
 
-                    <!-- Editor del Versículo Bíblico del Menú (Solo Director) -->
-                    <div class="pt-3 border-t border-white/[0.08] space-y-2">
-                        <span class="block text-xs font-bold uppercase tracking-wider text-[#9CA3AF]">Versículo del Menú (Visible para todos)</span>
-                        <div class="grid grid-cols-2 gap-2">
-                            <input type="text" id="input-verse-ref" placeholder="Cita (Ej. Salmos 96:8-9)" class="bg-[#0E1015] border border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none">
-                            <input type="text" id="input-verse-version" placeholder="Versión (Ej. Palabra de Dios para Todos)" class="bg-[#0E1015] border border-white/10 rounded-xl px-3 py-2 text-xs text-[#9CA3AF] focus:outline-none">
-                        </div>
-                        <textarea id="input-verse-text" rows="4" placeholder="Texto del versículo..." class="w-full bg-[#0E1015] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none leading-relaxed"></textarea>
-                        <button type="button" id="btn-save-verse" class="w-full bg-[#2F80ED]/20 hover:bg-[#2F80ED]/30 border border-[#2F80ED]/40 text-[#93C5FD] text-xs font-extrabold py-2 rounded-xl transition cursor-pointer">
-                            Guardar y Publicar Versículo
-                        </button>
-                    </div>
-
-                    <!-- Controles exclusivos del Director dentro del menú -->
-                    <div class="pt-2 border-t border-white/[0.08] space-y-2.5">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button id="btn-next-month" type="button" class="flex-1 flex items-center justify-center gap-1.5 bg-[#0E1015] hover:bg-[#242A36] text-[#E5E7EB] text-xs font-bold px-3 py-2.5 rounded-xl border border-white/[0.08] transition cursor-pointer">
-                                <span>Copiar al mes siguiente</span>
-                            </button>
-                            <label class="flex items-center gap-1.5 bg-[#0E1015] text-[#E5E7EB] text-xs font-bold px-3 py-2 rounded-xl border border-white/[0.08] cursor-pointer">
-                                <span>Fondo</span>
-                                <input type="color" id="header-color-poster-bg" class="circle-color-input" value="#0E1015">
-                            </label>
-                            <button id="btn-reset" type="button" class="bg-[#0E1015] hover:bg-[#242A36] text-[#8E95A5] hover:text-white text-xs font-bold px-3 py-2.5 rounded-xl border border-white/[0.08] transition cursor-pointer">
-                                Restaurar
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Panel de Diseño y Colores (Solo visible en Modo Director) -->
-                <div id="admin-sidebar" class="admin-only hidden bg-[#161922] border border-white/[0.08] rounded-2xl p-4 space-y-4">
-                    <div class="grid grid-cols-2 gap-1.5 bg-[#0E1015] p-1 rounded-xl border border-white/[0.08]">
-                        <button type="button" id="tab-design" class="bg-[#2F80ED] text-white text-xs font-bold py-2 px-2.5 rounded-lg shadow transition cursor-pointer">
-                            Diseño y Colores
-                        </button>
-                        <button type="button" id="tab-guide" class="text-[#8E95A5] hover:text-white text-xs font-bold py-2 px-2.5 rounded-lg transition cursor-pointer">
-                            Guía y Vista
-                        </button>
-                    </div>
-
-                    <div id="panel-design" class="space-y-4">
-                        <div>
-                            <span class="text-xs font-bold uppercase tracking-wider text-[#8E95A5] block mb-2">Tipografía (Letras)</span>
-                            <div class="space-y-2">
-                                <div>
-                                    <label for="select-title-font" class="block text-[11px] text-[#9CA3AF] mb-1">Letra del Título del Mes</label>
-                                    <select id="select-title-font" class="w-full bg-[#0E1015] border border-white/[0.08] rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white focus:outline-none cursor-pointer">
-                                        <option value="'Inter', sans-serif">Inter (Moderna OnStage)</option>
-                                        <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans (Limpia)</option>
-                                        <option value="'Montserrat', sans-serif">Montserrat (Geométrica)</option>
-                                        <option value="'Oswald', sans-serif">Oswald (Condensada)</option>
-                                        <option value="'Bebas Neue', sans-serif">Bebas Neue (Alta)</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label for="select-body-font" class="block text-[11px] text-[#9CA3AF] mb-1">Letra de Nombres e Instrumentos</label>
-                                    <select id="select-body-font" class="w-full bg-[#0E1015] border border-white/[0.08] rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white focus:outline-none cursor-pointer">
-                                        <option value="'Inter', sans-serif">Inter (Moderna OnStage)</option>
-                                        <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans (Suave)</option>
-                                        <option value="'Montserrat', sans-serif">Montserrat (Geométrica)</option>
-                                        <option value="'Poppins', sans-serif">Poppins (Redondeada)</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div>
-                            <span class="text-xs font-bold uppercase tracking-wider text-[#8E95A5] block mb-2">Fondo y Encabezados</span>
-                            <div class="grid grid-cols-2 gap-1.5">
-                                <label class="flex items-center justify-between bg-[#0E1015] px-2.5 py-1.5 rounded-lg border border-white/[0.08] cursor-pointer">
-                                    <span class="text-[11px] font-semibold text-[#E5E7EB]">Fondo Póster</span>
-                                    <input type="color" id="color-poster-bg" class="circle-color-input" value="#0E1015">
-                                </label>
-                                <label class="flex items-center justify-between bg-[#0E1015] px-2.5 py-1.5 rounded-lg border border-white/[0.08] cursor-pointer">
-                                    <span class="text-[11px] font-semibold text-[#E5E7EB]">Texto Título</span>
-                                    <input type="color" id="color-title-text" class="circle-color-input" value="#FFFFFF">
-                                </label>
-                                <label class="flex items-center justify-between bg-[#0E1015] px-2.5 py-1.5 rounded-lg border border-white/[0.08] cursor-pointer">
-                                    <span class="text-[11px] font-semibold text-[#E5E7EB]">Barra Leyenda</span>
-                                    <input type="color" id="color-legend-bg" class="circle-color-input" value="#171A21">
-                                </label>
-                                <label class="flex items-center justify-between bg-[#0E1015] px-2.5 py-1.5 rounded-lg border border-white/[0.08] cursor-pointer">
-                                    <span class="text-[11px] font-semibold text-[#E5E7EB]">Días Libres</span>
-                                    <input type="color" id="color-freeday-bg" class="circle-color-input" value="#EFECE1">
-                                </label>
-                            </div>
-                        </div>
-
-                        <div>
-                            <span class="text-xs font-bold uppercase tracking-wider text-[#8E95A5] block mb-2">Colores de los Cuadros (Tarjetas)</span>
-                            <div class="grid grid-cols-2 gap-1.5">
-                                <label class="flex items-center justify-between bg-[#0E1015] px-2.5 py-1.5 rounded-lg border border-white/[0.08] cursor-pointer">
-                                    <span class="text-[11px] font-semibold text-[#E5E7EB]">Cuadro 1</span>
-                                    <input type="color" id="color-card-terracotta" class="circle-color-input" value="#1E3A5F">
-                                </label>
-                                <label class="flex items-center justify-between bg-[#0E1015] px-2.5 py-1.5 rounded-lg border border-white/[0.08] cursor-pointer">
-                                    <span class="text-[11px] font-semibold text-[#E5E7EB]">Cuadro 2</span>
-                                    <input type="color" id="color-card-olive" class="circle-color-input" value="#1C222D">
-                                </label>
-                                <label class="flex items-center justify-between bg-[#0E1015] px-2.5 py-1.5 rounded-lg border border-white/[0.08] cursor-pointer">
-                                    <span class="text-[11px] font-semibold text-[#E5E7EB]">Cuadro 3</span>
-                                    <input type="color" id="color-card-ochre" class="circle-color-input" value="#2D325A">
-                                </label>
-                                <label class="flex items-center justify-between bg-[#0E1015] px-2.5 py-1.5 rounded-lg border border-white/[0.08] cursor-pointer">
-                                    <span class="text-[11px] font-semibold text-[#E5E7EB]">Cuadro 4</span>
-                                    <input type="color" id="color-card-cream" class="circle-color-input" value="#E5E7EB">
-                                </label>
-                            </div>
-                        </div>
-
-                        <div>
-                            <span class="text-xs font-bold uppercase tracking-wider text-[#8E95A5] block mb-2">Colores de Círculos</span>
-                            <div class="grid grid-cols-3 gap-1.5 mb-2">
-                                <button type="button" id="preset-earth" class="bg-[#0E1015] hover:bg-[#2F80ED] text-white text-[10.5px] font-semibold py-1.5 px-1.5 rounded-lg border border-white/[0.08] transition cursor-pointer">
-                                    Original
-                                </button>
-                                <button type="button" id="preset-vibrant" class="bg-[#0E1015] hover:bg-[#2F80ED] text-white text-[10.5px] font-semibold py-1.5 px-1.5 rounded-lg border border-white/[0.08] transition cursor-pointer">
-                                    Vibrante
-                                </button>
-                                <button type="button" id="preset-uniform" class="bg-[#0E1015] hover:bg-[#2F80ED] text-white text-[10.5px] font-semibold py-1.5 px-1.5 rounded-lg border border-white/[0.08] transition cursor-pointer">
-                                    Unificado
-                                </button>
-                            </div>
-                            <div id="role-color-controls" class="grid grid-cols-2 gap-1.5"></div>
-                        </div>
-                    </div>
-
-                    <div id="panel-guide" class="hidden space-y-3 text-xs text-[#E5E7EB]/90">
-                        <p><strong>1.</strong> Selecciona tu nombre en <em>«¿Quién eres?»</em> para que quede guardado en tu celular.</p>
-                        <p><strong>2.</strong> En <em>«Marcar Disponibilidad»</em> indica los días que puedes tocar.</p>
-                        <p><strong>3.</strong> En <em>«Modo Director»</em> puedes tocar cualquier día del calendario para editar músicos, canciones y colores.</p>
-                        <div class="hidden sm:block pt-2 border-t border-white/10">
-                            <div class="flex justify-between items-center text-xs text-[#8E95A5] mb-1">
-                                <span>Zoom</span>
-                                <span id="zoom-label" class="font-bold text-white">Auto</span>
-                            </div>
-                            <input id="zoom-slider" type="range" min="45" max="100" value="75" class="w-full accent-[#2F80ED] cursor-pointer">
-                        </div>
-                    </div>
-                    <!-- Editor del Versículo Bíblico del Menú eliminado -->
-
                     <!-- Controles exclusivos del Director dentro del menú -->
                     <div class="pt-2 border-t border-white/[0.08] space-y-2.5">
                         <div class="flex flex-wrap items-center gap-2">
@@ -509,8 +339,36 @@
                 <span id="team-space-id" class="hidden">equipo-alabanza</span>
             </div>
 
-            <!-- Botón ACEPTAR grande abajo para salir del menú y regresar al calendario -->
-            <div class="pt-1 pb-2 shrink-0">
+            <!-- Bloques inferiores: Alabanza, Adoración, Equipo/Sala, Modo Director + Botón ACEPTAR -->
+            <div class="pt-1 pb-2 shrink-0 space-y-3">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button id="btn-library-alabanza" type="button" class="flex items-center justify-between bg-[#161922] hover:bg-[#1E2330] text-[#D1D5DB] text-xs font-bold p-3.5 rounded-2xl border border-amber-500/30 transition cursor-pointer">
+                        <span class="inline-flex items-center gap-1.5">
+                            <span class="text-amber-400 font-extrabold">🔥</span>
+                            <span class="text-white font-extrabold">Alabanza</span>
+                        </span>
+                        <span id="count-alabanza-badge" class="bg-amber-500/20 text-amber-300 border border-amber-500/35 text-[11px] font-black px-2 py-0.5 rounded-full">0</span>
+                    </button>
+
+                    <button id="btn-library-adoracion" type="button" class="flex items-center justify-between bg-[#161922] hover:bg-[#1E2330] text-[#D1D5DB] text-xs font-bold p-3.5 rounded-2xl border border-sky-500/30 transition cursor-pointer">
+                        <span class="inline-flex items-center gap-1.5">
+                            <span class="text-sky-400 font-extrabold">🕊️</span>
+                            <span class="text-white font-extrabold">Adoración</span>
+                        </span>
+                        <span id="count-adoracion-badge" class="bg-sky-500/20 text-sky-300 border border-sky-500/35 text-[11px] font-black px-2 py-0.5 rounded-full">0</span>
+                    </button>
+
+                    <button id="btn-share-team" type="button" class="flex items-center justify-center gap-2 bg-[#161922] hover:bg-[#1E2330] text-[#D1D5DB] text-xs font-bold p-3.5 rounded-2xl border border-white/[0.08] transition cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#8E95A5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        <span>Equipo / Sala</span>
+                    </button>
+
+                    <button id="btn-admin-mode" type="button" class="flex items-center justify-center gap-2 bg-[#161922] hover:bg-[#1E2330] text-[#E5E7EB] text-xs font-bold p-3.5 rounded-2xl border border-white/[0.08] transition cursor-pointer">
+                        <span id="admin-lock-icon">🔒</span>
+                        <span id="admin-mode-label">Modo Director</span>
+                    </button>
+                </div>
+
                 <button type="button" id="btn-accept-menu" class="w-full bg-[#2F80ED] hover:bg-[#3B8BF5] active:scale-98 text-white text-base font-extrabold py-4 rounded-2xl shadow-xl shadow-[#2F80ED]/30 transition cursor-pointer">
                     Aceptar
                 </button>
@@ -2682,7 +2540,7 @@
             if (isAdminUnlocked) {
                 if (icon) icon.textContent = '🔓';
                 if (label) label.textContent = 'Director Activo';
-                if (btn) btn.className = 'col-span-2 flex items-center justify-center gap-2 bg-[#2F80ED] hover:bg-[#3B8BF5] text-white text-xs font-extrabold p-3.5 rounded-2xl shadow transition cursor-pointer';
+                if (btn) btn.className = 'flex items-center justify-center gap-2 bg-[#2F80ED] hover:bg-[#3B8BF5] text-white text-xs font-extrabold p-3.5 rounded-2xl shadow transition cursor-pointer';
                 if (titleEl) {
                     titleEl.setAttribute('contenteditable', 'true');
                     titleEl.classList.add('editable-title');
@@ -2690,7 +2548,7 @@
             } else {
                 if (icon) icon.textContent = '🔒';
                 if (label) label.textContent = 'Modo Director';
-                if (btn) btn.className = 'col-span-2 flex items-center justify-center gap-2 bg-[#161922] hover:bg-[#1E2330] text-[#E5E7EB] text-xs font-bold p-3.5 rounded-2xl border border-white/[0.08] transition cursor-pointer';
+                if (btn) btn.className = 'flex items-center justify-center gap-2 bg-[#161922] hover:bg-[#1E2330] text-[#E5E7EB] text-xs font-bold p-3.5 rounded-2xl border border-white/[0.08] transition cursor-pointer';
                 if (titleEl) {
                     titleEl.setAttribute('contenteditable', 'false');
                     titleEl.classList.remove('editable-title');
