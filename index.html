@@ -477,25 +477,25 @@
                             <input id="zoom-slider" type="range" min="45" max="100" value="75" class="w-full accent-[#2F80ED] cursor-pointer">
                         </div>
                     </div>
+                    <!-- Editor del Versículo Bíblico del Menú eliminado -->
 
-                    <div class="pt-2 border-t border-white/10 flex items-center justify-between text-xs text-[#8E95A5]">
-                        <span id="cloud-status-text">Sincronizado</span>
-                        <span id="active-services-count" class="font-semibold text-white">9 servicios</span>
+                    <!-- Controles exclusivos del Director dentro del menú -->
+                    <div class="pt-2 border-t border-white/[0.08] space-y-2.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button id="btn-next-month" type="button" class="flex-1 flex items-center justify-center gap-1.5 bg-[#0E1015] hover:bg-[#242A36] text-[#E5E7EB] text-xs font-bold px-3 py-2.5 rounded-xl border border-white/[0.08] transition cursor-pointer">
+                                <span>Copiar al mes siguiente</span>
+                            </button>
+                            <button id="btn-reset" type="button" class="bg-[#0E1015] hover:bg-[#242A36] text-[#8E95A5] hover:text-white text-xs font-bold px-3 py-2.5 rounded-xl border border-white/[0.08] transition cursor-pointer">
+                                Restaurar
+                            </button>
+                        </div>
+                        <div class="pt-2 border-t border-white/10 flex items-center justify-between text-xs text-[#8E95A5]">
+                            <span id="cloud-status-text">Sincronizado</span>
+                            <span id="active-services-count" class="font-semibold text-white">9 servicios</span>
+                        </div>
                     </div>
-                    <span id="team-space-id" class="hidden">equipo-alabanza</span>
                 </div>
-
-                <!-- Tarjeta del Versículo Bíblico más grande y centrado en la parte inferior del menú -->
-                <div id="menu-verse-card" class="bg-gradient-to-br from-[#171C28] to-[#12151E] border border-[#2F80ED]/25 rounded-2xl p-5 sm:p-6 space-y-2.5 text-center shadow-inner my-auto">
-                    <div class="flex flex-col items-center justify-center gap-0.5">
-                        <span id="display-verse-ref" class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-[#60A5FA]">Salmos 96:8-9</span>
-                        <span id="display-verse-version" class="text-xs font-semibold text-[#8E95A5]">Palabra de Dios para Todos</span>
-                    </div>
-                    <p id="display-verse-text" class="text-base sm:text-[17px] text-[#F3F4F6] leading-relaxed whitespace-pre-line font-semibold max-w-md mx-auto">8 Alaben el nombre del SEÑOR;
-    lleven ofrendas al templo.
-9 Alaben al SEÑOR en su hermoso templo;
-    que toda la tierra tiemble delante de él.</p>
-                </div>
+                <span id="team-space-id" class="hidden">equipo-alabanza</span>
             </div>
 
             <!-- Botón ACEPTAR grande abajo para salir del menú y regresar al calendario -->
