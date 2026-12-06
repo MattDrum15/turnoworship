@@ -1417,10 +1417,6 @@
 
                     const activeYear = dirDoc?.year ?? currentState.year;
                     const activeMonth = dirDoc?.month ?? currentState.month;
-                    const isSongsWiped = localStorage.getItem('turno_worship_wipe_songs_v5') === '1';
-                    const cloudWipeTs = dirDoc?.songsWipedAt || 0;
-                    const localWipeTs = Number(localStorage.getItem('turno_worship_wipe_songs_ts_v5') || '0');
-                    const effectiveWipeTs = Math.max(cloudWipeTs, localWipeTs);
 
                     const nowReal = new Date();
                     const isCloudBehindNewMonth = (activeYear < nowReal.getFullYear()) || (activeYear === nowReal.getFullYear() && activeMonth < nowReal.getMonth());
@@ -1437,7 +1433,7 @@
                                 adminPin: dirDoc?.adminPin ?? currentState.adminPin,
                                 menuVerse: dirDoc?.menuVerse ?? currentState.menuVerse,
                                 lastSongAlert: null,
-                                songLibrary: (isSongsWiped && (!dirDoc?.updatedAt || dirDoc.updatedAt <= effectiveWipeTs)) ? {} : { ...(currentState.songLibrary || {}), ...(dirDoc?.songLibrary || {}) },
+                                songLibrary: { ...(currentState.songLibrary || {}), ...(dirDoc?.songLibrary || {}) },
                                 days: buildRotationForMonth(nowReal.getFullYear(), nowReal.getMonth()),
                                 musicians: [...memberNames],
                                 availability: {},
@@ -1448,7 +1444,6 @@
                         };
                     }
                     allKeyOverrides.sort((a, b) => (a.ts || 0) - (b.ts || 0)).forEach(ko => {
-                        if (effectiveWipeTs && (ko.ts || 0) <= effectiveWipeTs) return;
                         if (ko.year !== undefined && Number(ko.year) !== Number(activeYear)) return;
                         if (ko.month !== undefined && Number(ko.month) !== Number(activeMonth)) return;
                         const dKey = Number(ko.day);
@@ -1464,14 +1459,6 @@
                             }
                         }
                     });
-                    const ignoreOldCloudSongs = isSongsWiped && (!dirDoc?.updatedAt || dirDoc.updatedAt <= effectiveWipeTs);
-                    if (ignoreOldCloudSongs) {
-                        Object.keys(mergedDays).forEach(dk => {
-                            if (mergedDays[dk] && typeof mergedDays[dk] === 'object') {
-                                mergedDays[dk].songs = [];
-                            }
-                        });
-                    }
 
                     return {
                         connected: true,
@@ -1484,8 +1471,8 @@
                             design: dirDoc?.design ?? currentState.design,
                             adminPin: dirDoc?.adminPin ?? currentState.adminPin,
                             menuVerse: dirDoc?.menuVerse ?? currentState.menuVerse,
-                            lastSongAlert: ignoreOldCloudSongs ? null : (dirDoc?.lastSongAlert ?? currentState.lastSongAlert),
-                            songLibrary: ignoreOldCloudSongs ? {} : { ...(currentState.songLibrary || {}), ...(dirDoc?.songLibrary || {}) },
+                            lastSongAlert: dirDoc?.lastSongAlert ?? currentState.lastSongAlert,
+                            songLibrary: { ...(currentState.songLibrary || {}), ...(dirDoc?.songLibrary || {}) },
                             days: mergedDays,
                             musicians: [...memberNames],
                             availability: mergedAvailability,
@@ -2274,10 +2261,6 @@
         function loadStateFromLocal() {
             const currentYear = nowDate.getFullYear();
             const currentMonth = nowDate.getMonth();
-            const resetMarkerKey = 'turno_worship_clean_launch_v4';
-            const wipeSongsKey = 'turno_worship_wipe_songs_v5';
-            const isFirstCleanLaunch = localStorage.getItem(resetMarkerKey) !== '1';
-            const shouldWipeSongs = localStorage.getItem(wipeSongsKey) !== '1';
             try {
                 const raw = localStorage.getItem('turno_worship_state_v2');
                 if (raw) {
@@ -2288,53 +2271,12 @@
                         roleColors: { ...ROLE_PRESETS.earth, ...(parsed.roleColors || {}) },
                         cardColors: { ...DEFAULT_CARD_COLORS, ...(parsed.cardColors || {}) },
                         design: { ...DEFAULT_DESIGN_SETTINGS, ...(parsed.design || {}) },
-                        claimedDevices: {},
-                        profilePhotos: isFirstCleanLaunch ? {} : (parsed.profilePhotos || {}),
+                        claimedDevices: parsed.claimedDevices || {},
+                        profilePhotos: parsed.profilePhotos || {},
                         menuVerse: { ...DEFAULT_VERSE, ...(parsed.menuVerse || {}) }
                     };
                 }
             } catch (e) {}
-
-            if (isFirstCleanLaunch || shouldWipeSongs) {
-                const wipeTs = Date.now();
-                if (isFirstCleanLaunch) {
-                    selectedMusicianForAvail = '';
-                    localStorage.removeItem('turno_worship_saved_musician_v1');
-                    state.claimedDevices = {};
-                    state.profilePhotos = {};
-                    localStorage.setItem(resetMarkerKey, '1');
-                    CloudRelay.clearAllClaimedDevicesInCloud(currentRoomId).catch(() => {});
-                }
-                state.songLibrary = {};
-                state.lastSongAlert = null;
-                if (state.days && typeof state.days === 'object') {
-                    Object.keys(state.days).forEach(k => {
-                        if (state.days[k] && typeof state.days[k] === 'object') {
-                            state.days[k].songs = [];
-                        }
-                    });
-                }
-                localStorage.setItem(wipeSongsKey, '1');
-                localStorage.setItem('turno_worship_wipe_songs_ts_v5', String(wipeTs));
-                try {
-                    localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
-                } catch (e) {}
-                // Borrar por completo las canciones y librería en Firebase
-                const base = CloudRelay.getStreamUrl(currentRoomId).replace(/\.json$/, '');
-                fetch(`${base}/director/songLibrary.json`, { method: 'DELETE' }).catch(() => {});
-                fetch(`${base}/director/lastSongAlert.json`, { method: 'DELETE' }).catch(() => {});
-                fetch(`${base}/confirmedKeys.json`, { method: 'DELETE' }).catch(() => {});
-                fetch(`${base}/director.json`, {
-                    method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ songLibrary: {}, lastSongAlert: null, songsWipedAt: wipeTs, updatedAt: wipeTs })
-                }).catch(() => {});
-                if (state.days && typeof state.days === 'object') {
-                    Object.keys(state.days).forEach(k => {
-                        fetch(`${base}/director/days/${k}/songs.json`, { method: 'PUT', body: '[]' }).catch(() => {});
-                    });
-                }
-            }
 
             if (state.year !== currentYear || state.month !== currentMonth) {
                 state.year = currentYear;
