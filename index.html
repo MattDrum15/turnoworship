@@ -50,10 +50,10 @@
             font-family: var(--title-font);
         }
 
-        /* Estilo del Lienzo del Póster adaptado de extremo a extremo sin franjas laterales */
+        /* Estilo del Lienzo del Póster adaptado de extremo a extremo sin franjas laterales ni verticales */
         #poster-canvas {
             width: 720px;
-            min-height: 1360px;
+            min-height: 1200px;
             background-color: transparent;
             font-family: var(--body-font);
             border: none;
@@ -565,9 +565,9 @@
             <div id="scale-wrapper" class="origin-center">
                 
                 <!-- ========================================================= -->
-                <!-- LIENZO DEL PÓSTER (Ancho completo sin marcos laterales)   -->
+                <!-- LIENZO DEL PÓSTER (Ancho y alto completos sin marcos)     -->
                 <!-- ========================================================= -->
-                <div id="poster-canvas" class="px-1 pt-2 pb-2 flex flex-col justify-between">
+                <div id="poster-canvas" class="px-0.5 pt-1 pb-1 flex flex-col justify-between">
                     
                     <!-- Encabezado Superior -->
                     <div class="relative z-10">
@@ -2491,17 +2491,14 @@
             const safeBottom = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
             const availH = Math.max(260, (document.documentElement.clientHeight || window.innerHeight) - bannerHeight - safeTop - safeBottom);
 
-            // Ajusta dinámicamente la altura interna del lienzo a la proporción exacta de la pantalla del teléfono
-            // para ocupar todo el ancho de extremo a extremo sin dejar franjas vacías a los lados.
-            const targetPosterHeight = Math.max(1240, Math.round(720 * (availH / Math.max(320, availW))));
-            poster.style.minHeight = `${targetPosterHeight}px`;
+            // Escala exactamente al ancho completo (100% de lado a lado) y ajusta el alto interno para llenar 100% verticalmente
+            const scaleX = manualZoom !== null ? manualZoom : (availW / 720);
+            const exactPosterHeight = Math.round(availH / scaleX);
+            poster.style.minHeight = `${exactPosterHeight}px`;
+            poster.style.height = `${exactPosterHeight}px`;
 
             wrapper.style.transformOrigin = 'center center';
-            const posterH = Math.max(targetPosterHeight, poster.offsetHeight || targetPosterHeight);
-            const scaleX = availW / 720;
-            const scaleY = availH / posterH;
-            const fitScale = manualZoom !== null ? manualZoom : Math.min(scaleX, scaleY);
-            wrapper.style.transform = `scale(${fitScale})`;
+            wrapper.style.transform = `scale(${scaleX})`;
             viewport.style.height = `${availH}px`;
         }
 
