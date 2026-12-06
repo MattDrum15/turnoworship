@@ -294,17 +294,28 @@
                     </button>
 
                     <div class="grid grid-cols-2 gap-2.5">
+                        <button id="btn-library-alabanza" type="button" class="flex items-center justify-between bg-[#161922] hover:bg-[#1E2330] text-[#D1D5DB] text-xs font-bold p-3.5 rounded-2xl border border-amber-500/30 transition cursor-pointer">
+                            <span class="inline-flex items-center gap-1.5">
+                                <span class="text-amber-400 font-extrabold">🔥</span>
+                                <span class="text-white font-extrabold">Alabanza</span>
+                            </span>
+                            <span id="count-alabanza-badge" class="bg-amber-500/20 text-amber-300 border border-amber-500/35 text-[11px] font-black px-2 py-0.5 rounded-full">0</span>
+                        </button>
+
+                        <button id="btn-library-adoracion" type="button" class="flex items-center justify-between bg-[#161922] hover:bg-[#1E2330] text-[#D1D5DB] text-xs font-bold p-3.5 rounded-2xl border border-sky-500/30 transition cursor-pointer">
+                            <span class="inline-flex items-center gap-1.5">
+                                <span class="text-sky-400 font-extrabold">🕊️</span>
+                                <span class="text-white font-extrabold">Adoración</span>
+                            </span>
+                            <span id="count-adoracion-badge" class="bg-sky-500/20 text-sky-300 border border-sky-500/35 text-[11px] font-black px-2 py-0.5 rounded-full">0</span>
+                        </button>
+
                         <button id="btn-share-team" type="button" class="flex items-center justify-center gap-2 bg-[#161922] hover:bg-[#1E2330] text-[#D1D5DB] text-xs font-bold p-3.5 rounded-2xl border border-white/[0.08] transition cursor-pointer">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#8E95A5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                             <span>Equipo / Sala</span>
                         </button>
 
-                        <button id="btn-song-library" type="button" class="flex items-center justify-center gap-2 bg-[#161922] hover:bg-[#1E2330] text-[#D1D5DB] text-xs font-bold p-3.5 rounded-2xl border border-white/[0.08] transition cursor-pointer">
-                            <span class="text-[#2F80ED] font-extrabold">♪</span>
-                            <span>Repertorio (A-Z)</span>
-                        </button>
-
-                        <button id="btn-admin-mode" type="button" class="col-span-2 flex items-center justify-center gap-2 bg-[#161922] hover:bg-[#1E2330] text-[#E5E7EB] text-xs font-bold p-3.5 rounded-2xl border border-white/[0.08] transition cursor-pointer">
+                        <button id="btn-admin-mode" type="button" class="flex items-center justify-center gap-2 bg-[#161922] hover:bg-[#1E2330] text-[#E5E7EB] text-xs font-bold p-3.5 rounded-2xl border border-white/[0.08] transition cursor-pointer">
                             <span id="admin-lock-icon">🔒</span>
                             <span id="admin-mode-label">Modo Director</span>
                         </button>
@@ -947,8 +958,8 @@
         <div class="bg-[#14171F]/95 backdrop-blur-xl border border-white/15 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
             <div class="bg-[#0E1015]/90 px-5 py-4 border-b border-white/10 flex items-center justify-between shrink-0">
                 <div>
-                    <h3 class="text-base font-extrabold text-white">Repertorio Guardado (A–Z)</h3>
-                    <p class="text-xs text-[#9CA3AF]">Canciones en orden alfabético y tonos de cada cantante</p>
+                    <h3 id="library-modal-title" class="text-base font-extrabold text-white">Repertorio Guardado (A–Z)</h3>
+                    <p id="library-modal-subtitle" class="text-xs text-[#9CA3AF]">Canciones en orden alfabético y tonos de cada cantante</p>
                 </div>
                 <button id="btn-close-library-modal" type="button" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -1262,6 +1273,7 @@
         let activeNotifiedDay = null;
         let lastPlayedAlertId = localStorage.getItem('turno_worship_last_played_alert_v1') || null;
         let currentRoomId = localStorage.getItem('turno_worship_room_id') || 'equipo-alabanza';
+        let activeLibraryCategoryFilter = 'alabanza';
         let isApplyingRemoteUpdate = false;
         let lastSyncedHash = '';
         let cloudPollTimer = null;
@@ -1965,6 +1977,7 @@
 
                 applyDesignVariables();
                 syncMusicianSelectors();
+                updateLibraryCategoryCounts();
                 renderMenuVerseUI();
                 renderCalendar();
                 checkSongAlertBanner();
@@ -2530,6 +2543,7 @@
             if (!menuScreen || !mainWorkspace) return;
             if (isOpen) {
                 syncMusicianSelectors();
+                updateLibraryCategoryCounts();
                 renderMenuVerseUI();
                 menuScreen.classList.remove('hidden');
                 menuScreen.classList.add('flex');
@@ -2886,15 +2900,44 @@
             applyDesignVariables();
             renderRoleColorControls();
             syncMusicianSelectors();
+            updateLibraryCategoryCounts();
             renderMenuVerseUI();
             applyAdminModeUI();
-            checkSongAlertBanner();
-            updateResponsiveScale();
-
-            window.addEventListener('resize', updateResponsiveScale);
-            window.addEventListener('orientationchange', () => {
-                setTimeout(updateResponsiveScale, 120);
-                setTimeout(updateResponsiveScale, 350);
+            // Modales separados de Alabanza (Rápida) y Adoración (Lenta)
+            function openCategoryLibraryModal(cat) {
+                activeLibraryCategoryFilter = cat;
+                const titleEl = document.getElementById('library-modal-title');
+                const subEl = document.getElementById('library-modal-subtitle');
+                if (titleEl) {
+                    titleEl.textContent = cat === 'alabanza'
+                        ? '🔥 Canciones de Alabanza (A–Z)'
+                        : '🕊️ Canciones de Adoración (A–Z)';
+                }
+                if (subEl) {
+                    subEl.textContent = cat === 'alabanza'
+                        ? 'Repertorio rápido guardado y tonos de cada cantante'
+                        : 'Repertorio lento guardado y tonos de cada cantante';
+                }
+                const searchInp = document.getElementById('input-search-library');
+                if (searchInp) searchInp.value = '';
+                renderSongLibraryModal('', cat);
+                document.getElementById('library-modal').classList.remove('hidden');
+                document.getElementById('library-modal').classList.add('flex');
+            }
+            document.getElementById('btn-library-alabanza')?.addEventListener('click', () => {
+                openCategoryLibraryModal('alabanza');
+            });
+            document.getElementById('btn-library-adoracion')?.addEventListener('click', () => {
+                openCategoryLibraryModal('adoracion');
+            });
+            function closeLibraryModal() {
+                document.getElementById('library-modal').classList.add('hidden');
+                document.getElementById('library-modal').classList.remove('flex');
+            }
+            document.getElementById('btn-close-library-modal')?.addEventListener('click', closeLibraryModal);
+            document.getElementById('btn-accept-library')?.addEventListener('click', closeLibraryModal);
+            document.getElementById('input-search-library')?.addEventListener('input', (e) => {
+                renderSongLibraryModal(e.target.value, activeLibraryCategoryFilter);
             });
 
             // Abrir menú principal desde ☰ o avatar
@@ -3949,15 +3992,34 @@
                     }
                 }
             });
+            updateLibraryCategoryCounts();
         }
 
-        function renderSongLibraryModal(filterQuery = '') {
+        function updateLibraryCategoryCounts() {
+            const entries = Object.values(state.songLibrary || {});
+            let alabanzaCount = 0;
+            let adoracionCount = 0;
+            entries.forEach(item => {
+                if (!item || typeof item !== 'object') return;
+                if (item.category === 'alabanza') alabanzaCount++;
+                else adoracionCount++;
+            });
+            const badgeAlabanza = document.getElementById('count-alabanza-badge');
+            const badgeAdoracion = document.getElementById('count-adoracion-badge');
+            if (badgeAlabanza) badgeAlabanza.textContent = String(alabanzaCount);
+            if (badgeAdoracion) badgeAdoracion.textContent = String(adoracionCount);
+        }
+
+        function renderSongLibraryModal(filterQuery = '', categoryFilter = activeLibraryCategoryFilter) {
             const container = document.getElementById('library-list-container');
             if (!container) return;
             const q = (filterQuery || '').trim().toLowerCase();
+            const targetCat = categoryFilter === 'alabanza' ? 'alabanza' : 'adoracion';
             const entries = Object.values(state.songLibrary || {})
                 .sort((a, b) => (a.title || '').localeCompare(b.title || '', 'es', { sensitivity: 'base' }))
                 .filter(item => {
+                    const itemCat = item.category === 'alabanza' ? 'alabanza' : 'adoracion';
+                    if (itemCat !== targetCat) return false;
                     if (!q) return true;
                     const inTitle = (item.title || '').toLowerCase().includes(q);
                     const inSingers = Object.keys(item.singerKeys || {}).some(sg => sg.toLowerCase().includes(q));
@@ -3965,7 +4027,8 @@
                 });
 
             if (entries.length === 0) {
-                container.innerHTML = `<p class="text-xs text-[#9CA3AF] text-center py-6">Aún no hay canciones guardadas en el repertorio.</p>`;
+                const labelEmpty = targetCat === 'alabanza' ? 'Alabanza' : 'Adoración';
+                container.innerHTML = `<p class="text-xs text-[#9CA3AF] text-center py-6">Aún no hay canciones guardadas en <strong>${labelEmpty}</strong>.</p>`;
                 return;
             }
 
@@ -4257,14 +4320,27 @@
             }
 
             for (let d = 1; d <= totalDays; d++) {
+                const dow = new Date(year, month, d).getDay();
+                const isSelectableDay = (dow === 0 || dow === 4);
                 const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                const status = musician ? state.availability?.[musician]?.[dateKey] : null;
+                const status = (isSelectableDay && musician) ? state.availability?.[musician]?.[dateKey] : null;
                 const isServiceDay = !!(state.days?.[d]?.active);
 
                 const btn = document.createElement('button');
                 btn.type = 'button';
 
-                let bgClass = 'bg-[#191919] border-white/15 text-white hover:border-[#2F80ED]';
+                if (!isSelectableDay) {
+                    btn.disabled = true;
+                    btn.className = 'h-16 sm:h-20 rounded-xl border border-white/[0.04] bg-[#0B0D11]/60 text-white/25 flex flex-col items-center justify-center gap-0.5 cursor-not-allowed select-none';
+                    btn.innerHTML = `
+                        <span class="text-sm sm:text-base font-bold leading-none">${d}</span>
+                        <span class="text-[10px] font-semibold opacity-40">—</span>
+                    `;
+                    grid.appendChild(btn);
+                    continue;
+                }
+
+                let bgClass = 'bg-[#191919] border-white/20 text-white hover:border-[#2F80ED]';
                 let iconTxt = '•';
                 if (status === 'yes') {
                     bgClass = 'bg-emerald-600/90 border-emerald-400 text-white shadow-md shadow-emerald-900/40';
