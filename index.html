@@ -42,8 +42,9 @@
                 linear-gradient(165deg, #151A27 0%, #0E1015 55%, #121620 100%);
             background-size: cover;
             background-repeat: no-repeat;
-            padding-top: 0px;
-            padding-bottom: 0px;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            box-sizing: border-box;
         }
 
         .font-condensed {
@@ -558,16 +559,16 @@
     </div>
 
     <!-- Área Principal: Vista Única del Calendario a Pantalla Completa -->
-    <main id="main-workspace" class="flex-1 flex items-start justify-center p-0 w-full h-full overflow-hidden">
+    <main id="main-workspace" class="flex-1 flex items-start justify-center p-0 w-full h-full overflow-visible">
         
         <!-- Contenedor Responsivo con Escalado Automático del Lienzo -->
-        <div id="canvas-viewport" class="w-full h-full flex justify-center items-start overflow-hidden">
+        <div id="canvas-viewport" class="w-full h-full flex justify-center items-start overflow-visible">
             <div id="scale-wrapper" class="origin-top">
                 
                 <!-- ========================================================= -->
                 <!-- LIENZO DEL PÓSTER (Ancho con margen sutil y alto completo) -->
                 <!-- ========================================================= -->
-                <div id="poster-canvas" class="px-3 pt-2 pb-4 flex flex-col justify-between">
+                <div id="poster-canvas" class="px-3 pt-1 pb-2 flex flex-col justify-between">
                     
                     <!-- Encabezado Superior -->
                     <div class="relative z-10">
@@ -2486,8 +2487,15 @@
             if (!viewport || !wrapper || !poster) return;
 
             const bannerHeight = (banner && !banner.classList.contains('hidden')) ? banner.offsetHeight : 0;
+            const computedBody = getComputedStyle(document.body);
+            const safeTop = parseFloat(computedBody.paddingTop) || 0;
+            const safeBottom = parseFloat(computedBody.paddingBottom) || 0;
+            // Garantizar margen superior mínimo para que la Isla Dinámica nunca tape el encabezado
+            const effectiveTopOffset = Math.max(safeTop, 44);
+            const effectiveBottomOffset = Math.max(safeBottom, 12);
+
             const fullW = document.documentElement.clientWidth || window.innerWidth;
-            const fullH = (document.documentElement.clientHeight || window.innerHeight) - bannerHeight;
+            const fullH = (document.documentElement.clientHeight || window.innerHeight) - bannerHeight - effectiveTopOffset - effectiveBottomOffset;
             // Dejar un margen sutil a izquierda y derecha para que no pegue al borde de la pantalla
             const sideMargin = 10;
             const availW = Math.max(280, fullW - sideMargin);
@@ -2512,7 +2520,8 @@
 
             wrapper.style.transformOrigin = 'top center';
             wrapper.style.transform = `scale(${finalScale})`;
-            viewport.style.height = `${availH}px`;
+            viewport.style.paddingTop = `${Math.max(0, effectiveTopOffset - safeTop)}px`;
+            viewport.style.height = `${availH + Math.max(0, effectiveTopOffset - safeTop)}px`;
         }
 
         function setMainMenuOpen(isOpen) {
