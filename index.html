@@ -319,22 +319,6 @@
                             <option value="2028" class="bg-[#171A21]">2028</option>
                         </select>
                     </div>
-
-                    <!-- Controles exclusivos del Director dentro del menú -->
-                    <div class="pt-2 border-t border-white/[0.08] space-y-2.5">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button id="btn-next-month" type="button" class="flex-1 flex items-center justify-center gap-1.5 bg-[#0E1015] hover:bg-[#242A36] text-[#E5E7EB] text-xs font-bold px-3 py-2.5 rounded-xl border border-white/[0.08] transition cursor-pointer">
-                                <span>Copiar al mes siguiente</span>
-                            </button>
-                            <button id="btn-reset" type="button" class="bg-[#0E1015] hover:bg-[#242A36] text-[#8E95A5] hover:text-white text-xs font-bold px-3 py-2.5 rounded-xl border border-white/[0.08] transition cursor-pointer">
-                                Restaurar
-                            </button>
-                        </div>
-                        <div class="pt-2 border-t border-white/10 flex items-center justify-between text-xs text-[#8E95A5]">
-                            <span id="cloud-status-text">Sincronizado</span>
-                            <span id="active-services-count" class="font-semibold text-white">9 servicios</span>
-                        </div>
-                    </div>
                 </div>
                 <span id="team-space-id" class="hidden">equipo-alabanza</span>
             </div>
@@ -634,7 +618,7 @@
             <div class="bg-[#121316]/90 px-5 py-4 border-b border-white/10 flex items-center justify-between shrink-0">
                 <div>
                     <h3 id="modal-day-title" class="text-lg font-extrabold text-[#ECDBBA]">Editar Servicio</h3>
-                    <p class="text-xs text-[#9D9D9C]">Asigna músicos, color de tarjeta y repertorio de canciones</p>
+                    <p class="text-xs text-[#9D9D9C]">Asigna músicos y repertorio de canciones</p>
                 </div>
                 <button id="btn-close-modal" type="button" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-[#ECDBBA] flex items-center justify-center transition cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -647,24 +631,6 @@
                 </label>
 
                 <div id="service-fields" class="space-y-4">
-                    <div>
-                        <span class="block text-xs font-bold uppercase tracking-wider text-[#9D9D9C] mb-2">Color de Tarjeta</span>
-                        <div class="grid grid-cols-4 gap-2">
-                            <button type="button" data-color="terracotta" class="color-opt flex items-center justify-center gap-1.5 bg-[#121316] p-2 rounded-xl border-2 border-transparent text-xs font-bold text-white cursor-pointer">
-                                <span id="swatch-opt-terracotta" class="w-4 h-4 rounded-full bg-[#1E3A5F]"></span> 1
-                            </button>
-                            <button type="button" data-color="olive" class="color-opt flex items-center justify-center gap-1.5 bg-[#121316] p-2 rounded-xl border-2 border-transparent text-xs font-bold text-white cursor-pointer">
-                                <span id="swatch-opt-olive" class="w-4 h-4 rounded-full bg-[#1C222D]"></span> 2
-                            </button>
-                            <button type="button" data-color="ochre" class="color-opt flex items-center justify-center gap-1.5 bg-[#121316] p-2 rounded-xl border-2 border-transparent text-xs font-bold text-white cursor-pointer">
-                                <span id="swatch-opt-ochre" class="w-4 h-4 rounded-full bg-[#2D325A]"></span> 3
-                            </button>
-                            <button type="button" data-color="cream" class="color-opt flex items-center justify-center gap-1.5 bg-[#121316] p-2 rounded-xl border-2 border-transparent text-xs font-bold text-white cursor-pointer">
-                                <span id="swatch-opt-cream" class="w-4 h-4 rounded-full bg-[#E5E7EB]"></span> 4
-                            </button>
-                        </div>
-                    </div>
-
                     <div class="bg-[#121316]/85 p-3 rounded-xl border border-white/10 text-xs space-y-1">
                         <span class="font-bold text-[#ECDBBA] block">Disponibilidad Reportada:</span>
                         <div id="modal-day-avail-content"></div>
@@ -1239,10 +1205,24 @@
                     updatedAt: Date.now()
                 };
                 const okDir = await fbPut(`${base}/director`, directorPayload);
+                await fbPut(`${base}/musicians_v2`, Array.isArray(stateObj.musicians) ? stateObj.musicians : []);
                 if (stateObj.claimedDevices && typeof stateObj.claimedDevices === 'object') {
                     await fbPut(`${base}/claimedDevices`, stateObj.claimedDevices);
                 }
                 return okDir;
+            }
+
+            async function deleteMemberFromCloud(roomId, memberName) {
+                if (!memberName) return;
+                const base = getRoomBaseUrl(roomId);
+                const safeMember = cleanKey(memberName);
+                try {
+                    await Promise.allSettled([
+                        fetch(`${base}/members/${safeMember}.json`, { method: 'DELETE' }),
+                        fetch(`${base}/activeDevices_v3/${safeMember}.json`, { method: 'DELETE' }),
+                        fetch(`${base}/profilePhotos_v2/${safeMember}.json`, { method: 'DELETE' })
+                    ]);
+                } catch (e) {}
             }
 
             async function claimDeviceNameInCloud(roomId, memberName) {
@@ -1355,11 +1335,14 @@
                     const rootPhotosObj = roomData.profilePhotos_v2 || {};
                     const rootConfirmedKeys = roomData.confirmedKeys || {};
 
-                    const memberNames = new Set(
-                        (dirDoc && Array.isArray(dirDoc.musicians))
+                    const hasExplicitMusicians = Object.prototype.hasOwnProperty.call(roomData, 'musicians_v2');
+                    const resolvedMusiciansList = hasExplicitMusicians
+                        ? (Array.isArray(roomData.musicians_v2) ? roomData.musicians_v2 : [])
+                        : ((dirDoc && Array.isArray(dirDoc.musicians))
                             ? dirDoc.musicians
-                            : (currentState.musicians || [])
-                    );
+                            : (currentState.musicians || []));
+
+                    const memberNames = new Set(resolvedMusiciansList);
 
                     const mergedAvailability = { ...(currentState.availability || {}) };
                     const mergedPhotos = {};
@@ -1483,7 +1466,7 @@
                 return `${getRoomBaseUrl(roomId)}.json`;
             }
 
-            return { pushDirectorState, claimDeviceNameInCloud, clearAllClaimedDevicesInCloud, pushSingerKeyUpdate, pushMemberData, pullFullRoomState, pingConnection, getStreamUrl };
+            return { pushDirectorState, deleteMemberFromCloud, claimDeviceNameInCloud, clearAllClaimedDevicesInCloud, pushSingerKeyUpdate, pushMemberData, pullFullRoomState, pingConnection, getStreamUrl };
         })();
 
         // =========================================================
@@ -2518,14 +2501,16 @@
                     state.musicians = (state.musicians || []).filter(x => x !== m);
                     if (state.claimedDevices) delete state.claimedDevices[m];
                     if (state.availability) delete state.availability[m];
+                    if (state.profilePhotos) delete state.profilePhotos[m];
                     if (selectedMusicianForAvail === m) {
                         selectedMusicianForAvail = '';
                         localStorage.removeItem('turno_worship_saved_musician_v1');
                     }
                     SoundEngine.playTap();
                     syncMusicianSelectors();
+                    await CloudRelay.deleteMemberFromCloud(currentRoomId, m);
                     await saveState();
-                    showToast(`✓ ${m} eliminado del equipo`);
+                    showToast(`✓ ${m} eliminado permanentemente`);
                 });
 
                 chip.appendChild(labelSpan);
@@ -3241,12 +3226,13 @@
             });
 
             // Modo Director (PIN)
-            document.getElementById('btn-admin-mode')?.addEventListener('click', () => {
+            document.getElementById('btn-admin-mode')?.addEventListener('click', async () => {
                 if (isAdminUnlocked) {
+                    await saveState();
                     isAdminUnlocked = false;
                     applyAdminModeUI();
                     renderCalendar();
-                    showToast('Modo Director bloqueado');
+                    showToast('Modo Director bloqueado y guardado');
                     return;
                 }
                 const modal = document.getElementById('admin-pin-modal');
