@@ -50,10 +50,10 @@
             font-family: var(--title-font);
         }
 
-        /* Estilo del Lienzo del Póster 9:16 integrado sin marcos laterales */
+        /* Estilo del Lienzo del Póster adaptado de extremo a extremo sin franjas laterales */
         #poster-canvas {
             width: 720px;
-            min-height: 1220px;
+            min-height: 1360px;
             background-color: transparent;
             font-family: var(--body-font);
             border: none;
@@ -99,11 +99,11 @@
             letter-spacing: -0.02em;
         }
 
-        /* Cuadrícula de 7 columnas con proporción exacta: DOM y JUE anchos, días libres angostos */
+        /* Cuadrícula de 7 columnas: DOM y JUE protagonistas bien anchos, días sin servicio ultra angostos */
         .calendar-grid {
             display: grid;
-            grid-template-columns: 1.85fr 0.72fr 0.72fr 0.72fr 1.55fr 0.72fr 0.72fr;
-            gap: 10px;
+            grid-template-columns: 2.55fr 0.40fr 0.40fr 0.40fr 2.35fr 0.40fr 0.40fr;
+            gap: 6px;
         }
 
         /* Modo cuadrícula uniforme opcional */
@@ -158,12 +158,12 @@
             align-items: center;
             justify-content: center;
             border-radius: 9999px;
-            min-width: 24px;
-            height: 22px;
-            padding: 0 4px;
+            min-width: 28px;
+            height: 24px;
+            padding: 0 5px;
             font-weight: 800;
-            font-size: 10px;
-            line-height: 22px;
+            font-size: 11px;
+            line-height: 24px;
             text-align: center;
             flex-shrink: 0;
             letter-spacing: -0.02em;
@@ -565,15 +565,15 @@
             <div id="scale-wrapper" class="origin-center">
                 
                 <!-- ========================================================= -->
-                <!-- LIENZO DEL PÓSTER (720 x 1220 px - Sin marcos laterales)  -->
+                <!-- LIENZO DEL PÓSTER (Ancho completo sin marcos laterales)   -->
                 <!-- ========================================================= -->
-                <div id="poster-canvas" class="px-2.5 pt-3 pb-3 flex flex-col justify-between">
+                <div id="poster-canvas" class="px-1 pt-2 pb-2 flex flex-col justify-between">
                     
                     <!-- Encabezado Superior -->
                     <div class="relative z-10">
                         <!-- Foto de Perfil Circular Grande a la Izquierda + Título del Mes Centrado + Menú a la Derecha -->
-                        <div class="relative flex items-center justify-center mb-3 pt-1 min-h-[84px]">
-                            <button type="button" id="btn-header-avatar" title="Tu perfil" class="no-export absolute left-0 top-1/2 -translate-y-1/2 w-20 h-20 rounded-full bg-[#171C28] hover:bg-[#1F2738] active:scale-95 border-[3px] border-[#2F80ED]/80 flex items-center justify-center overflow-hidden shadow-xl shadow-black/50 transition cursor-pointer z-20">
+                        <div class="relative flex items-center justify-center mb-2.5 pt-0.5 min-h-[76px]">
+                            <button type="button" id="btn-header-avatar" title="Tu perfil" class="no-export absolute left-0 top-1/2 -translate-y-1/2 w-[72px] h-[72px] rounded-full bg-[#171C28] hover:bg-[#1F2738] active:scale-95 border-[3px] border-[#2F80ED]/80 flex items-center justify-center overflow-hidden shadow-xl shadow-black/50 transition cursor-pointer z-20">
                                 <img id="header-profile-avatar-img" src="" alt="Perfil" class="w-full h-full object-cover hidden">
                                 <span id="header-profile-avatar-initials" class="text-xl font-extrabold text-[#60A5FA]">TW</span>
                             </button>
@@ -581,7 +581,7 @@
                                 contenteditable="false" 
                                 spellcheck="false"
                                 title="Título del mes"
-                                class="font-condensed text-[44px] font-extrabold tracking-[-0.02em] text-white leading-none uppercase text-center pl-24 pr-16 focus:outline-none focus:bg-white/10 rounded-lg">
+                                class="font-condensed text-[46px] font-extrabold tracking-[-0.02em] text-white leading-none uppercase text-center pl-20 pr-14 focus:outline-none focus:bg-white/10 rounded-lg">
                                 DICIEMBRE
                             </h2>
                             <button type="button" id="btn-toggle-menu" title="Abrir menú principal" class="no-export absolute right-0 top-1/2 -translate-y-1/2 w-12 h-12 rounded-2xl bg-[#2F80ED] hover:bg-[#3B8BF5] active:scale-95 text-white border border-white/25 flex items-center justify-center shadow-lg transition cursor-pointer z-20">
@@ -590,7 +590,7 @@
                         </div>
 
                         <!-- Barra de Leyenda Oscura Elevada con Círculos de Roles -->
-                        <div id="legend-bar" class="poster-legend-depth bg-[#171A21] text-[#E5E7EB] rounded-full py-2 px-3 flex items-center justify-center flex-wrap gap-1.5 text-[10.5px] font-semibold tracking-tight mb-3.5">
+                        <div id="legend-bar" class="poster-legend-depth bg-[#171A21] text-[#E5E7EB] rounded-full py-1.5 px-2.5 flex items-center justify-center flex-wrap gap-1.5 text-[11px] font-bold tracking-tight mb-2.5">
                             <span class="inline-flex items-center gap-1 whitespace-nowrap"><span class="role-badge" data-role-badge="D">D</span><span>Batería</span></span>
                             <span class="opacity-40">•</span>
                             <span class="inline-flex items-center gap-1 whitespace-nowrap"><span class="role-badge" data-role-badge="K">K</span><span>Piano</span></span>
@@ -609,19 +609,19 @@
                         </div>
 
                         <!-- Encabezados de Días de la Semana -->
-                        <div id="days-header" class="calendar-grid text-center text-[#9CA3AF] font-bold text-[17px] tracking-wider mb-2.5">
-                            <div>DOM</div>
-                            <div>LUN</div>
-                            <div>MAR</div>
-                            <div>MIÉ</div>
-                            <div>JUE</div>
-                            <div>VIE</div>
-                            <div>SÁB</div>
+                        <div id="days-header" class="calendar-grid text-center text-[#9CA3AF] font-extrabold text-[15px] tracking-wider mb-2">
+                            <div class="text-white text-[17px]">DOMINGO</div>
+                            <div class="text-[12px] opacity-75 self-center">L</div>
+                            <div class="text-[12px] opacity-75 self-center">M</div>
+                            <div class="text-[12px] opacity-75 self-center">M</div>
+                            <div class="text-white text-[17px]">JUEVES</div>
+                            <div class="text-[12px] opacity-75 self-center">V</div>
+                            <div class="text-[12px] opacity-75 self-center">S</div>
                         </div>
                     </div>
 
                     <!-- Cuadrícula de Semanas del Mes (Generada dinámicamente) -->
-                    <div id="calendar-weeks" class="relative z-10 flex-1 flex flex-col gap-3">
+                    <div id="calendar-weeks" class="relative z-10 flex-1 flex flex-col gap-2.5">
                         <!-- Filas de semanas renderizadas por JS -->
                     </div>
 
@@ -2208,10 +2208,10 @@
                     const isActive = !!(svc && svc.active);
 
                     if (!isActive) {
-                        cell.className = 'day-card-interactive poster-free-depth rounded-2xl p-2 flex flex-col items-center justify-start';
+                        cell.className = 'day-card-interactive poster-free-depth rounded-xl py-2 px-0.5 flex flex-col items-center justify-start';
                         cell.style.backgroundColor = freeDayBg;
                         cell.style.color = freeDayText;
-                        cell.innerHTML = `<span class="day-number-badge text-[15px] font-extrabold leading-none mt-0.5">${dayNum}</span>`;
+                        cell.innerHTML = `<span class="day-number-badge text-[13px] font-extrabold leading-none mt-0.5">${dayNum}</span>`;
                     } else {
                         const colorKey = svc.color || 'terracotta';
                         const cardBg = state.cardColors?.[colorKey] || DEFAULT_CARD_COLORS[colorKey] || '#1E3A5F';
@@ -2221,10 +2221,10 @@
                         const songs = Array.isArray(svc.songs) ? svc.songs : [];
                         const hasNewSong = songs.some(s => !!s.isNew);
                         const songCountBadge = songs.length > 0
-                            ? `<span class="inline-flex items-center gap-0.5 text-[10px] font-extrabold px-1.5 py-0.5 rounded-md ${isLightCard ? 'bg-black/10 text-[#14171F]' : 'bg-white/15 text-white'}">♪${songs.length}</span>`
+                            ? `<span class="inline-flex items-center gap-0.5 text-[11px] font-extrabold px-2 py-0.5 rounded-md ${isLightCard ? 'bg-black/10 text-[#14171F]' : 'bg-white/15 text-white'}">♪${songs.length}</span>`
                             : '';
                         const newBadge = hasNewSong
-                            ? `<span class="bg-red-600 text-white text-[9.5px] font-black px-1.5 py-0.5 rounded uppercase tracking-wider shadow">NUEVA</span>`
+                            ? `<span class="bg-red-600 text-white text-[10px] font-black px-1.5 py-0.5 rounded uppercase tracking-wider shadow">NUEVA</span>`
                             : '';
 
                         const rolesOrder = ['D', 'K', 'B', 'EG1', 'EG2', 'AG', 'V', 'S'];
@@ -2233,25 +2233,23 @@
                                 ? (svc.EG1 !== undefined ? svc.EG1 : (svc.EG || ''))
                                 : (svc[rk] || '');
                             const val = (rawVal || '').trim();
-                            const alwaysShow = (rk === 'EG1' || rk === 'EG2');
-                            if (!val && !alwaysShow) return '';
+                            if (!val) return '';
                             const badgeBg = state.roleColors?.[rk] || state.roleColors?.EG || '#2F80ED';
                             const badgeText = getContrastTextColor(badgeBg);
-                            const displayName = val || '—';
                             return `
-                                <div class="flex items-start gap-1.5 leading-tight">
-                                    <span class="role-badge mt-[1px]" style="background-color:${badgeBg};color:${badgeText};">${rk}</span>
-                                    <span class="text-[13px] font-bold tracking-tight break-words min-w-0 flex-1 ${val ? '' : 'opacity-45'}" style="color:${cardText};">${displayName}</span>
+                                <div class="flex items-center gap-2 leading-snug">
+                                    <span class="role-badge" style="background-color:${badgeBg};color:${badgeText};">${rk}</span>
+                                    <span class="text-[15.5px] font-extrabold tracking-tight break-words min-w-0 flex-1" style="color:${cardText};">${val}</span>
                                 </div>
                             `;
                         }).join('');
 
-                        cell.className = 'day-card-interactive poster-card-depth rounded-2xl p-2.5 flex flex-col justify-between gap-1.5';
+                        cell.className = 'day-card-interactive poster-card-depth rounded-2xl p-3 flex flex-col justify-between gap-1.5';
                         cell.style.backgroundColor = cardBg;
                         cell.style.color = cardText;
                         cell.innerHTML = `
-                            <div class="flex items-center justify-between gap-1">
-                                <span class="day-number-badge inline-flex items-center justify-center min-w-[24px] h-[22px] px-1.5 rounded-lg text-[13px] font-extrabold ${isLightCard ? 'bg-black/10 text-[#14171F]' : 'bg-black/30 text-white'}">${dayNum}</span>
+                            <div class="flex items-center justify-between gap-1 pb-0.5 border-b ${isLightCard ? 'border-black/10' : 'border-white/10'}">
+                                <span class="day-number-badge inline-flex items-center justify-center min-w-[28px] h-[25px] px-2 rounded-lg text-[15px] font-black ${isLightCard ? 'bg-black/10 text-[#14171F]' : 'bg-black/35 text-white'}">${dayNum}</span>
                                 <div class="flex items-center gap-1 flex-wrap justify-end">
                                     ${newBadge}
                                     ${songCountBadge}
@@ -2488,13 +2486,19 @@
             if (!viewport || !wrapper || !poster) return;
 
             const bannerHeight = (banner && !banner.classList.contains('hidden')) ? banner.offsetHeight : 0;
-            wrapper.style.transformOrigin = 'center center';
             const availW = document.documentElement.clientWidth || window.innerWidth;
             const safeTop = parseFloat(getComputedStyle(document.body).paddingTop) || 0;
             const safeBottom = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
-            const availH = Math.max(260, (document.documentElement.clientHeight || window.innerHeight) - bannerHeight - safeTop - safeBottom - 2);
-            const posterH = Math.max(1220, poster.offsetHeight || 1240);
-            const scaleX = (availW - 4) / 720;
+            const availH = Math.max(260, (document.documentElement.clientHeight || window.innerHeight) - bannerHeight - safeTop - safeBottom);
+
+            // Ajusta dinámicamente la altura interna del lienzo a la proporción exacta de la pantalla del teléfono
+            // para ocupar todo el ancho de extremo a extremo sin dejar franjas vacías a los lados.
+            const targetPosterHeight = Math.max(1240, Math.round(720 * (availH / Math.max(320, availW))));
+            poster.style.minHeight = `${targetPosterHeight}px`;
+
+            wrapper.style.transformOrigin = 'center center';
+            const posterH = Math.max(targetPosterHeight, poster.offsetHeight || targetPosterHeight);
+            const scaleX = availW / 720;
             const scaleY = availH / posterH;
             const fitScale = manualZoom !== null ? manualZoom : Math.min(scaleX, scaleY);
             wrapper.style.transform = `scale(${fitScale})`;
