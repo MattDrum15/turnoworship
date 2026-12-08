@@ -425,7 +425,7 @@
     <script>
         const OneSignalBridge = (() => {
             const APP_ID = '06ce6f0e-efb9-4513-99d1-52224256f2b0';
-            const REST_KEY = ['os_v2_app_', 'a3hg6dxpxfcrhgorkireevxswcmcftgcd7huya4wjou57b74dzsvz7y7jq7vfhlvjxwqs5kaa7mql6aw7fnyzgx3fobyjino5cy32lq'].join('');
+            const PUSH_BRIDGE_URL = 'https://script.google.com/macros/s/AKfycbzs5QtLPDTCI8z666QFj519EIC-Vy9zjY_Doj9whHSWPJzXhDi-RRnnzugBWXLgGIx3Ng/exec';
             let initialized = false;
 
             function updatePushPill(txt, ok) {
@@ -477,29 +477,19 @@
 
             async function sendPushNotification(title, message) {
                 try {
-                    const res = await fetch('https://api.onesignal.com/notifications', {
+                    const res = await fetch(PUSH_BRIDGE_URL, {
                         method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': `Key ${REST_KEY}`
-                        },
-                        body: JSON.stringify({
-                            app_id: APP_ID,
-                            target_channel: 'push',
-                            headings: { es: title, en: title },
-                            contents: { es: message, en: message },
-                            url: 'https://mattdrum15.github.io/turnoworship/',
-                            included_segments: ['Total Subscriptions']
-                        })
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ title, message })
                     });
                     const data = await res.json().catch(() => ({}));
-                    if (!res.ok) {
-                        const reason = data?.errors?.[0] || `HTTP ${res.status}`;
-                        showToast(`Aviso Push: ${reason}`);
+                    if (data?.errors && data.errors.length) {
+                        showToast(`OneSignal: ${data.errors[0]}`);
                         return false;
                     }
-                    return true;
+                    return res.ok;
                 } catch (e) {
+                    showToast('Error al conectar con el puente de avisos');
                     return false;
                 }
             }
@@ -920,8 +910,9 @@
 
             document.getElementById('btn-menu-activate-push').onclick = () => OneSignalBridge.requestPushPermission();
             document.getElementById('btn-menu-test-push').onclick = async () => {
+                showToast('Enviando prueba...');
                 const ok = await OneSignalBridge.sendPushNotification('Turno Worship 🔔', `Prueba enviada por ${selectedMusicianForAvail || 'el equipo'}`);
-                if (ok) showToast('✓ Aviso enviado (bloquea tu celular)');
+                if (ok) showToast('✓ ¡Aviso enviado! Bloquea tu pantalla');
             };
 
             document.getElementById('btn-open-team-chat').onclick = () => { renderChatMessages(); const cm = document.getElementById('team-chat-modal'); cm.classList.remove('hidden'); cm.classList.add('flex'); };
