@@ -105,12 +105,11 @@
             background-size: cover;
             background-repeat: no-repeat;
             padding-top: env(safe-area-inset-top, 0px);
-            padding-bottom: env(safe-area-inset-bottom, 0px);
+            padding-bottom: max(env(safe-area-inset-bottom, 0px), 4px);
             box-sizing: border-box;
         }
         #poster-canvas {
             width: 720px;
-            min-height: 1120px;
             background-color: transparent;
             position: relative;
             box-sizing: border-box;
@@ -314,15 +313,15 @@
 
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- CALENDARIO PRINCIPAL -->
-    <main id="main-workspace" class="flex-1 flex items-center justify-center p-0 w-full h-full overflow-hidden">
-        <div id="canvas-viewport" class="w-full h-full flex justify-center items-center overflow-hidden">
-            <div id="scale-wrapper" class="origin-center">
-                <div id="poster-canvas" class="px-3.5 pt-1.5 pb-2 flex flex-col justify-between">
-                    <div class="relative z-10">
-                        <!-- HEADER ESTILO PRO -->
-                        <div class="flex items-center justify-between mb-2.5 pt-0.5 px-1">
-                            <button type="button" id="btn-header-avatar" class="relative w-[56px] h-[56px] rounded-full p-[2.5px] bg-gradient-to-tr from-[#3B82F6] via-[#8B5CF6] to-[#EC4899] shadow-xl cursor-pointer shrink-0">
+    <!-- CALENDARIO PRINCIPAL (AJUSTADO DE ARRIBA DEBAJO DE LA DYNAMIC ISLAND HASTA ABAJO) -->
+    <main id="main-workspace" class="flex-1 flex items-start justify-center p-0 w-full h-full overflow-hidden">
+        <div id="canvas-viewport" class="w-full h-full flex justify-center items-start overflow-hidden">
+            <div id="scale-wrapper" class="origin-top">
+                <div id="poster-canvas" class="px-3 pt-1 pb-1.5 flex flex-col justify-between">
+                    <div class="relative z-10 shrink-0">
+                        <!-- HEADER ESTILO PRO DEBAJO DE LA ISLA DINÁMICA -->
+                        <div class="flex items-center justify-between mb-2 pt-0 px-0.5">
+                            <button type="button" id="btn-header-avatar" class="relative w-[54px] h-[54px] rounded-full p-[2.5px] bg-gradient-to-tr from-[#3B82F6] via-[#8B5CF6] to-[#EC4899] shadow-xl cursor-pointer shrink-0">
                                 <div class="w-full h-full rounded-full bg-[#111520] flex items-center justify-center overflow-hidden">
                                     <img id="header-profile-avatar-img" src="" alt="Perfil" class="w-full h-full object-cover hidden">
                                     <span id="header-profile-avatar-initials" class="text-base font-extrabold text-[#93C5FD]">TW</span>
@@ -346,7 +345,7 @@
                         </div>
 
                         <!-- LEYENDA EN CÁPSULAS INDIVIDUALES -->
-                        <div id="legend-bar" class="flex items-center justify-center flex-wrap gap-1.5 mb-2.5">
+                        <div id="legend-bar" class="flex items-center justify-center flex-wrap gap-1.5 mb-2">
                             <span class="legend-pill"><span class="role-circle" data-role-badge="D">D</span><span>Batería</span></span>
                             <span class="legend-pill"><span class="role-circle" data-role-badge="K">K</span><span>Piano</span></span>
                             <span class="legend-pill"><span class="role-circle" data-role-badge="B">B</span><span>Bajo</span></span>
@@ -571,7 +570,6 @@
         let currentRoomId = localStorage.getItem('turno_worship_room_id') || 'equipo-alabanza';
         let activeLibraryCategoryFilter = 'alabanza', lastSyncedHash = '';
 
-        // Registro persistente de IDs de notificaciones ya abiertas por el usuario
         let acknowledgedAlertIds = (() => {
             try {
                 const arr = JSON.parse(localStorage.getItem('turno_worship_ack_alerts_v1') || '[]');
@@ -579,7 +577,6 @@
             } catch (e) { return new Set(); }
         })();
 
-        // Lista persistente de notificaciones pendientes sin abrir en este dispositivo
         let pendingAlertsQueue = (() => {
             try {
                 const arr = JSON.parse(localStorage.getItem('turno_worship_pending_queue_v1') || '[]');
@@ -606,7 +603,6 @@
             return false;
         }
 
-        // AudioContext desbloqueado en iOS/Android para tocar sonido corto de un tono en cada aviso
         let sharedAudioCtx = null;
         function unlockAudioContext() {
             try {
@@ -629,7 +625,7 @@
                 const osc = sharedAudioCtx.createOscillator();
                 const gain = sharedAudioCtx.createGain();
                 osc.type = 'sine';
-                osc.frequency.setValueAtTime(880, sharedAudioCtx.currentTime); // Un solo tono corto limpio
+                osc.frequency.setValueAtTime(880, sharedAudioCtx.currentTime);
                 gain.gain.setValueAtTime(0.0001, sharedAudioCtx.currentTime);
                 gain.gain.linearRampToValueAtTime(0.11, sharedAudioCtx.currentTime + 0.015);
                 gain.gain.exponentialRampToValueAtTime(0.0001, sharedAudioCtx.currentTime + 0.22);
@@ -699,7 +695,6 @@
             };
         }
 
-        // Renderiza toda la pila de notificaciones pendientes (una encima de otra) y solo quita la que el usuario toque en "Ver ahora"
         function renderPendingAlertsStack() {
             const overlay = document.getElementById('center-live-alert');
             const stack = document.getElementById('center-alerts-stack');
@@ -761,7 +756,6 @@
             if (acknowledgedAlertIds.has(alertItem.id)) return false;
             if (pendingAlertsQueue.some(a => a.id === alertItem.id)) return false;
 
-            // La más reciente aparece arriba de la pila
             pendingAlertsQueue.unshift(alertItem);
             saveAlertsPersistence();
             renderPendingAlertsStack();
@@ -792,7 +786,6 @@
             }
         }
 
-        // Busca todas las canciones asignadas a esta persona cuyo tono siga en Pendiente
         function findAllPendingSongsForCurrentUser() {
             const myName = (selectedMusicianForAvail || '').trim().toLowerCase();
             if (!myName) return [];
@@ -1115,7 +1108,7 @@
             }
         }
 
-        // Cálculo exacto usando el contenedor real visible para que nunca se corte abajo en iOS
+        // Estira el lienzo para cubrir desde justo debajo de la Dynamic Island hasta el borde inferior sin espacios vacíos
         function updateResponsiveScale() {
             const wrapper = document.getElementById('scale-wrapper');
             const poster = document.getElementById('poster-canvas');
@@ -1123,21 +1116,18 @@
             if (!wrapper || !poster || !viewport) return;
 
             const rect = viewport.getBoundingClientRect();
-            const availW = Math.max(300, (rect.width || window.innerWidth) - 8);
-            const availH = Math.max(460, (rect.height || window.innerHeight) - 8);
+            const availW = Math.max(300, rect.width || window.innerWidth);
+            const availH = Math.max(460, rect.height || window.innerHeight);
 
-            poster.style.height = 'auto';
-            poster.style.width = '720px';
-            const naturalH = Math.max(960, poster.scrollHeight);
-
-            const scale = Math.min(availW / 720, availH / naturalH);
-            const scaledW = Math.floor(720 * scale);
-            const scaledH = Math.floor(naturalH * scale);
+            const scale = availW / 720;
+            const targetPosterH = Math.max(920, Math.floor(availH / scale));
 
             poster.style.width = '720px';
-            poster.style.height = `${naturalH}px`;
-            wrapper.style.width = `${scaledW}px`;
-            wrapper.style.height = `${scaledH}px`;
+            poster.style.height = `${targetPosterH}px`;
+            poster.style.minHeight = `${targetPosterH}px`;
+
+            wrapper.style.width = `${Math.floor(720 * scale)}px`;
+            wrapper.style.height = `${Math.floor(targetPosterH * scale)}px`;
             poster.style.transformOrigin = 'top left';
             poster.style.transform = `scale(${scale})`;
             wrapper.style.transform = 'none';
@@ -1513,7 +1503,6 @@
         }
 
         function evaluateAlertsForCurrentUser(remote) {
-            // 1) Canciones asignadas a esta persona con tono Pendiente -> tarjeta ROJA persistente en la pila
             const pendingSongs = findAllPendingSongsForCurrentUser();
             pendingSongs.forEach(item => {
                 const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, item.day).getDay()];
@@ -1526,7 +1515,6 @@
                 });
             });
 
-            // 2) Historial de avisos generales del grupo (verde ensayo / naranja disponibilidad / azul cambios)
             const historyList = Array.isArray(remote.alertHistory) ? remote.alertHistory : [];
             if (historyList.length > 0) {
                 historyList.forEach(ev => {
@@ -1597,7 +1585,6 @@
             renderCalendar();
             renderPendingAlertsStack();
 
-            // Recalcula escala en múltiples tiempos para garantizar encuadre completo en iOS PWA
             updateResponsiveScale();
             setTimeout(updateResponsiveScale, 80);
             setTimeout(updateResponsiveScale, 300);
@@ -1652,7 +1639,6 @@
                 inp.value = ''; syncMusicianSelectors(); await CloudRelay.pushDirectorState(currentRoomId, state); showToast(`✓ ${name} agregado`);
             };
 
-            // Director: Enviar solicitud de marcar disponibilidad a todos en color ANARANJADO
             document.getElementById('btn-request-group-avail').onclick = async () => {
                 const nowTs = Date.now();
                 const actorSig = getCurrentActorSignature();
