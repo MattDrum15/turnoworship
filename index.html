@@ -7,13 +7,85 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Turno Worship">
-    <meta name="theme-color" content="#07090E">
-    <link rel="manifest" href="./manifest.json">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%2307090E'/%3E%3Ccircle cx='256' cy='256' r='186' fill='none' stroke='%23EAE9E4' stroke-width='22'/%3E%3Ccircle cx='256' cy='256' r='160' fill='none' stroke='%23EAE9E4' stroke-width='10'/%3E%3Ccircle cx='256' cy='256' r='54' fill='%23EAE9E4'/%3E%3Ctext x='256' y='262' fill='%233B82F6' font-family='Georgia, cursive' font-style='italic' font-weight='700' font-size='64' text-anchor='middle'%3ETurno%3C/text%3E%3C/svg%3E">
+    <meta name="theme-color" content="#132B4C">
+    <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
+    <link id="dynamic-apple-icon" rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23132B4C'/%3E%3Cg fill='none' stroke='%23EFECE6' stroke-linecap='round'%3E%3Ccircle cx='262' cy='262' r='186' stroke-width='20'/%3E%3Ccircle cx='262' cy='262' r='160' stroke-width='10'/%3E%3C/g%3E%3Cg fill='%23EFECE6'%3E%3Ccircle cx='262' cy='68' r='11'/%3E%3Ccircle cx='399' cy='125' r='11'/%3E%3Ccircle cx='456' cy='262' r='11'/%3E%3Ccircle cx='399' cy='399' r='11'/%3E%3Ccircle cx='262' cy='456' r='11'/%3E%3Ccircle cx='125' cy='399' r='11'/%3E%3Ccircle cx='68' cy='262' r='11'/%3E%3C/g%3E%3Ccircle cx='262' cy='262' r='56' fill='%23EFECE6'/%3E%3Cg stroke='%23132B4C' stroke-width='26' stroke-linecap='round'%3E%3Cline x1='168' y1='64' x2='196' y2='456'/%3E%3Cline x1='208' y1='78' x2='112' y2='452'/%3E%3C/g%3E%3Cg stroke='%23EFECE6' stroke-width='13' stroke-linecap='round'%3E%3Cline x1='168' y1='64' x2='196' y2='456'/%3E%3Cline x1='208' y1='78' x2='112' y2='452'/%3E%3C/g%3E%3Cellipse cx='167' cy='54' rx='11' ry='16' transform='rotate(-4 167 54)' fill='%23EFECE6'/%3E%3Cellipse cx='211' cy='68' rx='11' ry='16' transform='rotate(14 211 68)' fill='%23EFECE6'/%3E%3Ctext x='262' y='266' fill='%23EF2B2D' font-family='Georgia, cursive' font-style='italic' font-weight='700' font-size='64' text-anchor='middle'%3ETurno%3C/text%3E%3Ctext x='262' y='292' fill='%23111827' font-family='Arial, sans-serif' font-weight='800' font-size='14' letter-spacing='3' text-anchor='middle'%3EWORSHIP%3C/text%3E%3C/svg%3E">
+    <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23132B4C'/%3E%3Cg fill='none' stroke='%23EFECE6' stroke-linecap='round'%3E%3Ccircle cx='262' cy='262' r='186' stroke-width='20'/%3E%3Ccircle cx='262' cy='262' r='160' stroke-width='10'/%3E%3C/g%3E%3Ccircle cx='262' cy='262' r='56' fill='%23EFECE6'/%3E%3Cg stroke='%23EFECE6' stroke-width='13' stroke-linecap='round'%3E%3Cline x1='168' y1='64' x2='196' y2='456'/%3E%3Cline x1='208' y1='78' x2='112' y2='452'/%3E%3C/g%3E%3Ctext x='262' y='266' fill='%23EF2B2D' font-family='Georgia, cursive' font-style='italic' font-weight='700' font-size='64' text-anchor='middle'%3ETurno%3C/text%3E%3Ctext x='262' y='292' fill='%23111827' font-family='Arial, sans-serif' font-weight='800' font-size='14' letter-spacing='3' text-anchor='middle'%3EWORSHIP%3C/text%3E%3C/svg%3E">
+    <script>
+        // Genera el ícono PNG 512x512 exacto del logo Turno Worship (baquetas + batería) para iOS/Android al instalar en Pantalla de Inicio
+        (function applyCustomAppIcon() {
+            try {
+                const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+                    <rect width="512" height="512" fill="#132B4C"/>
+                    <g fill="none" stroke="#EFECE6" stroke-linecap="round">
+                        <circle cx="264" cy="264" r="184" stroke-width="20"/>
+                        <circle cx="264" cy="264" r="158" stroke-width="10"/>
+                    </g>
+                    <g fill="#EFECE6">
+                        <circle cx="264" cy="70" r="11"/>
+                        <circle cx="401" cy="127" r="11"/>
+                        <circle cx="458" cy="264" r="11"/>
+                        <circle cx="401" cy="401" r="11"/>
+                        <circle cx="264" cy="458" r="11"/>
+                        <circle cx="127" cy="401" r="11"/>
+                        <circle cx="70" cy="264" r="11"/>
+                    </g>
+                    <circle cx="264" cy="264" r="56" fill="#EFECE6"/>
+                    <g stroke="#132B4C" stroke-width="26" stroke-linecap="round">
+                        <line x1="168" y1="64" x2="196" y2="456"/>
+                        <line x1="208" y1="78" x2="112" y2="452"/>
+                    </g>
+                    <g stroke="#EFECE6" stroke-width="13" stroke-linecap="round">
+                        <line x1="168" y1="64" x2="196" y2="456"/>
+                        <line x1="208" y1="78" x2="112" y2="452"/>
+                    </g>
+                    <ellipse cx="167" cy="54" rx="11" ry="16" transform="rotate(-4 167 54)" fill="#EFECE6"/>
+                    <ellipse cx="211" cy="68" rx="11" ry="16" transform="rotate(14 211 68)" fill="#EFECE6"/>
+                    <text x="264" y="266" fill="#EF2B2D" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" font-size="64" text-anchor="middle">Turno</text>
+                    <text x="264" y="292" fill="#111827" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="14" letter-spacing="3.5" text-anchor="middle">WORSHIP</text>
+                </svg>`;
+                const img = new Image();
+                const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+                const url = URL.createObjectURL(svgBlob);
+                img.onload = function () {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 512;
+                    canvas.height = 512;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, 512, 512);
+                    URL.revokeObjectURL(url);
+                    const pngDataUrl = canvas.toDataURL('image/png');
+                    const appleLink = document.getElementById('dynamic-apple-icon');
+                    const favLink = document.getElementById('dynamic-favicon');
+                    if (appleLink) appleLink.href = pngDataUrl;
+                    if (favLink) {
+                        favLink.type = 'image/png';
+                        favLink.href = pngDataUrl;
+                    }
+                    const manifestObj = {
+                        name: 'Turno Worship',
+                        short_name: 'Turno Worship',
+                        start_url: window.location.href.split('#')[0],
+                        display: 'standalone',
+                        background_color: '#132B4C',
+                        theme_color: '#132B4C',
+                        icons: [
+                            { src: pngDataUrl, sizes: '192x192', type: 'image/png' },
+                            { src: pngDataUrl, sizes: '512x512', type: 'image/png' }
+                        ]
+                    };
+                    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                    const manifestEl = document.getElementById('dynamic-manifest');
+                    if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
+                };
+                img.src = url;
+            } catch (e) {}
+        })();
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         html, body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -48,10 +120,10 @@
             border: 1px solid rgba(255, 255, 255, 0.08);
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
-        .rehearsal-card-red {
-            background: linear-gradient(180deg, rgba(185, 28, 28, 0.92) 0%, rgba(127, 29, 29, 0.96) 100%);
-            border: 1px solid rgba(248, 113, 113, 0.45);
-            box-shadow: 0 8px 22px rgba(185, 28, 28, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        .rehearsal-card-green {
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.92) 0%, rgba(5, 122, 85, 0.97) 100%);
+            border: 1.5px solid rgba(110, 231, 183, 0.6);
+            box-shadow: 0 10px 26px rgba(16, 185, 129, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.22);
         }
         .free-day-glass {
             background: rgba(16, 19, 27, 0.72);
@@ -356,10 +428,15 @@
                         <span class="text-sm font-bold text-white">Día con Servicio Activo</span>
                         <input type="checkbox" id="input-active" class="w-5 h-5" checked>
                     </label>
-                    <label class="flex items-center justify-between bg-red-950/50 px-4 py-3 rounded-xl border border-red-500/40 cursor-pointer">
-                        <span class="text-sm font-extrabold text-red-300">Día de Ensayo (Rojo)</span>
-                        <input type="checkbox" id="input-rehearsal" class="w-5 h-5 accent-red-600">
+                    <label class="flex items-center justify-between bg-emerald-950/60 px-4 py-3 rounded-xl border border-emerald-500/45 cursor-pointer">
+                        <span class="text-sm font-extrabold text-emerald-300">Día de Ensayo (Verde)</span>
+                        <input type="checkbox" id="input-rehearsal" class="w-5 h-5 accent-emerald-500">
                     </label>
+                </div>
+                <!-- Hora del ensayo (visible cuando se marca Día de Ensayo) -->
+                <div id="rehearsal-time-wrapper" class="hidden bg-emerald-950/40 border border-emerald-500/40 rounded-xl p-3.5 flex items-center justify-between gap-3">
+                    <label for="input-rehearsal-time" class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Hora del Ensayo:</label>
+                    <input type="text" id="input-rehearsal-time" placeholder="Ej. 7:00 PM" value="7:00 PM" class="w-40 bg-[#07090E] border border-emerald-500/40 focus:border-emerald-400 rounded-xl px-3 py-2 text-sm font-extrabold text-white text-center">
                 </div>
                 <div class="bg-[#07090E] p-3 rounded-xl border border-white/10 text-xs space-y-1">
                     <span class="font-bold text-[#93C5FD] block">Disponibilidad Reportada:</span>
@@ -407,16 +484,25 @@
                 <button id="btn-close-view-modal" type="button" class="w-8 h-8 rounded-lg bg-white/10 text-white cursor-pointer">✕</button>
             </div>
             <div class="p-5 space-y-4 overflow-y-auto flex-1">
-                <div id="view-rehearsal-banner" class="hidden bg-red-600/25 border border-red-500/50 rounded-xl px-4 py-2.5 text-center text-xs font-extrabold text-red-200 uppercase tracking-wider">
-                    Día de Ensayo Programado
+                <!-- Vista exclusiva cuando es Día de Ensayo -->
+                <div id="view-rehearsal-only-card" class="hidden bg-gradient-to-br from-emerald-500/25 via-emerald-600/20 to-emerald-900/30 border-2 border-emerald-400/60 rounded-2xl p-8 text-center space-y-3 shadow-xl">
+                    <span class="inline-block bg-emerald-500 text-white text-xs font-black px-3.5 py-1 rounded-full uppercase tracking-widest">Aviso del Equipo</span>
+                    <div class="text-3xl sm:text-4xl font-black text-white tracking-wide uppercase">DÍA DE ENSAYO</div>
+                    <div class="pt-1">
+                        <span class="block text-xs font-bold uppercase tracking-wider text-emerald-300">Hora programada</span>
+                        <span id="view-rehearsal-time-text" class="text-2xl sm:text-3xl font-black text-emerald-200">7:00 PM</span>
+                    </div>
                 </div>
-                <div>
-                    <span class="block text-xs font-bold uppercase text-[#9CA3AF] mb-2">Equipo del Día</span>
-                    <div id="view-team-list" class="bg-[#07090E] p-3.5 rounded-xl border border-white/10 space-y-1.5 text-sm"></div>
-                </div>
-                <div>
-                    <span class="block text-xs font-bold uppercase text-[#9CA3AF] mb-2">Canciones</span>
-                    <div id="view-songs-list" class="space-y-2"></div>
+                <!-- Vista normal de Servicio (Equipo + Canciones) -->
+                <div id="view-normal-service-sections" class="space-y-4">
+                    <div>
+                        <span class="block text-xs font-bold uppercase text-[#9CA3AF] mb-2">Equipo del Día</span>
+                        <div id="view-team-list" class="bg-[#07090E] p-3.5 rounded-xl border border-white/10 space-y-1.5 text-sm"></div>
+                    </div>
+                    <div>
+                        <span class="block text-xs font-bold uppercase text-[#9CA3AF] mb-2">Canciones</span>
+                        <div id="view-songs-list" class="space-y-2"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -628,7 +714,6 @@
                 am.classList.remove('hidden');
                 am.classList.add('flex');
             } else if (type === 'pending_key') {
-                // Redirecciona directamente al repertorio donde tiene que elegir su tonalidad
                 if (day && (state.days?.[day]?.active || state.days?.[day]?.isRehearsal)) {
                     openSetlistViewModal(Number(day));
                 }
@@ -638,7 +723,6 @@
             }
         }
 
-        // Busca si al integrante seleccionado en este teléfono se le asignó alguna canción con tono Pendiente
         function findPendingSongForCurrentUser() {
             const myName = (selectedMusicianForAvail || '').trim().toLowerCase();
             if (!myName) return null;
@@ -762,7 +846,7 @@
             const total = new Date(year, month + 1, 0).getDate(), res = {};
             for (let d = 1; d <= total; d++) {
                 const dow = new Date(year, month, d).getDay();
-                if (dow === 0 || dow === 4) res[d] = { active: true, isRehearsal: false, D: '', K: '', B: '', EG1: '', EG2: '', AG: '', V: '', S: '', songs: [] };
+                if (dow === 0 || dow === 4) res[d] = { active: true, isRehearsal: false, rehearsalTime: '', D: '', K: '', B: '', EG1: '', EG2: '', AG: '', V: '', S: '', songs: [] };
             }
             return res;
         }
@@ -863,12 +947,30 @@
                     if (!isActive && !isRehearsal) {
                         cell.className = 'day-card-interactive free-day-glass rounded-xl py-2.5 px-0.5 flex flex-col items-center justify-start';
                         cell.innerHTML = `<span class="text-[13px] font-semibold text-[#6B7280] leading-none mt-0.5">${dayNum}</span>`;
-                    } else if (isRehearsal && !isWideCol) {
-                        cell.className = 'day-card-interactive rehearsal-card-red rounded-xl py-2 px-0.5 flex flex-col items-center justify-between overflow-hidden';
-                        cell.innerHTML = `
-                            <span class="text-[12px] font-black text-white leading-none bg-black/30 px-1.5 py-0.5 rounded">${dayNum}</span>
-                            <span class="text-[9.5px] font-black text-white uppercase tracking-wider leading-tight text-center my-auto" style="writing-mode: vertical-rl; transform: rotate(180deg);">ENSAYO</span>
-                        `;
+                    } else if (isRehearsal) {
+                        // Día de Ensayo: siempre en VERDE para todos, con letras grandes "ENSAYO" y su hora
+                        const rehTime = (svc.rehearsalTime || '').trim();
+                        if (!isWideCol) {
+                            cell.className = 'day-card-interactive rehearsal-card-green rounded-xl py-1.5 px-0.5 flex flex-col items-center justify-between overflow-hidden';
+                            cell.innerHTML = `
+                                <span class="text-[12px] font-black text-white leading-none bg-black/30 px-1.5 py-0.5 rounded">${dayNum}</span>
+                                <span class="text-[12px] font-black text-white uppercase tracking-wider leading-none text-center my-auto" style="writing-mode: vertical-rl; transform: rotate(180deg);">ENSAYO</span>
+                                ${rehTime ? `<span class="text-[8.5px] font-extrabold text-emerald-100 leading-tight text-center">${rehTime}</span>` : ''}
+                            `;
+                        } else {
+                            const dayStr = String(dayNum).padStart(2, '0');
+                            cell.className = 'day-card-interactive rehearsal-card-green rounded-2xl px-3 py-2.5 flex flex-col justify-between';
+                            cell.innerHTML = `
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="day-badge-pill" style="background:rgba(0,0,0,0.38);box-shadow:none;">${dayStr}</span>
+                                    ${rehTime ? `<span class="bg-white/20 text-white text-xs font-black px-2.5 py-0.5 rounded-full">${rehTime}</span>` : ''}
+                                </div>
+                                <div class="flex-1 flex flex-col items-center justify-center text-center py-2">
+                                    <span class="text-white font-black text-2xl sm:text-3xl tracking-[0.12em] uppercase leading-none drop-shadow">ENSAYO</span>
+                                    ${rehTime ? `<span class="text-emerald-100 font-extrabold text-sm mt-1.5">${rehTime}</span>` : ''}
+                                </div>
+                            `;
+                        }
                     } else {
                         const songs = Array.isArray(svc.songs) ? svc.songs : [];
                         const hasNew = songs.some(s => s.isNew);
@@ -891,22 +993,15 @@
                         const rowV = valV ? `<div class="flex items-center gap-2 min-w-0"><span class="role-circle" style="background-color:${ROLE_COLORS.V};">V</span><span class="text-[14px] font-bold text-[#F3F4F6] leading-tight break-words min-w-0 flex-1">${valV}</span></div>` : '';
                         const rowS = valS ? `<div>${renderRoleItem('S', valS)}</div>` : '';
 
-                        const hasRolesOrSongs = !!(pair1 || pair2 || extraEG2 || extraAG || rowV || rowS || songs.length);
-                        const rehearsalCenterLabel = (isRehearsal && !hasRolesOrSongs)
-                            ? `<div class="flex-1 flex items-center justify-center"><span class="text-white font-black text-base tracking-[0.14em] uppercase">ENSAYO</span></div>`
-                            : '';
-
-                        cell.className = `day-card-interactive ${isRehearsal ? 'rehearsal-card-red' : 'service-card-glass'} rounded-2xl px-3 py-2.5 flex flex-col justify-between gap-1.5`;
+                        cell.className = 'day-card-interactive service-card-glass rounded-2xl px-3 py-2.5 flex flex-col justify-between gap-1.5';
                         cell.innerHTML = `
                             <div class="flex items-center justify-between gap-1 mb-0.5">
-                                <span class="day-badge-pill" style="${isRehearsal ? 'background:rgba(0,0,0,0.4);box-shadow:none;' : ''}">${dayStr}</span>
+                                <span class="day-badge-pill">${dayStr}</span>
                                 <div class="flex items-center gap-1.5">
-                                    ${isRehearsal ? '<span class="bg-white text-red-700 text-[10px] font-black px-2 py-0.5 rounded-full tracking-wider">ENSAYO</span>' : ''}
                                     ${hasNew ? '<span class="nueva-badge-pill">NUEVA</span>' : ''}
                                     ${songs.length ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/[0.12] text-white">♪${songs.length}</span>` : ''}
                                 </div>
                             </div>
-                            ${rehearsalCenterLabel}
                             <div class="flex-1 flex flex-col justify-center gap-1.5">
                                 ${pair1}
                                 ${pair2}
@@ -1003,12 +1098,23 @@
             }
         }
 
+        function toggleRehearsalTimeVisibility() {
+            const isReh = document.getElementById('input-rehearsal').checked;
+            const wrap = document.getElementById('rehearsal-time-wrapper');
+            if (!wrap) return;
+            if (isReh) wrap.classList.remove('hidden');
+            else wrap.classList.add('hidden');
+        }
+
         function openEditModal(dayNum) {
             currentEditingDay = dayNum;
-            const svc = state.days?.[dayNum] || { active: false, isRehearsal: false, songs: [] };
+            const svc = state.days?.[dayNum] || { active: false, isRehearsal: false, rehearsalTime: '7:00 PM', songs: [] };
             document.getElementById('modal-day-title').textContent = `Editar ${DAY_SHORT_NAMES[new Date(state.year, state.month, dayNum).getDay()]} ${dayNum}`;
             document.getElementById('input-active').checked = !!svc.active;
             document.getElementById('input-rehearsal').checked = !!svc.isRehearsal;
+            document.getElementById('input-rehearsal-time').value = svc.rehearsalTime || '7:00 PM';
+            toggleRehearsalTimeVisibility();
+
             const key = `${state.year}-${state.month}-${dayNum}`;
             const yes = [], no = [];
             (state.musicians || []).forEach(m => { if (state.availability?.[m]?.[key] === 'yes') yes.push(m); else if (state.availability?.[m]?.[key] === 'no') no.push(m); });
@@ -1136,6 +1242,15 @@
             const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, currentEditingDay).getDay()];
             const monthName = MONTH_NAMES[state.month];
             const isRehearsal = document.getElementById('input-rehearsal').checked;
+            const rehTime = document.getElementById('input-rehearsal-time').value.trim();
+
+            if (isRehearsal) {
+                const msg = `*TURNO WORSHIP — ${dow} ${currentEditingDay} DE ${monthName}*\n\n🟢 *DÍA DE ENSAYO*\n⏰ Hora: ${rehTime || 'Por confirmar'}`;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(msg).then(() => showToast('✓ Aviso de ensayo copiado para WhatsApp')).catch(() => fallbackCopyText(msg));
+                } else fallbackCopyText(msg);
+                return;
+            }
 
             const roles = [
                 ['Batería', document.getElementById('input-D').value],
@@ -1156,7 +1271,7 @@
             })).filter(s => s.title);
 
             const lines = [];
-            lines.push(`*TURNO WORSHIP — ${dow} ${currentEditingDay} DE ${monthName}${isRehearsal ? ' (ENSAYO)' : ''}*`);
+            lines.push(`*TURNO WORSHIP — ${dow} ${currentEditingDay} DE ${monthName}*`);
             lines.push('');
             if (roles.length) {
                 lines.push('*Equipo:*');
@@ -1204,11 +1319,25 @@
         function openSetlistViewModal(dayNum) {
             const svc = state.days?.[dayNum]; if (!svc) return;
             document.getElementById('view-day-title').textContent = `${DAY_SHORT_NAMES[new Date(state.year, state.month, dayNum).getDay()]} ${dayNum} de ${MONTH_NAMES[state.month]}`;
-            const rehBanner = document.getElementById('view-rehearsal-banner');
-            if (rehBanner) {
-                if (svc.isRehearsal) rehBanner.classList.remove('hidden');
-                else rehBanner.classList.add('hidden');
+
+            const rehOnlyCard = document.getElementById('view-rehearsal-only-card');
+            const normalSections = document.getElementById('view-normal-service-sections');
+
+            // Si es Día de Ensayo, muestra ÚNICAMENTE "DÍA DE ENSAYO" y la hora programada
+            if (svc.isRehearsal) {
+                if (rehOnlyCard) rehOnlyCard.classList.remove('hidden');
+                if (normalSections) normalSections.classList.add('hidden');
+                const timeEl = document.getElementById('view-rehearsal-time-text');
+                if (timeEl) timeEl.textContent = (svc.rehearsalTime || '').trim() || 'Por confirmar';
+                const m = document.getElementById('view-setlist-modal');
+                m.classList.remove('hidden');
+                m.classList.add('flex');
+                return;
             }
+
+            if (rehOnlyCard) rehOnlyCard.classList.add('hidden');
+            if (normalSections) normalSections.classList.remove('hidden');
+
             const roles = [['Batería', svc.D], ['Piano', svc.K], ['Bajo', svc.B], ['Guit. Eléc. 1', svc.EG1 ?? svc.EG], ['Guit. Eléc. 2', svc.EG2], ['Guit. Acústica', svc.AG], ['Voces', svc.V], ['Sonido', svc.S]].filter(r => r[1]);
             document.getElementById('view-team-list').innerHTML = roles.map(r => `<div class="flex justify-between py-0.5"><span class="text-[#9CA3AF] text-xs font-bold">${r[0]}</span><span class="text-white font-extrabold text-xs">${r[1]}</span></div>`).join('') || '<p class="text-xs text-[#9CA3AF]">Sin asignar.</p>';
             const songsList = document.getElementById('view-songs-list');
@@ -1279,7 +1408,6 @@
         }
 
         function evaluateAlertsForCurrentUser(remote) {
-            // 1) Prioridad máxima: Si a esta persona se le asignó una canción con tono Pendiente, mostrar tarjeta ROJA grande
             const pendingSongInfo = findPendingSongForCurrentUser();
             if (pendingSongInfo && pendingSongInfo.sig !== dismissedPendingKeyAlert) {
                 if (remote.lastAlertTs && remote.lastAlertTs > seenAlertTs) {
@@ -1297,7 +1425,6 @@
                 return;
             }
 
-            // 2) Avisos generales (verde si es día de ensayo; azul para el resto), solo si la acción la hizo otra persona
             if (remote.lastAlertTs && remote.lastAlertTs > seenAlertTs && remote.lastAlertMsg) {
                 if (isOwnAction(remote.lastAlertActor)) {
                     seenAlertTs = remote.lastAlertTs;
@@ -1387,7 +1514,6 @@
                 inp.value = ''; syncMusicianSelectors(); await CloudRelay.pushDirectorState(currentRoomId, state); showToast(`✓ ${name} agregado`);
             };
 
-            // Director: Enviar solicitud de marcar disponibilidad a todos (etiqueta azul)
             document.getElementById('btn-request-group-avail').onclick = async () => {
                 const nowTs = Date.now();
                 state.lastAlertTs = nowTs;
@@ -1440,6 +1566,7 @@
             document.getElementById('select-month').onchange = async e => { state.month = Number(e.target.value); state.customTitle = MONTH_NAMES[state.month]; state.days = buildRotationForMonth(state.year, state.month); document.getElementById('poster-title').textContent = state.customTitle; renderCalendar(); await CloudRelay.pushDirectorState(currentRoomId, state); };
             document.getElementById('select-year').onchange = async e => { state.year = Number(e.target.value); state.days = buildRotationForMonth(state.year, state.month); renderCalendar(); await CloudRelay.pushDirectorState(currentRoomId, state); };
 
+            document.getElementById('input-rehearsal').onchange = () => toggleRehearsalTimeVisibility();
             document.getElementById('btn-add-voice-row').onclick = () => addVoiceSelect('');
             document.getElementById('btn-add-song-row').onclick = () => addSongRow({});
             document.getElementById('btn-copy-whatsapp').onclick = () => copyCurrentServiceToWhatsApp();
@@ -1472,15 +1599,17 @@
                 updateLibraryCounts();
 
                 const isRehearsalChecked = document.getElementById('input-rehearsal').checked;
+                const rehearsalTimeVal = (document.getElementById('input-rehearsal-time').value || '').trim() || '7:00 PM';
                 const isActiveChecked = document.getElementById('input-active').checked;
                 const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, editingDaySaved).getDay()];
                 const alertText = isRehearsalChecked
-                    ? `Ensayo programado para el ${dow} ${editingDaySaved}`
+                    ? `Día de ensayo el ${dow} ${editingDaySaved} a las ${rehearsalTimeVal}`
                     : `Actualización lista para el ${dow} ${editingDaySaved} (${songs.length} canciones)`;
 
                 state.days[editingDaySaved] = {
                     active: isActiveChecked,
                     isRehearsal: isRehearsalChecked,
+                    rehearsalTime: isRehearsalChecked ? rehearsalTimeVal : '',
                     D: document.getElementById('input-D').value, K: document.getElementById('input-K').value,
                     B: document.getElementById('input-B').value, EG1: document.getElementById('input-EG1').value,
                     EG2: document.getElementById('input-EG2').value, AG: document.getElementById('input-AG').value,
