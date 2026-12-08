@@ -228,11 +228,11 @@
         </div>
     </div>
 
-    <!-- NOTIFICACIÓN CENTRAL AZUL GRANDE (PERSISTE HASTA QUE EL USUARIO LA TOCA) -->
+    <!-- NOTIFICACIÓN CENTRAL GRANDE (AZUL GENERAL / VERDE ENSAYO / ROJA TONO PENDIENTE) -->
     <div id="center-live-alert" class="fixed inset-0 z-40 hidden items-center justify-center p-5 bg-black/55 backdrop-blur-[3px]">
         <button type="button" id="btn-open-center-alert" class="w-full max-w-md text-left bg-gradient-to-br from-[#3B82F6] via-[#2563EB] to-[#1D4ED8] border-2 border-[#93C5FD]/60 rounded-3xl p-6 shadow-[0_24px_60px_rgba(37,99,235,0.65)] active:scale-[0.98] transition-transform cursor-pointer space-y-3">
             <div class="flex items-center justify-between gap-2">
-                <span class="inline-flex items-center gap-2 bg-white/20 text-white text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
+                <span id="center-alert-badge" class="inline-flex items-center gap-2 bg-white/20 text-white text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
                     <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
                     Nuevo Aviso
                 </span>
@@ -241,9 +241,9 @@
             <p id="center-alert-text" class="text-white text-lg sm:text-xl font-extrabold leading-snug">
                 Actualización lista
             </p>
-            <div class="pt-1 flex items-center justify-between text-xs font-bold text-blue-100">
+            <div class="pt-1 flex items-center justify-between text-xs font-bold text-white/90">
                 <span id="center-alert-subtitle">Presiona esta etiqueta para ver los detalles</span>
-                <span class="bg-white text-[#1D4ED8] font-extrabold px-3.5 py-1.5 rounded-xl shadow">Ver ahora</span>
+                <span id="center-alert-cta" class="bg-white text-[#1D4ED8] font-extrabold px-3.5 py-1.5 rounded-xl shadow shrink-0">Ver ahora</span>
             </div>
         </button>
     </div>
@@ -487,7 +487,7 @@
             days: {}, roleColors: { ...ROLE_COLORS },
             musicians: [...DEFAULT_MUSICIANS],
             availability: {}, adminPin: '1234', songLibrary: {}, profilePhotos: {},
-            lastAlertTs: 0, lastAlertMsg: '', lastAlertType: 'day', lastAlertDay: 0, lastAlertActor: ''
+            lastAlertTs: 0, lastAlertMsg: '', lastAlertType: 'day', lastAlertDay: 0, lastAlertActor: '', lastAlertColor: 'blue'
         };
 
         let isAdminUnlocked = false, currentEditingDay = null;
@@ -495,6 +495,7 @@
         let currentRoomId = localStorage.getItem('turno_worship_room_id') || 'equipo-alabanza';
         let activeLibraryCategoryFilter = 'alabanza', lastSyncedHash = '';
         let seenAlertTs = Number(localStorage.getItem('turno_worship_seen_alert_ts') || '0');
+        let dismissedPendingKeyAlert = localStorage.getItem('turno_worship_dismissed_pending_key_v1') || '';
         let pendingCenterAlert = null;
 
         function getCurrentActorSignature() {
@@ -558,14 +559,38 @@
             } catch (e) {}
         }
 
-        function showCenterLiveAlert({ text, type = 'day', day = 0, alertTs = 0 }) {
-            pendingCenterAlert = { text, type, day, alertTs };
+        function applyCenterAlertTheme(color) {
+            const btn = document.getElementById('btn-open-center-alert');
+            const badge = document.getElementById('center-alert-badge');
+            const cta = document.getElementById('center-alert-cta');
+            if (!btn || !cta || !badge) return;
+
+            if (color === 'green') {
+                btn.className = 'w-full max-w-md text-left bg-gradient-to-br from-emerald-500 via-emerald-600 to-emerald-700 border-2 border-emerald-200/70 rounded-3xl p-6 shadow-[0_24px_60px_rgba(16,185,129,0.65)] active:scale-[0.98] transition-transform cursor-pointer space-y-3';
+                cta.className = 'bg-white text-emerald-700 font-extrabold px-3.5 py-1.5 rounded-xl shadow shrink-0';
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-white animate-ping"></span>Día de Ensayo`;
+            } else if (color === 'red') {
+                btn.className = 'w-full max-w-md text-left bg-gradient-to-br from-red-500 via-red-600 to-rose-700 border-2 border-red-200/75 rounded-3xl p-6 shadow-[0_24px_60px_rgba(239,68,68,0.7)] active:scale-[0.98] transition-transform cursor-pointer space-y-3';
+                cta.className = 'bg-white text-red-700 font-extrabold px-3.5 py-1.5 rounded-xl shadow shrink-0';
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-white animate-ping"></span>Tono Pendiente`;
+            } else {
+                btn.className = 'w-full max-w-md text-left bg-gradient-to-br from-[#3B82F6] via-[#2563EB] to-[#1D4ED8] border-2 border-[#93C5FD]/60 rounded-3xl p-6 shadow-[0_24px_60px_rgba(37,99,235,0.65)] active:scale-[0.98] transition-transform cursor-pointer space-y-3';
+                cta.className = 'bg-white text-[#1D4ED8] font-extrabold px-3.5 py-1.5 rounded-xl shadow shrink-0';
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-white animate-ping"></span>Nuevo Aviso`;
+            }
+        }
+
+        function showCenterLiveAlert({ text, type = 'day', day = 0, alertTs = 0, color = 'blue', pendingKeySig = '' }) {
+            pendingCenterAlert = { text, type, day, alertTs, color, pendingKeySig };
+            applyCenterAlertTheme(color);
             const overlay = document.getElementById('center-live-alert');
             const titleEl = document.getElementById('center-alert-text');
             const subEl = document.getElementById('center-alert-subtitle');
             if (titleEl) titleEl.textContent = text;
             if (subEl) {
-                if (type === 'availability') {
+                if (type === 'pending_key') {
+                    subEl.textContent = day ? `Toca para ir al repertorio del día ${day} y elegir tu tono` : 'Toca para ir al repertorio y elegir tu tono';
+                } else if (type === 'availability') {
                     subEl.textContent = 'Toca para marcar los días que puedes tocar';
                 } else {
                     subEl.textContent = day ? `Toca para ver los detalles del día ${day}` : 'Toca para ver los detalles';
@@ -586,10 +611,14 @@
             }
             if (!pendingCenterAlert) return;
 
-            const { type, day, alertTs } = pendingCenterAlert;
+            const { type, day, alertTs, pendingKeySig } = pendingCenterAlert;
             if (alertTs && alertTs > seenAlertTs) {
                 seenAlertTs = alertTs;
                 localStorage.setItem('turno_worship_seen_alert_ts', String(seenAlertTs));
+            }
+            if (pendingKeySig) {
+                dismissedPendingKeyAlert = pendingKeySig;
+                localStorage.setItem('turno_worship_dismissed_pending_key_v1', dismissedPendingKeyAlert);
             }
             pendingCenterAlert = null;
 
@@ -598,10 +627,37 @@
                 const am = document.getElementById('availability-modal');
                 am.classList.remove('hidden');
                 am.classList.add('flex');
+            } else if (type === 'pending_key') {
+                // Redirecciona directamente al repertorio donde tiene que elegir su tonalidad
+                if (day && (state.days?.[day]?.active || state.days?.[day]?.isRehearsal)) {
+                    openSetlistViewModal(Number(day));
+                }
             } else if (day && (state.days?.[day]?.active || state.days?.[day]?.isRehearsal)) {
                 if (isAdminUnlocked) openEditModal(Number(day));
                 else openSetlistViewModal(Number(day));
             }
+        }
+
+        // Busca si al integrante seleccionado en este teléfono se le asignó alguna canción con tono Pendiente
+        function findPendingSongForCurrentUser() {
+            const myName = (selectedMusicianForAvail || '').trim().toLowerCase();
+            if (!myName) return null;
+            const dayKeys = Object.keys(state.days || {}).map(Number).sort((a, b) => a - b);
+            for (const d of dayKeys) {
+                const svc = state.days[d];
+                if (!svc || (!svc.active && !svc.isRehearsal)) continue;
+                const songs = Array.isArray(svc.songs) ? svc.songs : [];
+                for (let idx = 0; idx < songs.length; idx++) {
+                    const s = songs[idx];
+                    const singerLower = (s.singer || '').trim().toLowerCase();
+                    const keyLower = (s.key || 'Pendiente').trim().toLowerCase();
+                    if (singerLower === myName && (!s.key || keyLower === 'pendiente')) {
+                        const sig = `${state.year}-${state.month}-${d}-${idx}-${s.title}-${myName}`;
+                        return { day: d, idx, song: s, sig };
+                    }
+                }
+            }
+            return null;
         }
 
         const CloudRelay = (() => {
@@ -630,6 +686,7 @@
                     lastAlertType: st.lastAlertType || 'day',
                     lastAlertDay: Number(st.lastAlertDay || 0),
                     lastAlertActor: st.lastAlertActor || '',
+                    lastAlertColor: st.lastAlertColor || 'blue',
                     updatedAt: Date.now()
                 };
                 const ok1 = await fbPut(`${b}/director`, payload);
@@ -654,6 +711,7 @@
                 state.lastAlertType = 'day';
                 state.lastAlertDay = Number(d);
                 state.lastAlertActor = actorSig;
+                state.lastAlertColor = 'blue';
                 seenAlertTs = nowTs;
                 localStorage.setItem('turno_worship_seen_alert_ts', String(seenAlertTs));
 
@@ -664,6 +722,7 @@
                     lastAlertType: 'day',
                     lastAlertDay: Number(d),
                     lastAlertActor: actorSig,
+                    lastAlertColor: 'blue',
                     updatedAt: nowTs
                 });
             }
@@ -805,7 +864,6 @@
                         cell.className = 'day-card-interactive free-day-glass rounded-xl py-2.5 px-0.5 flex flex-col items-center justify-start';
                         cell.innerHTML = `<span class="text-[13px] font-semibold text-[#6B7280] leading-none mt-0.5">${dayNum}</span>`;
                     } else if (isRehearsal && !isWideCol) {
-                        // Día de ensayo en columna angosta (L, M, M, V, S): rojo completo con texto ENSAYO
                         cell.className = 'day-card-interactive rehearsal-card-red rounded-xl py-2 px-0.5 flex flex-col items-center justify-between overflow-hidden';
                         cell.innerHTML = `
                             <span class="text-[12px] font-black text-white leading-none bg-black/30 px-1.5 py-0.5 rounded">${dayNum}</span>
@@ -1220,6 +1278,43 @@
             if (isAdminUnlocked) await CloudRelay.pushDirectorState(currentRoomId, state);
         }
 
+        function evaluateAlertsForCurrentUser(remote) {
+            // 1) Prioridad máxima: Si a esta persona se le asignó una canción con tono Pendiente, mostrar tarjeta ROJA grande
+            const pendingSongInfo = findPendingSongForCurrentUser();
+            if (pendingSongInfo && pendingSongInfo.sig !== dismissedPendingKeyAlert) {
+                if (remote.lastAlertTs && remote.lastAlertTs > seenAlertTs) {
+                    seenAlertTs = remote.lastAlertTs;
+                    localStorage.setItem('turno_worship_seen_alert_ts', String(seenAlertTs));
+                }
+                const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, pendingSongInfo.day).getDay()];
+                showCenterLiveAlert({
+                    text: `Selecciona el tono de tu canción: "${pendingSongInfo.song.title}" (${dow} ${pendingSongInfo.day})`,
+                    type: 'pending_key',
+                    day: pendingSongInfo.day,
+                    color: 'red',
+                    pendingKeySig: pendingSongInfo.sig
+                });
+                return;
+            }
+
+            // 2) Avisos generales (verde si es día de ensayo; azul para el resto), solo si la acción la hizo otra persona
+            if (remote.lastAlertTs && remote.lastAlertTs > seenAlertTs && remote.lastAlertMsg) {
+                if (isOwnAction(remote.lastAlertActor)) {
+                    seenAlertTs = remote.lastAlertTs;
+                    localStorage.setItem('turno_worship_seen_alert_ts', String(seenAlertTs));
+                } else {
+                    const alertColor = remote.lastAlertColor === 'green' ? 'green' : 'blue';
+                    showCenterLiveAlert({
+                        text: remote.lastAlertMsg,
+                        type: remote.lastAlertType || 'day',
+                        day: Number(remote.lastAlertDay || 0),
+                        alertTs: remote.lastAlertTs,
+                        color: alertColor
+                    });
+                }
+            }
+        }
+
         async function syncFromCloud() {
             const remote = await CloudRelay.pullFullRoomState(currentRoomId);
             if (!remote) return;
@@ -1230,21 +1325,7 @@
             localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
             document.getElementById('poster-title').textContent = (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
             syncMusicianSelectors(); updateLibraryCounts(); renderCalendar(); updateResponsiveScale();
-
-            // Mostrar aviso central solo si fue realizado por otra persona (no por este usuario)
-            if (remote.lastAlertTs && remote.lastAlertTs > seenAlertTs && remote.lastAlertMsg) {
-                if (isOwnAction(remote.lastAlertActor)) {
-                    seenAlertTs = remote.lastAlertTs;
-                    localStorage.setItem('turno_worship_seen_alert_ts', String(seenAlertTs));
-                } else {
-                    showCenterLiveAlert({
-                        text: remote.lastAlertMsg,
-                        type: remote.lastAlertType || 'day',
-                        day: Number(remote.lastAlertDay || 0),
-                        alertTs: remote.lastAlertTs
-                    });
-                }
-            }
+            evaluateAlertsForCurrentUser(remote);
 
             const badge = document.getElementById('sync-badge');
             if (badge) badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>En vivo`;
@@ -1276,7 +1357,12 @@
             document.getElementById('btn-header-avatar').onclick = () => { document.getElementById('main-menu-screen').classList.remove('hidden'); document.getElementById('main-menu-screen').classList.add('flex'); };
             document.getElementById('btn-accept-menu').onclick = e => confirmGreenAndReturnHome(e.currentTarget, 'main-menu-screen');
 
-            document.getElementById('menu-select-musician').onchange = e => { selectedMusicianForAvail = e.target.value; localStorage.setItem('turno_worship_saved_musician_v1', selectedMusicianForAvail); syncMusicianSelectors(); };
+            document.getElementById('menu-select-musician').onchange = e => {
+                selectedMusicianForAvail = e.target.value;
+                localStorage.setItem('turno_worship_saved_musician_v1', selectedMusicianForAvail);
+                syncMusicianSelectors();
+                evaluateAlertsForCurrentUser(state);
+            };
             document.getElementById('input-profile-photo').onchange = e => {
                 const file = e.target.files?.[0]; if (!file || !selectedMusicianForAvail) return showToast('Selecciona tu nombre primero');
                 const reader = new FileReader();
@@ -1301,13 +1387,14 @@
                 inp.value = ''; syncMusicianSelectors(); await CloudRelay.pushDirectorState(currentRoomId, state); showToast(`✓ ${name} agregado`);
             };
 
-            // Director: Enviar solicitud de marcar disponibilidad a todos
+            // Director: Enviar solicitud de marcar disponibilidad a todos (etiqueta azul)
             document.getElementById('btn-request-group-avail').onclick = async () => {
                 const nowTs = Date.now();
                 state.lastAlertTs = nowTs;
                 state.lastAlertMsg = 'Marcar disponibilidad';
                 state.lastAlertType = 'availability';
                 state.lastAlertDay = 0;
+                state.lastAlertColor = 'blue';
                 state.lastAlertActor = getCurrentActorSignature();
                 seenAlertTs = nowTs;
                 localStorage.setItem('turno_worship_seen_alert_ts', String(seenAlertTs));
@@ -1403,6 +1490,7 @@
                 state.lastAlertMsg = alertText;
                 state.lastAlertType = 'day';
                 state.lastAlertDay = editingDaySaved;
+                state.lastAlertColor = isRehearsalChecked ? 'green' : 'blue';
                 state.lastAlertActor = getCurrentActorSignature();
                 seenAlertTs = state.lastAlertTs;
                 localStorage.setItem('turno_worship_seen_alert_ts', String(seenAlertTs));
@@ -1410,6 +1498,7 @@
 
                 document.getElementById('edit-modal').classList.add('hidden');
                 renderCalendar();
+                evaluateAlertsForCurrentUser(state);
                 const savedOk = await CloudRelay.pushDirectorState(currentRoomId, state);
                 if (savedOk) showToast('✓ Guardado y publicado en vivo para todos');
             };
