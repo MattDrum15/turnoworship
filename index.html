@@ -166,16 +166,41 @@
             align-items: center;
             justify-content: center;
             border-radius: 9999px;
-            min-width: 29px;
-            height: 29px;
+            min-width: 28px;
+            height: 28px;
             padding: 0 5px;
             font-weight: 900;
-            font-size: 12px;
+            font-size: 11.5px;
             line-height: 1;
             color: #FFFFFF;
             flex-shrink: 0;
             border: 1px solid rgba(255, 255, 255, 0.28);
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+        }
+        .member-mini-avatar {
+            width: 25px;
+            height: 25px;
+            border-radius: 9999px;
+            object-fit: cover;
+            flex-shrink: 0;
+            border: 1.5px solid rgba(147, 197, 253, 0.65);
+            background-color: #161D2F;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+        }
+        .member-mini-initials {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 25px;
+            height: 25px;
+            border-radius: 9999px;
+            flex-shrink: 0;
+            font-size: 9.5px;
+            font-weight: 900;
+            color: #93C5FD;
+            background: rgba(30, 41, 66, 0.92);
+            border: 1.5px solid rgba(147, 197, 253, 0.38);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
         }
         .day-badge-pill {
             background: linear-gradient(135deg, #60A5FA 0%, #4F7DF3 50%, #7C3AED 100%);
@@ -254,7 +279,7 @@
                         <label for="welcome-input-photo" class="inline-flex items-center justify-center w-full bg-[#161B27] hover:bg-[#1E2536] border border-white/15 text-white text-xs font-extrabold py-2.5 px-3 rounded-xl cursor-pointer">
                             📷 Elegir foto de galería
                         </label>
-                        <p class="text-[11px] text-[#8E95A5] leading-snug">Tu foto aparecerá en la esquina superior de tu aplicación.</p>
+                        <p class="text-[11px] text-[#8E95A5] leading-snug">Tu foto aparecerá en tu perfil y junto a tu nombre en el calendario.</p>
                     </div>
                 </div>
             </div>
@@ -377,23 +402,25 @@
             <div id="scale-wrapper" class="origin-top">
                 <div id="poster-canvas" class="px-2.5 pt-1 pb-2 flex flex-col justify-between">
                     <div class="relative z-10 shrink-0">
-                        <!-- HEADER ESTILO PRO: BOTÓN IZQUIERDO AL TRIPLE DE TAMAÑO Y MÁS A LA IZQUIERDA + MES SIN FLECHAS -->
-                        <div class="flex items-center justify-between mb-2 pt-0.5 pl-0 pr-0.5">
-                            <button type="button" id="btn-header-avatar" title="Menú y Perfil" class="relative w-[136px] h-[136px] -ml-1.5 rounded-full p-[4px] bg-gradient-to-tr from-[#38BDF8] via-[#818CF8] to-[#F472B6] shadow-[0_10px_28px_rgba(99,102,241,0.5)] cursor-pointer shrink-0">
-                                <div class="w-full h-full rounded-full bg-[#111726] flex items-center justify-center overflow-hidden">
-                                    <img id="header-profile-avatar-img" src="" alt="Perfil" class="w-full h-full object-cover hidden">
-                                    <span id="header-profile-avatar-initials" class="text-4xl font-black text-[#93C5FD]">TW</span>
-                                </div>
-                                <span class="absolute bottom-1.5 right-1.5 w-6 h-6 rounded-full bg-emerald-400 border-[3px] border-[#07090E] shadow-lg"></span>
-                            </button>
-
-                            <div class="header-glass-pill inline-flex items-center justify-center rounded-full px-8 py-3">
-                                <h2 id="poster-title" class="text-[28px] font-black tracking-[0.06em] text-white leading-none uppercase">DICIEMBRE</h2>
+                        <!-- HEADER SIMÉTRICO: FOTO IZQUIERDA SEPARADA DE LA ORILLA + MES CENTRADO + MENÚ DERECHO 3X MÁS GRANDE -->
+                        <div class="grid grid-cols-[1fr_auto_1fr] items-center mb-2 pt-0.5 px-4">
+                            <div class="flex items-center justify-start">
+                                <button type="button" id="btn-header-avatar" title="Tu Perfil" class="relative w-[112px] h-[112px] rounded-full p-[3.5px] bg-gradient-to-tr from-[#38BDF8] via-[#818CF8] to-[#F472B6] shadow-[0_10px_28px_rgba(99,102,241,0.5)] cursor-pointer shrink-0">
+                                    <div class="w-full h-full rounded-full bg-[#111726] flex items-center justify-center overflow-hidden">
+                                        <img id="header-profile-avatar-img" src="" alt="Perfil" class="w-full h-full object-cover hidden">
+                                        <span id="header-profile-avatar-initials" class="text-3xl font-black text-[#93C5FD]">TW</span>
+                                    </div>
+                                    <span class="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-emerald-400 border-[3px] border-[#07090E] shadow-lg"></span>
+                                </button>
                             </div>
 
-                            <div class="flex items-center gap-2.5 shrink-0">
-                                <button type="button" id="btn-toggle-menu" title="Menú y Ajustes" class="header-glass-pill w-[56px] h-[56px] rounded-2xl hover:brightness-110 text-white flex items-center justify-center cursor-pointer">
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                            <div class="header-glass-pill inline-flex items-center justify-center rounded-full px-8 py-3">
+                                <h2 id="poster-title" class="text-[28px] font-black tracking-[0.06em] text-white leading-none uppercase text-center">DICIEMBRE</h2>
+                            </div>
+
+                            <div class="flex items-center justify-end">
+                                <button type="button" id="btn-toggle-menu" title="Menú y Ajustes" class="header-glass-pill w-[112px] h-[112px] rounded-3xl hover:brightness-110 text-white flex items-center justify-center cursor-pointer shrink-0">
+                                    <svg class="w-14 h-14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
                                 </button>
                             </div>
                         </div>
@@ -666,6 +693,26 @@
             if (devId && devId === DEVICE_ACTOR_ID) return true;
             if (nameLower && selectedMusicianForAvail && nameLower === selectedMusicianForAvail.trim().toLowerCase()) return true;
             return false;
+        }
+
+        function getMemberPhotoUrl(memberName) {
+            const clean = (memberName || '').trim();
+            if (!clean) return '';
+            if (state.profilePhotos?.[clean]) return state.profilePhotos[clean];
+            const lower = clean.toLowerCase();
+            const foundKey = Object.keys(state.profilePhotos || {}).find(k => k.trim().toLowerCase() === lower);
+            return foundKey ? state.profilePhotos[foundKey] : '';
+        }
+
+        function renderMemberMiniAvatarHtml(memberName) {
+            const clean = (memberName || '').trim();
+            if (!clean) return '';
+            const photo = getMemberPhotoUrl(clean);
+            if (photo) {
+                return `<img src="${photo}" alt="${clean}" class="member-mini-avatar">`;
+            }
+            const initials = clean.slice(0, 2).toUpperCase();
+            return `<span class="member-mini-initials">${initials}</span>`;
         }
 
         function extractMentionedMembersForService(svc) {
@@ -987,15 +1034,18 @@
                 const row = document.createElement('div');
                 row.className = 'flex items-center justify-between gap-2 bg-[#07090E] border border-white/[0.08] rounded-xl px-3 py-2';
                 row.innerHTML = `
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs font-extrabold text-white truncate">${member}</span>
-                            ${hasMarked
-                                ? `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">✓ Ya marcó (${markedDays.length})</span>`
-                                : `<span class="inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Pendiente</span>`
-                            }
+                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                        ${renderMemberMiniAvatarHtml(member)}
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-extrabold text-white truncate">${member}</span>
+                                ${hasMarked
+                                    ? `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">✓ Ya marcó (${markedDays.length})</span>`
+                                    : `<span class="inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Pendiente</span>`
+                                }
+                            </div>
+                            ${hasMarked ? `<div class="text-[10px] text-[#8E95A5] truncate mt-0.5">Días: ${markedDays.map(d => `${d} (${memberAvail[prefix + d] === 'yes' ? 'Sí' : 'No'})`).join(', ')}</div>` : ''}
                         </div>
-                        ${hasMarked ? `<div class="text-[10px] text-[#8E95A5] truncate mt-0.5">Días: ${markedDays.map(d => `${d} (${memberAvail[prefix + d] === 'yes' ? 'Sí' : 'No'})`).join(', ')}</div>` : ''}
                     </div>
                     <button type="button" class="btn-ping-member bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/45 text-orange-300 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg cursor-pointer shrink-0 transition-colors">
                         Pedir
@@ -1299,7 +1349,20 @@
         function renderRoleItem(rk, val) {
             if (!val) return '';
             const bg = ROLE_COLORS[rk] || '#3B66DF';
-            return `<div class="flex items-center gap-2 min-w-0"><span class="role-circle" style="background-color:${bg};box-shadow:0 0 12px ${bg}88;">${rk}</span><span class="text-[17.5px] font-extrabold text-white truncate">${val}</span></div>`;
+            const avatarHtml = renderMemberMiniAvatarHtml(val);
+            return `<div class="flex items-center gap-1.5 min-w-0"><span class="role-circle" style="background-color:${bg};box-shadow:0 0 12px ${bg}88;">${rk}</span>${avatarHtml}<span class="text-[16.5px] font-extrabold text-white truncate">${val}</span></div>`;
+        }
+
+        function renderVoicesRow(valV) {
+            if (!valV) return '';
+            const names = valV.split(',').map(n => n.trim()).filter(Boolean);
+            const membersHtml = names.map(name => `
+                <span class="inline-flex items-center gap-1 max-w-full">
+                    ${renderMemberMiniAvatarHtml(name)}
+                    <span class="text-[15.5px] font-extrabold text-white leading-tight">${name}</span>
+                </span>
+            `).join('<span class="text-white/45 font-bold mr-1">,</span>');
+            return `<div class="flex items-center gap-1.5 min-w-0"><span class="role-circle" style="background-color:${ROLE_COLORS.V};box-shadow:0 0 12px ${ROLE_COLORS.V}88;">V</span><div class="flex items-center flex-wrap gap-x-1 gap-y-1 min-w-0 flex-1">${membersHtml}</div></div>`;
         }
 
         function renderCalendar() {
@@ -1374,7 +1437,7 @@
                         const pair2 = (valB || rightGuitar) ? `<div class="grid grid-cols-2 gap-1.5">${renderRoleItem('B', valB)}${rightGuitar}</div>` : '';
                         const extraEG2 = valEG2 ? `<div>${renderRoleItem('EG2', valEG2)}</div>` : '';
                         const extraAG = (valEG1 && valAG) ? `<div>${renderRoleItem('AG', valAG)}</div>` : '';
-                        const rowV = valV ? `<div class="flex items-center gap-2 min-w-0"><span class="role-circle" style="background-color:${ROLE_COLORS.V};box-shadow:0 0 12px ${ROLE_COLORS.V}88;">V</span><span class="text-[16.5px] font-extrabold text-white leading-tight break-words min-w-0 flex-1">${valV}</span></div>` : '';
+                        const rowV = renderVoicesRow(valV);
                         const rowS = valS ? `<div>${renderRoleItem('S', valS)}</div>` : '';
 
                         cell.className = 'day-card-interactive service-card-glass rounded-2xl px-3 py-2.5 flex flex-col justify-between gap-1.5';
@@ -1465,7 +1528,7 @@
                 list.forEach(m => {
                     const chip = document.createElement('span');
                     chip.className = 'inline-flex items-center gap-1.5 bg-[#07090E] border border-white/15 px-2.5 py-1 rounded-lg text-xs font-bold text-white';
-                    chip.innerHTML = `<span>${m}</span><button type="button" class="text-rose-400 font-extrabold cursor-pointer">✕</button>`;
+                    chip.innerHTML = `${renderMemberMiniAvatarHtml(m)}<span>${m}</span><button type="button" class="text-rose-400 font-extrabold cursor-pointer">✕</button>`;
                     chip.querySelector('button').onclick = async () => {
                         state.musicians = state.musicians.filter(x => x !== m);
                         syncMusicianSelectors();
@@ -1494,6 +1557,7 @@
                     state.profilePhotos[selectedMusicianForAvail] = c.toDataURL('image/jpeg', 0.85);
                     localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
                     syncMusicianSelectors();
+                    renderCalendar();
                     await CloudRelay.pushMemberData(currentRoomId, selectedMusicianForAvail, state);
                     showToast('✓ Foto guardada');
                 };
@@ -1810,7 +1874,11 @@
             if (normalSections) normalSections.classList.remove('hidden');
 
             const roles = [['Batería', svc.D], ['Piano', svc.K], ['Bajo', svc.B], ['Guit. Eléc. 1', svc.EG1 ?? svc.EG], ['Guit. Eléc. 2', svc.EG2], ['Guit. Acústica', svc.AG], ['Voces', svc.V], ['Sonido', svc.S]].filter(r => r[1]);
-            document.getElementById('view-team-list').innerHTML = roles.map(r => `<div class="flex justify-between py-0.5"><span class="text-[#9CA3AF] text-xs font-bold">${r[0]}</span><span class="text-white font-extrabold text-xs">${r[1]}</span></div>`).join('') || '<p class="text-xs text-[#9CA3AF]">Sin asignar.</p>';
+            document.getElementById('view-team-list').innerHTML = roles.map(r => {
+                const names = String(r[1]).split(',').map(n => n.trim()).filter(Boolean);
+                const badgesHtml = names.map(n => `<span class="inline-flex items-center gap-1.5">${renderMemberMiniAvatarHtml(n)}<span class="text-white font-extrabold text-xs">${n}</span></span>`).join('<span class="text-white/40 mr-1">,</span>');
+                return `<div class="flex items-center justify-between gap-2 py-1"><span class="text-[#9CA3AF] text-xs font-bold shrink-0">${r[0]}</span><div class="flex items-center flex-wrap justify-end gap-1">${badgesHtml}</div></div>`;
+            }).join('') || '<p class="text-xs text-[#9CA3AF]">Sin asignar.</p>';
             const songsList = document.getElementById('view-songs-list');
             const songs = svc.songs || [];
             songsList.innerHTML = songs.length ? '' : '<p class="text-xs text-[#9CA3AF] text-center py-3">Sin canciones aún.</p>';
@@ -1824,11 +1892,18 @@
                     const info = getMediaPlatformInfo(cleanUrl);
                     linkHtml = `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 border ${info.badgeClass} text-[11px] font-extrabold px-2.5 py-1 rounded-lg shrink-0">${info.icon} ${info.label}</a>`;
                 }
+                const singerAvatar = s.singer ? renderMemberMiniAvatarHtml(s.singer) : '';
                 card.innerHTML = `
                     <div class="flex items-start justify-between gap-2">
-                        <div class="min-w-0 flex-1">
+                        <div class="min-w-0 flex-1 space-y-1">
                             <div class="font-extrabold text-sm text-white">${idx + 1}. ${s.title}</div>
-                            <div class="text-xs text-[#9CA3AF]">Canta: <strong class="text-white">${s.singer || 'Por definir'}</strong> • Tono: <strong class="text-emerald-400">${s.key || 'Pendiente'}</strong></div>
+                            <div class="flex items-center flex-wrap gap-1.5 text-xs text-[#9CA3AF]">
+                                <span>Canta:</span>
+                                ${singerAvatar}
+                                <strong class="text-white">${s.singer || 'Por definir'}</strong>
+                                <span>• Tono:</span>
+                                <strong class="text-emerald-400">${s.key || 'Pendiente'}</strong>
+                            </div>
                         </div>
                         ${linkHtml}
                     </div>
@@ -1999,6 +2074,7 @@
                 u: remote.updatedAt,
                 d: remote.days,
                 m: remote.musicians,
+                p: Object.keys(remote.profilePhotos || {}).map(k => k + ':' + (remote.profilePhotos[k]?.length || 0)),
                 av: remote.availability,
                 a: remote.lastAlertTs,
                 h: remote.alertHistory?.length
@@ -2077,6 +2153,7 @@
                 selectedMusicianForAvail = e.target.value;
                 localStorage.setItem('turno_worship_saved_musician_v1', selectedMusicianForAvail);
                 syncMusicianSelectors();
+                renderCalendar();
             };
             document.getElementById('welcome-input-photo').onchange = e => {
                 const file = e.target.files?.[0];
@@ -2111,6 +2188,7 @@
                 selectedMusicianForAvail = e.target.value;
                 localStorage.setItem('turno_worship_saved_musician_v1', selectedMusicianForAvail);
                 syncMusicianSelectors();
+                renderCalendar();
                 evaluateAlertsForCurrentUser(state);
             };
             document.getElementById('input-profile-photo').onchange = e => {
