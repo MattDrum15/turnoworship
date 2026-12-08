@@ -196,6 +196,57 @@
 </head>
 <body class="flex flex-col">
 
+    <!-- GUÍA DE BIENVENIDA PRIMERA VEZ (SELECCIONAR NOMBRE + SUBIR FOTO + ACEPTAR) -->
+    <div id="first-time-welcome-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#07090E]/95 backdrop-blur-lg p-5 overflow-y-auto">
+        <div class="w-full max-w-md bg-[#10131C] border border-[#3B66DF]/45 rounded-3xl p-6 shadow-[0_24px_60px_rgba(0,0,0,0.85)] space-y-5 my-auto">
+            <div class="text-center space-y-1.5">
+                <span class="inline-block bg-[#3B66DF]/20 border border-[#3B66DF]/40 text-[#93C5FD] text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
+                    Bienvenido a Turno Worship
+                </span>
+                <h2 class="text-xl font-extrabold text-white tracking-tight">Configura tu perfil</h2>
+                <p class="text-xs text-[#9CA3AF]">Selecciona tu nombre y sube tu foto para recibir tus avisos del equipo.</p>
+            </div>
+
+            <!-- Paso 1: Seleccionar nombre -->
+            <div class="bg-[#07090E] border border-white/10 rounded-2xl p-4 space-y-2">
+                <div class="flex items-center justify-between">
+                    <label for="welcome-select-musician" class="text-xs font-extrabold uppercase tracking-wider text-[#93C5FD]">1. Selecciona tu nombre</label>
+                    <span id="welcome-step1-check" class="text-xs font-extrabold text-emerald-400 hidden">✓ Listo</span>
+                </div>
+                <select id="welcome-select-musician" class="w-full bg-[#10131C] border border-white/15 focus:border-[#3B66DF] rounded-xl px-3.5 py-3 text-sm font-bold text-white focus:outline-none cursor-pointer"></select>
+            </div>
+
+            <!-- Paso 2: Subir fotografía -->
+            <div class="bg-[#07090E] border border-white/10 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-[#93C5FD]">2. Sube tu fotografía</span>
+                    <span id="welcome-step2-check" class="text-xs font-extrabold text-emerald-400 hidden">✓ Foto lista</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <label for="welcome-input-photo" class="relative w-24 h-24 rounded-full p-[3px] bg-gradient-to-tr from-[#3B82F6] via-[#8B5CF6] to-[#EC4899] flex items-center justify-center overflow-hidden shrink-0 cursor-pointer shadow-xl">
+                        <div class="w-full h-full rounded-full bg-[#10131C] flex items-center justify-center overflow-hidden relative">
+                            <img id="welcome-avatar-img" src="" alt="Tu foto" class="w-full h-full object-cover hidden">
+                            <span id="welcome-avatar-initials" class="text-2xl font-extrabold text-[#93C5FD]">TW</span>
+                            <span class="absolute inset-x-0 bottom-0 bg-black/75 text-[10px] font-bold text-white text-center py-1">Subir</span>
+                        </div>
+                    </label>
+                    <input type="file" id="welcome-input-photo" accept="image/*" class="hidden">
+                    <div class="flex-1 space-y-2">
+                        <label for="welcome-input-photo" class="inline-flex items-center justify-center w-full bg-[#161B27] hover:bg-[#1E2536] border border-white/15 text-white text-xs font-extrabold py-2.5 px-3 rounded-xl cursor-pointer">
+                            📷 Elegir foto de galería
+                        </label>
+                        <p class="text-[11px] text-[#8E95A5] leading-snug">Tu foto aparecerá en la esquina superior de tu aplicación.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Paso 3: Aceptar -->
+            <button type="button" id="btn-welcome-accept" class="w-full bg-[#3B66DF] hover:bg-[#4F7DF3] text-white text-base font-extrabold py-4 rounded-2xl shadow-xl cursor-pointer transition-colors">
+                Aceptar
+            </button>
+        </div>
+    </div>
+
     <!-- MENÚ PRINCIPAL -->
     <div id="main-menu-screen" class="fixed inset-0 z-40 hidden flex-col bg-[#07090E] overflow-y-auto">
         <div class="max-w-lg mx-auto w-full flex-1 flex flex-col justify-between px-5 pb-6 pt-12 sm:p-6 gap-5">
@@ -215,7 +266,7 @@
                     </div>
                 </div>
 
-                <!-- ¿Quién eres? + Foto más grande -->
+                <!-- ¿Quién eres? + Foto -->
                 <div class="bg-[#10131C] border border-white/[0.08] rounded-2xl p-4 space-y-3 shadow-lg">
                     <div class="flex items-center justify-between">
                         <label for="menu-select-musician" class="text-xs font-bold uppercase tracking-wider text-[#9CA3AF]">¿Quién eres?</label>
@@ -307,7 +358,7 @@
             <div id="scale-wrapper" class="origin-top">
                 <div id="poster-canvas" class="px-3 pt-1 pb-1.5 flex flex-col justify-between">
                     <div class="relative z-10 shrink-0">
-                        <!-- HEADER ESTILO PRO DEBAJO DE LA ISLA DINÁMICA (FOTO MÁS GRANDE) -->
+                        <!-- HEADER ESTILO PRO DEBAJO DE LA ISLA DINÁMICA -->
                         <div class="flex items-center justify-between mb-2 pt-0 px-0.5">
                             <button type="button" id="btn-header-avatar" class="relative w-[72px] h-[72px] rounded-full p-[3px] bg-gradient-to-tr from-[#3B82F6] via-[#8B5CF6] to-[#EC4899] shadow-xl cursor-pointer shrink-0">
                                 <div class="w-full h-full rounded-full bg-[#111520] flex items-center justify-center overflow-hidden">
@@ -530,6 +581,9 @@
         const DEFAULT_MUSICIANS = ["David","Anuhar","Alexis","Samuel","Matt","Lewis","Geovana","Cami","Miza","Ivan","Beth","Julio","Braulio","Liz"];
         const CHROMATIC_KEYS = ["Original","C","C# / Db","D","D# / Eb","E","F","F# / Gb","G","G# / Ab","A","A# / Bb","B"];
 
+        // Marca de arranque limpio de producción: borra los datos de prueba anteriores una sola vez
+        const PRODUCTION_RESET_VERSION = 'prod_clean_v1_2026_12';
+
         const DEVICE_ACTOR_ID = (() => {
             let id = localStorage.getItem('turno_worship_device_id_v1');
             if (!id) {
@@ -539,13 +593,24 @@
             return id;
         })();
 
+        // Marca el instante en que el usuario descarga/abre la aplicación por primera vez
+        // para que nunca le aparezcan notificaciones anteriores a su instalación
+        const DEVICE_INSTALLED_AT = (() => {
+            let ts = Number(localStorage.getItem('turno_worship_installed_at_v1') || '0');
+            if (!ts) {
+                ts = Date.now();
+                localStorage.setItem('turno_worship_installed_at_v1', String(ts));
+            }
+            return ts;
+        })();
+
         const now = new Date();
         let state = {
             year: now.getFullYear(), month: now.getMonth(), customTitle: MONTH_NAMES[now.getMonth()],
             days: {}, roleColors: { ...ROLE_COLORS },
             musicians: [...DEFAULT_MUSICIANS],
             availability: {}, adminPin: '1234', songLibrary: {}, profilePhotos: {},
-            alertHistory: [],
+            alertHistory: [], resetVersion: PRODUCTION_RESET_VERSION,
             lastAlertTs: 0, lastAlertMsg: '', lastAlertType: 'day', lastAlertDay: 0, lastAlertActor: '', lastAlertColor: 'blue', lastAlertTarget: '', lastAlertMembers: []
         };
 
@@ -587,7 +652,6 @@
             return false;
         }
 
-        // Obtiene la lista normalizada de todas las personas mencionadas/asignadas en un día
         function extractMentionedMembersForService(svc) {
             if (!svc) return [];
             const set = new Set();
@@ -606,14 +670,11 @@
         function isAlertIntendedForCurrentUser(ev) {
             const myName = (selectedMusicianForAvail || '').trim().toLowerCase();
 
-            // 1) Si tiene destinatario individual específico (ej. Pedir disponibilidad a una persona)
             const cleanTarget = (ev?.targetMember || '').trim().toLowerCase();
             if (cleanTarget) {
                 return !!myName && myName === cleanTarget;
             }
 
-            // 2) Si es una notificación de actualización de servicio/día (no ensayo ni disponibilidad general),
-            //    solo le llega a las personas mencionadas/asignadas en ese día.
             if ((ev?.type || 'day') === 'day' && ev?.color !== 'green') {
                 if (!myName) return false;
                 let allowedList = Array.isArray(ev?.mentionedMembers)
@@ -726,10 +787,14 @@
             const countPill = document.getElementById('center-alerts-count-pill');
             if (!overlay || !stack) return;
 
-            if (!pendingAlertsQueue.length) {
+            // Si aún no termina la guía inicial de bienvenida, esperar antes de mostrar avisos encima
+            const welcomeEl = document.getElementById('first-time-welcome-modal');
+            const isWelcomeOpen = welcomeEl && !welcomeEl.classList.contains('hidden');
+
+            if (!pendingAlertsQueue.length || isWelcomeOpen) {
                 overlay.classList.add('hidden');
                 overlay.classList.remove('flex');
-                stack.innerHTML = '';
+                if (!pendingAlertsQueue.length) stack.innerHTML = '';
                 return;
             }
 
@@ -780,6 +845,12 @@
             if (!alertItem || !alertItem.id) return false;
             if (acknowledgedAlertIds.has(alertItem.id)) return false;
             if (pendingAlertsQueue.some(a => a.id === alertItem.id)) return false;
+            // Solo mostrar notificaciones generadas a partir de que el usuario descargó/abrió la app
+            if (alertItem.ts && alertItem.ts < DEVICE_INSTALLED_AT) {
+                acknowledgedAlertIds.add(alertItem.id);
+                saveAlertsPersistence();
+                return false;
+            }
 
             pendingAlertsQueue.unshift(alertItem);
             saveAlertsPersistence();
@@ -958,7 +1029,8 @@
                     adminPin: st.adminPin || '1234',
                     songLibrary: st.songLibrary || {},
                     alertHistory: Array.isArray(st.alertHistory) ? st.alertHistory.slice(-25) : [],
-                    lastAlertTs: st.lastAlertTs || Date.now(),
+                    resetVersion: PRODUCTION_RESET_VERSION,
+                    lastAlertTs: st.lastAlertTs || 0,
                     lastAlertMsg: st.lastAlertMsg || '',
                     lastAlertType: st.lastAlertType || 'day',
                     lastAlertDay: Number(st.lastAlertDay || 0),
@@ -1065,6 +1137,35 @@
                 if (dow === 0 || dow === 4) res[d] = { active: true, isRehearsal: false, rehearsalTime: '', D: '', K: '', B: '', EG1: '', EG2: '', AG: '', V: '', S: '', songs: [] };
             }
             return res;
+        }
+
+        // Limpia por completo las asignaciones de prueba, ensayos de prueba y notificaciones previas
+        function buildCleanProductionState() {
+            const realNow = new Date();
+            const y = realNow.getFullYear();
+            const m = realNow.getMonth();
+            return {
+                year: y,
+                month: m,
+                customTitle: MONTH_NAMES[m],
+                days: buildRotationForMonth(y, m),
+                roleColors: { ...ROLE_COLORS },
+                musicians: [...DEFAULT_MUSICIANS],
+                availability: {},
+                adminPin: '1234',
+                songLibrary: {},
+                profilePhotos: {},
+                alertHistory: [],
+                resetVersion: PRODUCTION_RESET_VERSION,
+                lastAlertTs: 0,
+                lastAlertMsg: '',
+                lastAlertType: 'day',
+                lastAlertDay: 0,
+                lastAlertActor: '',
+                lastAlertColor: 'blue',
+                lastAlertTarget: '',
+                lastAlertMembers: []
+            };
         }
 
         async function ensureAutoMonthRollover(pushToCloud = false) {
@@ -1296,16 +1397,32 @@
         function syncMusicianSelectors() {
             const list = state.musicians || DEFAULT_MUSICIANS;
             const opts = `<option value="">— Selecciona tu nombre —</option>` + list.map(m => `<option value="${m}" ${m === selectedMusicianForAvail ? 'selected' : ''}>${m}</option>`).join('');
-            ['menu-select-musician', 'select-musician-avail'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = opts; });
+            ['menu-select-musician', 'select-musician-avail', 'welcome-select-musician'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = opts;
+            });
             const init = selectedMusicianForAvail ? selectedMusicianForAvail.slice(0, 2).toUpperCase() : 'TW';
             const photo = selectedMusicianForAvail ? state.profilePhotos?.[selectedMusicianForAvail] : '';
-            ['header-profile-avatar', 'menu-profile-avatar'].forEach(prefix => {
+            ['header-profile-avatar', 'menu-profile-avatar', 'welcome-avatar'].forEach(prefix => {
                 const img = document.getElementById(`${prefix}-img`), span = document.getElementById(`${prefix}-initials`);
                 if (img && span) {
                     if (photo) { img.src = photo; img.classList.remove('hidden'); span.classList.add('hidden'); }
                     else { img.classList.add('hidden'); span.textContent = init; span.classList.remove('hidden'); }
                 }
             });
+
+            // Actualiza indicadores de check en la guía de bienvenida
+            const step1Check = document.getElementById('welcome-step1-check');
+            const step2Check = document.getElementById('welcome-step2-check');
+            if (step1Check) {
+                if (selectedMusicianForAvail) step1Check.classList.remove('hidden');
+                else step1Check.classList.add('hidden');
+            }
+            if (step2Check) {
+                if (photo) step2Check.classList.remove('hidden');
+                else step2Check.classList.add('hidden');
+            }
+
             const box = document.getElementById('menu-admin-musicians-chips');
             if (box) {
                 box.innerHTML = '';
@@ -1323,6 +1440,40 @@
                 });
             }
             renderDirectorAvailabilityStatusList();
+        }
+
+        function processSelectedProfileImage(file) {
+            if (!file) return;
+            if (!selectedMusicianForAvail) {
+                showToast('Primero selecciona tu nombre arriba');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const img = new Image();
+                img.onload = async () => {
+                    const c = document.createElement('canvas'); c.width = 240; c.height = 240;
+                    const ctx = c.getContext('2d'), min = Math.min(img.width, img.height);
+                    ctx.drawImage(img, (img.width-min)/2, (img.height-min)/2, min, min, 0, 0, 240, 240);
+                    state.profilePhotos[selectedMusicianForAvail] = c.toDataURL('image/jpeg', 0.85);
+                    localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
+                    syncMusicianSelectors();
+                    await CloudRelay.pushMemberData(currentRoomId, selectedMusicianForAvail, state);
+                    showToast('✓ Foto guardada');
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function maybeOpenFirstTimeWelcomeGuide() {
+            const done = localStorage.getItem('turno_worship_onboarding_done_v1') === '1';
+            if (done && selectedMusicianForAvail) return;
+            const wm = document.getElementById('first-time-welcome-modal');
+            if (!wm) return;
+            syncMusicianSelectors();
+            wm.classList.remove('hidden');
+            wm.classList.add('flex');
         }
 
         function renderAvailabilityModal() {
@@ -1654,6 +1805,7 @@
                 const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, item.day).getDay()];
                 enqueueAlertIfNew({
                     id: item.sig,
+                    ts: remote.lastAlertTs || Date.now(),
                     text: `Selecciona el tono de tu canción: "${item.song.title}" (${dow} ${item.day})`,
                     type: 'pending_key',
                     day: item.day,
@@ -1672,6 +1824,7 @@
                     }
                     enqueueAlertIfNew({
                         id: ev.id,
+                        ts: Number(ev.ts || 0),
                         text: ev.text,
                         type: ev.type || 'day',
                         day: Number(ev.day || 0),
@@ -1695,6 +1848,7 @@
                     } else {
                         enqueueAlertIfNew({
                             id: fallbackId,
+                            ts: Number(remote.lastAlertTs || 0),
                             text: remote.lastAlertMsg,
                             type: fallbackEv.type,
                             day: fallbackEv.day,
@@ -1713,6 +1867,26 @@
 
             const remote = await CloudRelay.pullFullRoomState(currentRoomId);
             if (!remote) return;
+
+            // Si Firebase todavía conserva datos de prueba antes del lanzamiento real, limpiarlos en la nube y localmente
+            if (remote.resetVersion !== PRODUCTION_RESET_VERSION) {
+                const existingPhotos = { ...(state.profilePhotos || {}), ...(remote.profilePhotos || {}) };
+                const existingMusicians = Array.isArray(remote.musicians) && remote.musicians.length ? remote.musicians : [...DEFAULT_MUSICIANS];
+                state = {
+                    ...buildCleanProductionState(),
+                    musicians: existingMusicians,
+                    profilePhotos: existingPhotos,
+                    adminPin: remote.adminPin || '1234'
+                };
+                pendingAlertsQueue = [];
+                acknowledgedAlertIds = new Set();
+                saveAlertsPersistence();
+                localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
+                document.getElementById('poster-title').textContent = state.customTitle;
+                syncMusicianSelectors(); updateLibraryCounts(); renderCalendar(); updateResponsiveScale();
+                await CloudRelay.pushDirectorState(currentRoomId, state);
+                return;
+            }
 
             const realNow = new Date();
             const realYear = realNow.getFullYear();
@@ -1755,7 +1929,20 @@
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
-            try { const saved = JSON.parse(localStorage.getItem('turno_worship_state_v2') || 'null'); if (saved) state = { ...state, ...saved }; } catch (e) {}
+            // Limpieza local única para arrancar en producción sin notificaciones ni asignaciones de prueba
+            if (localStorage.getItem('turno_worship_reset_applied_v1') !== PRODUCTION_RESET_VERSION) {
+                localStorage.removeItem('turno_worship_state_v2');
+                localStorage.removeItem('turno_worship_ack_alerts_v1');
+                localStorage.removeItem('turno_worship_pending_queue_v1');
+                localStorage.setItem('turno_worship_reset_applied_v1', PRODUCTION_RESET_VERSION);
+                acknowledgedAlertIds = new Set();
+                pendingAlertsQueue = [];
+                state = buildCleanProductionState();
+                localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
+            } else {
+                try { const saved = JSON.parse(localStorage.getItem('turno_worship_state_v2') || 'null'); if (saved) state = { ...state, ...saved }; } catch (e) {}
+            }
+
             if (!state.days || Object.keys(state.days).length === 0) state.days = buildRotationForMonth(state.year, state.month);
 
             document.querySelectorAll('#legend-bar .role-circle').forEach(b => {
@@ -1770,6 +1957,9 @@
             syncMusicianSelectors();
             updateLibraryCounts();
             renderCalendar();
+
+            // Mostrar guía inicial si es la primera vez que entra el usuario
+            maybeOpenFirstTimeWelcomeGuide();
             renderPendingAlertsStack();
 
             updateResponsiveScale();
@@ -1797,6 +1987,29 @@
                 }
             });
 
+            // Eventos de la guía de bienvenida primera vez
+            document.getElementById('welcome-select-musician').onchange = e => {
+                selectedMusicianForAvail = e.target.value;
+                localStorage.setItem('turno_worship_saved_musician_v1', selectedMusicianForAvail);
+                syncMusicianSelectors();
+            };
+            document.getElementById('welcome-input-photo').onchange = e => {
+                const file = e.target.files?.[0];
+                processSelectedProfileImage(file);
+            };
+            document.getElementById('btn-welcome-accept').onclick = e => {
+                if (!selectedMusicianForAvail) {
+                    showToast('Por favor selecciona tu nombre');
+                    return;
+                }
+                localStorage.setItem('turno_worship_onboarding_done_v1', '1');
+                confirmGreenAndReturnHome(e.currentTarget, 'first-time-welcome-modal');
+                setTimeout(() => {
+                    evaluateAlertsForCurrentUser(state);
+                    renderPendingAlertsStack();
+                }, 280);
+            };
+
             document.getElementById('btn-toggle-menu').onclick = () => {
                 renderDirectorAvailabilityStatusList();
                 document.getElementById('main-menu-screen').classList.remove('hidden');
@@ -1816,20 +2029,8 @@
                 evaluateAlertsForCurrentUser(state);
             };
             document.getElementById('input-profile-photo').onchange = e => {
-                const file = e.target.files?.[0]; if (!file || !selectedMusicianForAvail) return showToast('Selecciona tu nombre primero');
-                const reader = new FileReader();
-                reader.onload = ev => {
-                    const img = new Image();
-                    img.onload = async () => {
-                        const c = document.createElement('canvas'); c.width = 240; c.height = 240;
-                        const ctx = c.getContext('2d'), min = Math.min(img.width, img.height);
-                        ctx.drawImage(img, (img.width-min)/2, (img.height-min)/2, min, min, 0, 0, 240, 240);
-                        state.profilePhotos[selectedMusicianForAvail] = c.toDataURL('image/jpeg', 0.85);
-                        syncMusicianSelectors(); await CloudRelay.pushMemberData(currentRoomId, selectedMusicianForAvail, state); showToast('✓ Foto actualizada');
-                    };
-                    img.src = ev.target.result;
-                };
-                reader.readAsDataURL(file);
+                const file = e.target.files?.[0];
+                processSelectedProfileImage(file);
             };
 
             document.getElementById('menu-btn-add-musician').onclick = async () => {
