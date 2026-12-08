@@ -291,6 +291,33 @@
         </div>
     </div>
 
+    <!-- PESTAÑA DE RESUMEN PERSONAL DEL MES (AL DAR CLIC EN LA FOTO DEL USUARIO) -->
+    <div id="personal-summary-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div class="bg-[#10131C] border border-[#3B66DF]/40 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="bg-[#07090E] px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="relative w-14 h-14 rounded-full p-[2.5px] bg-gradient-to-tr from-[#38BDF8] via-[#818CF8] to-[#F472B6] shrink-0">
+                        <div class="w-full h-full rounded-full bg-[#111726] flex items-center justify-center overflow-hidden">
+                            <img id="summary-avatar-img" src="" alt="Foto" class="w-full h-full object-cover hidden">
+                            <span id="summary-avatar-initials" class="text-base font-black text-[#93C5FD]">TW</span>
+                        </div>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 id="summary-user-name" class="text-base font-extrabold text-white truncate">Mi Resumen</h3>
+                        <p id="summary-month-subtitle" class="text-xs font-bold text-[#93C5FD] uppercase tracking-wider">DICIEMBRE</p>
+                    </div>
+                </div>
+                <button id="btn-close-summary-modal" type="button" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold cursor-pointer shrink-0">✕</button>
+            </div>
+
+            <div id="personal-summary-body" class="p-5 space-y-4 overflow-y-auto flex-1"></div>
+
+            <div class="p-4 bg-[#07090E] border-t border-white/10 shrink-0">
+                <button type="button" id="btn-accept-summary" class="w-full bg-[#3B66DF] hover:bg-[#4F7DF3] text-white text-sm font-extrabold py-3.5 rounded-2xl cursor-pointer transition-colors">Aceptar</button>
+            </div>
+        </div>
+    </div>
+
     <!-- MENÚ PRINCIPAL -->
     <div id="main-menu-screen" class="fixed inset-0 z-40 hidden flex-col bg-[#07090E] overflow-y-auto">
         <div class="max-w-lg mx-auto w-full flex-1 flex flex-col justify-between px-5 pb-6 pt-12 sm:p-6 gap-5">
@@ -402,10 +429,10 @@
             <div id="scale-wrapper" class="origin-top">
                 <div id="poster-canvas" class="px-2.5 pt-1 pb-2 flex flex-col justify-between">
                     <div class="relative z-10 shrink-0">
-                        <!-- HEADER SIMÉTRICO: FOTO IZQUIERDA SEPARADA DE LA ORILLA + MES CENTRADO + MENÚ DERECHO 3X MÁS GRANDE -->
+                        <!-- HEADER SIMÉTRICO: FOTO IZQUIERDA (ABRE RESUMEN PERSONAL) + MES CENTRADO + MENÚ DERECHO -->
                         <div class="grid grid-cols-[1fr_auto_1fr] items-center mb-2 pt-0.5 px-4">
                             <div class="flex items-center justify-start">
-                                <button type="button" id="btn-header-avatar" title="Tu Perfil" class="relative w-[112px] h-[112px] rounded-full p-[3.5px] bg-gradient-to-tr from-[#38BDF8] via-[#818CF8] to-[#F472B6] shadow-[0_10px_28px_rgba(99,102,241,0.5)] cursor-pointer shrink-0">
+                                <button type="button" id="btn-header-avatar" title="Ver mi resumen del mes" class="relative w-[112px] h-[112px] rounded-full p-[3.5px] bg-gradient-to-tr from-[#38BDF8] via-[#818CF8] to-[#F472B6] shadow-[0_10px_28px_rgba(99,102,241,0.5)] cursor-pointer shrink-0">
                                     <div class="w-full h-full rounded-full bg-[#111726] flex items-center justify-center overflow-hidden">
                                         <img id="header-profile-avatar-img" src="" alt="Perfil" class="w-full h-full object-cover hidden">
                                         <span id="header-profile-avatar-initials" class="text-3xl font-black text-[#93C5FD]">TW</span>
@@ -614,6 +641,16 @@
     <script>
         const MONTH_NAMES = ["ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO","JULIO","AGOSTO","SEPTIEMBRE","OCTUBRE","NOVIEMBRE","DICIEMBRE"];
         const DAY_SHORT_NAMES = ["DOM","LUN","MAR","MIÉ","JUE","VIE","SÁB"];
+        const ROLE_LABELS_FULL = {
+            D: 'Batería',
+            K: 'Piano',
+            B: 'Bajo',
+            EG1: 'Guit. Eléc. 1',
+            EG2: 'Guit. Eléc. 2',
+            AG: 'Guit. Acústica',
+            V: 'Voces',
+            S: 'Sonido'
+        };
         const ROLE_COLORS = {
             D: '#3B82F6',
             K: '#22C55E',
@@ -750,6 +787,264 @@
             }
 
             return true;
+        }
+
+        // Genera y abre la pestaña de Resumen Personal del Mes al dar clic en la foto del usuario
+        function openPersonalSummaryModal() {
+            const myName = (selectedMusicianForAvail || '').trim();
+            if (!myName) {
+                showToast('Selecciona tu nombre primero en el menú');
+                document.getElementById('main-menu-screen').classList.remove('hidden');
+                document.getElementById('main-menu-screen').classList.add('flex');
+                return;
+            }
+
+            const myLower = myName.toLowerCase();
+            const monthName = (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
+
+            document.getElementById('summary-user-name').textContent = myName;
+            document.getElementById('summary-month-subtitle').textContent = `RESUMEN DE ${monthName} ${state.year}`;
+
+            const photo = getMemberPhotoUrl(myName);
+            const imgEl = document.getElementById('summary-avatar-img');
+            const iniEl = document.getElementById('summary-avatar-initials');
+            if (photo) {
+                imgEl.src = photo;
+                imgEl.classList.remove('hidden');
+                iniEl.classList.add('hidden');
+            } else {
+                imgEl.classList.add('hidden');
+                iniEl.textContent = myName.slice(0, 2).toUpperCase();
+                iniEl.classList.remove('hidden');
+            }
+
+            const playingDays = [];
+            const notPlayingServiceDays = [];
+            const mySongsList = [];
+            const pendingKeySongs = [];
+            const rehearsalDays = [];
+
+            const totalDays = new Date(state.year, state.month + 1, 0).getDate();
+            for (let d = 1; d <= totalDays; d++) {
+                const svc = state.days?.[d];
+                if (!svc) continue;
+                const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, d).getDay()];
+
+                if (svc.isRehearsal) {
+                    rehearsalDays.push({ day: d, dow, time: (svc.rehearsalTime || '').trim() || 'Por confirmar' });
+                    continue;
+                }
+                if (!svc.active) continue;
+
+                const myRoles = [];
+                ['D', 'K', 'B', 'EG1', 'EG2', 'AG', 'S'].forEach(rk => {
+                    const val = rk === 'EG1' ? (svc.EG1 ?? svc.EG ?? '') : (svc[rk] || '');
+                    if (val.trim().toLowerCase() === myLower) {
+                        myRoles.push({ code: rk, label: ROLE_LABELS_FULL[rk] || rk });
+                    }
+                });
+                const voicesArr = (svc.V || '').split(',').map(v => v.trim()).filter(Boolean);
+                if (voicesArr.some(v => v.toLowerCase() === myLower)) {
+                    myRoles.push({ code: 'V', label: 'Voces' });
+                }
+
+                const daySongs = Array.isArray(svc.songs) ? svc.songs : [];
+                const mySongsThisDay = [];
+                daySongs.forEach((s, idx) => {
+                    if ((s.singer || '').trim().toLowerCase() === myLower) {
+                        const keyVal = (s.key || 'Pendiente').trim();
+                        const isPendingKey = !s.key || keyVal.toLowerCase() === 'pendiente';
+                        const songEntry = {
+                            day: d,
+                            dow,
+                            idx,
+                            title: s.title,
+                            key: keyVal,
+                            isPendingKey,
+                            url: normalizeMediaUrl(s.url)
+                        };
+                        mySongsThisDay.push(songEntry);
+                        mySongsList.push(songEntry);
+                        if (isPendingKey) pendingKeySongs.push(songEntry);
+                    }
+                });
+
+                if (myRoles.length > 0 || mySongsThisDay.length > 0) {
+                    playingDays.push({ day: d, dow, roles: myRoles, songs: mySongsThisDay });
+                } else {
+                    notPlayingServiceDays.push({ day: d, dow });
+                }
+            }
+
+            // Días marcados como "No disponible" por este integrante
+            const prefix = `${state.year}-${state.month}-`;
+            const availObj = state.availability?.[myName] || {};
+            const markedUnavailableDays = Object.keys(availObj)
+                .filter(k => k.startsWith(prefix) && availObj[k] === 'no')
+                .map(k => Number(k.split('-')[2]))
+                .sort((a, b) => a - b)
+                .map(d => ({
+                    day: d,
+                    dow: DAY_SHORT_NAMES[new Date(state.year, state.month, d).getDay()]
+                }));
+
+            const body = document.getElementById('personal-summary-body');
+            const sections = [];
+
+            // 1) Tarjetas superiores de métricas rápidas
+            sections.push(`
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="bg-[#07090E] border border-emerald-500/30 rounded-2xl p-3 text-center">
+                        <span class="block text-xl font-black text-emerald-400">${playingDays.length}</span>
+                        <span class="block text-[10.5px] font-bold text-[#9CA3AF] uppercase">Días que tocas</span>
+                    </div>
+                    <div class="bg-[#07090E] border border-[#3B66DF]/35 rounded-2xl p-3 text-center">
+                        <span class="block text-xl font-black text-[#93C5FD]">${mySongsList.length}</span>
+                        <span class="block text-[10.5px] font-bold text-[#9CA3AF] uppercase">Canciones</span>
+                    </div>
+                    <div class="bg-[#07090E] border ${pendingKeySongs.length ? 'border-red-500/45' : 'border-white/10'} rounded-2xl p-3 text-center">
+                        <span class="block text-xl font-black ${pendingKeySongs.length ? 'text-red-400' : 'text-white'}">${pendingKeySongs.length}</span>
+                        <span class="block text-[10.5px] font-bold text-[#9CA3AF] uppercase">Pendientes</span>
+                    </div>
+                </div>
+            `);
+
+            // 2) Pendientes (si tiene canciones sin tono confirmado)
+            if (pendingKeySongs.length > 0) {
+                sections.push(`
+                    <div class="bg-red-950/40 border border-red-500/50 rounded-2xl p-3.5 space-y-2">
+                        <span class="block text-xs font-extrabold uppercase tracking-wider text-red-300">⚠️ Pendientes por elegir tono (${pendingKeySongs.length})</span>
+                        <div class="space-y-1.5">
+                            ${pendingKeySongs.map(ps => `
+                                <button type="button" data-open-day="${ps.day}" class="btn-summary-open-day w-full flex items-center justify-between gap-2 bg-[#07090E] hover:bg-[#141926] border border-red-500/35 rounded-xl px-3 py-2 text-left cursor-pointer">
+                                    <div class="min-w-0">
+                                        <span class="block text-xs font-extrabold text-white truncate">${ps.title}</span>
+                                        <span class="block text-[10.5px] text-red-300">${ps.dow} ${ps.day} • Tono pendiente</span>
+                                    </div>
+                                    <span class="bg-red-500 text-white text-[10.5px] font-extrabold px-2.5 py-1 rounded-lg shrink-0">Elegir tono</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `);
+            }
+
+            // 3) Días que SÍ toca y qué instrumento / rol tiene
+            sections.push(`
+                <div class="space-y-2">
+                    <span class="block text-xs font-extrabold uppercase tracking-wider text-emerald-300">✓ Días que SÍ vas a tocar (${playingDays.length})</span>
+                    ${playingDays.length ? playingDays.map(item => {
+                        const rolesPills = item.roles.map(r => {
+                            const bg = ROLE_COLORS[r.code] || '#3B66DF';
+                            return `<span class="inline-flex items-center gap-1.5 bg-[#141A29] border border-white/10 px-2.5 py-1 rounded-full text-xs font-extrabold text-white"><span class="w-4 h-4 rounded-full inline-flex items-center justify-center text-[9px] font-black text-white" style="background:${bg};">${r.code}</span>${r.label}</span>`;
+                        }).join('');
+
+                        const songsHtml = item.songs.length ? `
+                            <div class="pt-2 mt-2 border-t border-white/[0.07] space-y-1.5">
+                                <span class="block text-[10.5px] font-bold uppercase text-[#93C5FD]">Cantas ese día:</span>
+                                ${item.songs.map(sg => {
+                                    const info = sg.url ? getMediaPlatformInfo(sg.url) : null;
+                                    return `
+                                        <div class="flex items-center justify-between gap-2 text-xs bg-[#101522] px-2.5 py-1.5 rounded-lg">
+                                            <span class="font-bold text-white truncate">♪ ${sg.title}</span>
+                                            <div class="flex items-center gap-1.5 shrink-0">
+                                                <span class="font-extrabold ${sg.isPendingKey ? 'text-red-400' : 'text-emerald-400'}">Tono: ${sg.key}</span>
+                                                ${info ? `<a href="${sg.url}" target="_blank" rel="noopener noreferrer" class="border ${info.badgeClass} text-[10px] font-extrabold px-2 py-0.5 rounded">${info.icon}</a>` : ''}
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        ` : '';
+
+                        return `
+                            <div class="bg-[#07090E] border border-emerald-500/25 rounded-2xl p-3.5 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-sm font-black text-white">${item.dow} ${String(item.day).padStart(2, '0')} de ${monthName}</span>
+                                    <button type="button" data-open-day="${item.day}" class="btn-summary-open-day text-[11px] font-extrabold text-[#93C5FD] hover:underline cursor-pointer">Ver día ›</button>
+                                </div>
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${rolesPills || '<span class="text-xs font-bold text-[#93C5FD]">Participación vocal / canción asignada</span>'}
+                                </div>
+                                ${songsHtml}
+                            </div>
+                        `;
+                    }).join('') : '<p class="text-xs text-[#9CA3AF] bg-[#07090E] border border-white/[0.06] rounded-xl p-3">Aún no tienes servicios asignados este mes.</p>'}
+                </div>
+            `);
+
+            // 4) Resumen de canciones que va a cantar en todo el mes
+            sections.push(`
+                <div class="space-y-2">
+                    <span class="block text-xs font-extrabold uppercase tracking-wider text-[#93C5FD]">🎤 Canciones que cantas en el mes (${mySongsList.length})</span>
+                    ${mySongsList.length ? `
+                        <div class="bg-[#07090E] border border-white/10 rounded-2xl divide-y divide-white/[0.06]">
+                            ${mySongsList.map(sg => `
+                                <div class="p-3 flex items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-extrabold text-white truncate">${sg.title}</div>
+                                        <div class="text-[11px] text-[#9CA3AF]">${sg.dow} ${sg.day} • Tono: <strong class="${sg.isPendingKey ? 'text-red-400' : 'text-emerald-400'}">${sg.key}</strong></div>
+                                    </div>
+                                    <button type="button" data-open-day="${sg.day}" class="btn-summary-open-day bg-[#161D2F] border border-white/10 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg cursor-pointer shrink-0">Abrir</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : '<p class="text-xs text-[#9CA3AF] bg-[#07090E] border border-white/[0.06] rounded-xl p-3">No tienes canciones asignadas como cantante este mes.</p>'}
+                </div>
+            `);
+
+            // 5) Ensayos programados del mes (si existen)
+            if (rehearsalDays.length > 0) {
+                sections.push(`
+                    <div class="space-y-2">
+                        <span class="block text-xs font-extrabold uppercase tracking-wider text-emerald-300">🟢 Ensayos del mes (${rehearsalDays.length})</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${rehearsalDays.map(r => `<span class="bg-emerald-500/15 border border-emerald-500/35 text-emerald-200 text-xs font-extrabold px-3 py-1.5 rounded-xl">${r.dow} ${r.day} • ${r.time}</span>`).join('')}
+                        </div>
+                    </div>
+                `);
+            }
+
+            // 6) Días que NO va a tocar
+            sections.push(`
+                <div class="space-y-2">
+                    <span class="block text-xs font-extrabold uppercase tracking-wider text-[#9CA3AF]">✕ Días que NO vas a tocar</span>
+                    <div class="bg-[#07090E] border border-white/10 rounded-2xl p-3.5 space-y-2 text-xs">
+                        <div>
+                            <span class="font-bold text-[#9CA3AF] block mb-1">Servicios del mes sin asignar para ti:</span>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${notPlayingServiceDays.length
+                                    ? notPlayingServiceDays.map(d => `<span class="bg-white/[0.06] border border-white/10 text-[#D1D5DB] font-bold px-2.5 py-1 rounded-lg">${d.dow} ${d.day}</span>`).join('')
+                                    : '<span class="text-[#6B7280]">Ninguno</span>'
+                                }
+                            </div>
+                        </div>
+                        ${markedUnavailableDays.length ? `
+                            <div class="pt-2 border-t border-white/[0.06]">
+                                <span class="font-bold text-rose-300 block mb-1">Días que marcaste como No disponible:</span>
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${markedUnavailableDays.map(d => `<span class="bg-rose-500/15 border border-rose-500/35 text-rose-300 font-bold px-2.5 py-1 rounded-lg">${d.dow} ${d.day}</span>`).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `);
+
+            body.innerHTML = sections.join('');
+
+            body.querySelectorAll('.btn-summary-open-day').forEach(btn => {
+                btn.onclick = () => {
+                    const dayTarget = Number(btn.dataset.openDay);
+                    document.getElementById('personal-summary-modal').classList.add('hidden');
+                    if (isAdminUnlocked) openEditModal(dayTarget);
+                    else openSetlistViewModal(dayTarget);
+                };
+            });
+
+            const modal = document.getElementById('personal-summary-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         }
 
         let sharedAudioCtx = null;
@@ -2172,12 +2467,19 @@
                 }, 280);
             };
 
-            document.getElementById('btn-toggle-menu').onclick = () => {
-                renderDirectorAvailabilityStatusList();
-                document.getElementById('main-menu-screen').classList.remove('hidden');
-                document.getElementById('main-menu-screen').classList.add('flex');
-            };
+            // Clic en la foto del usuario -> abre pestaña de resumen personal del mes
             document.getElementById('btn-header-avatar').onclick = () => {
+                openPersonalSummaryModal();
+            };
+            document.getElementById('btn-close-summary-modal').onclick = () => {
+                document.getElementById('personal-summary-modal').classList.add('hidden');
+            };
+            document.getElementById('btn-accept-summary').onclick = e => {
+                confirmGreenAndReturnHome(e.currentTarget, 'personal-summary-modal');
+            };
+
+            // Clic en el botón derecho de ajustes -> abre menú general
+            document.getElementById('btn-toggle-menu').onclick = () => {
                 renderDirectorAvailabilityStatusList();
                 document.getElementById('main-menu-screen').classList.remove('hidden');
                 document.getElementById('main-menu-screen').classList.add('flex');
