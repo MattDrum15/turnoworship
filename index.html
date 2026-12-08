@@ -201,7 +201,7 @@
                         <span id="count-alabanza-badge" class="bg-amber-500/20 text-amber-300 text-[11px] font-black px-2 py-0.5 rounded-full">0</span>
                     </button>
                     <button id="btn-library-adoracion" type="button" class="flex items-center justify-between bg-[#10131C] text-xs font-bold p-3.5 rounded-2xl border border-sky-500/30 cursor-pointer">
-                        <span class="text-white font-extrabold">🕊️ Adoración</span>
+                        <span class="text-white font-extrabold">Adoración</span>
                         <span id="count-adoracion-badge" class="bg-sky-500/20 text-sky-300 text-[11px] font-black px-2 py-0.5 rounded-full">0</span>
                     </button>
                     <button id="btn-share-team" type="button" class="flex items-center justify-center gap-2 bg-[#10131C] text-[#D1D5DB] text-xs font-bold p-3.5 rounded-2xl border border-white/[0.08] cursor-pointer">👥 Equipo / Sala</button>
@@ -232,7 +232,6 @@
                     <div class="relative z-10">
                         <!-- HEADER ESTILO PRO -->
                         <div class="flex items-center justify-between mb-3 pt-1 px-1">
-                            <!-- Avatar con anillo degradado y punto verde -->
                             <button type="button" id="btn-header-avatar" class="relative w-[56px] h-[56px] rounded-full p-[2.5px] bg-gradient-to-tr from-[#3B82F6] via-[#8B5CF6] to-[#EC4899] shadow-xl cursor-pointer shrink-0">
                                 <div class="w-full h-full rounded-full bg-[#111520] flex items-center justify-center overflow-hidden">
                                     <img id="header-profile-avatar-img" src="" alt="Perfil" class="w-full h-full object-cover hidden">
@@ -241,7 +240,6 @@
                                 <span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-[#07090E]"></span>
                             </button>
 
-                            <!-- Cápsula central de Mes con flechas < > -->
                             <div class="inline-flex items-center gap-4 bg-[#121621]/95 border border-white/10 rounded-full px-5 py-2 shadow-lg">
                                 <h2 id="poster-title" class="text-[22px] font-extrabold tracking-[0.04em] text-white leading-none uppercase">DICIEMBRE</h2>
                                 <div class="flex items-center gap-3 text-[#9CA3AF]">
@@ -250,7 +248,6 @@
                                 </div>
                             </div>
 
-                            <!-- Botones derechos: Chat y Ajustes/Menú -->
                             <div class="flex items-center gap-2.5 shrink-0">
                                 <button type="button" id="btn-open-team-chat" title="Chat rápido" class="w-12 h-12 rounded-2xl bg-[#121621] hover:bg-[#191F2E] text-white border border-white/10 flex items-center justify-center shadow-lg cursor-pointer">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
@@ -347,7 +344,7 @@
         </div>
     </div>
 
-    <!-- MODAL EDICIÓN DE DÍA -->
+    <!-- MODAL EDICIÓN DE DÍA (DIRECTOR) -->
     <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
         <div class="bg-[#10131C] border border-white/15 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
             <div class="bg-[#07090E] px-5 py-4 border-b border-white/10 flex items-center justify-between">
@@ -380,11 +377,14 @@
                     </div>
                 </div>
                 <div class="space-y-2 pt-2 border-t border-white/10">
-                    <div class="flex items-center justify-between">
+                    <div class="flex items-center justify-between gap-2">
                         <span class="text-xs font-bold uppercase text-[#93C5FD]">Canciones</span>
-                        <button type="button" id="btn-add-song-row" class="bg-[#3B66DF] text-white text-[11px] font-extrabold px-2.5 py-1 rounded-lg cursor-pointer">+ Canción</button>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="btn-copy-whatsapp" class="bg-emerald-600/25 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 text-[11px] font-extrabold px-2.5 py-1 rounded-lg cursor-pointer">Copiar WhatsApp</button>
+                            <button type="button" id="btn-add-song-row" class="bg-[#3B66DF] text-white text-[11px] font-extrabold px-2.5 py-1 rounded-lg cursor-pointer">+ Canción</button>
+                        </div>
                     </div>
-                    <div id="edit-songs-list" class="space-y-2"></div>
+                    <div id="edit-songs-list" class="space-y-2.5"></div>
                 </div>
                 <div class="flex justify-end gap-2 pt-3 border-t border-white/10">
                     <button type="button" id="btn-cancel-modal" class="px-4 py-2 rounded-xl text-xs font-bold bg-white/10 text-white cursor-pointer">Cancelar</button>
@@ -604,6 +604,67 @@
             return res;
         }
 
+        function normalizeSongKey(title) {
+            return (title || '').trim().toLowerCase().replace(/[.#$\[\]\/]/g, '_');
+        }
+
+        // Construye catálogo completo de canciones con historial (quién la cantó y en qué tono)
+        function getAllSongsWithHistory() {
+            const map = {};
+            const ensureEntry = (title, category) => {
+                const clean = (title || '').trim();
+                if (!clean) return null;
+                const k = normalizeSongKey(clean);
+                if (!map[k]) {
+                    map[k] = {
+                        title: clean,
+                        category: category || 'alabanza',
+                        history: []
+                    };
+                }
+                return map[k];
+            };
+
+            Object.values(state.songLibrary || {}).forEach(libItem => {
+                const entry = ensureEntry(libItem.title, libItem.category);
+                if (!entry) return;
+                if (Array.isArray(libItem.history)) {
+                    libItem.history.forEach(h => {
+                        if (!h?.singer && !h?.key) return;
+                        const s = (h.singer || 'Sin cantante').trim();
+                        const ky = (h.key || 'Pendiente').trim();
+                        if (!entry.history.some(x => x.singer === s && x.key === ky)) {
+                            entry.history.push({ singer: s, key: ky });
+                        }
+                    });
+                }
+            });
+
+            Object.values(state.days || {}).forEach(dayObj => {
+                if (!dayObj || !Array.isArray(dayObj.songs)) return;
+                dayObj.songs.forEach(s => {
+                    const entry = ensureEntry(s.title, s.category);
+                    if (!entry) return;
+                    const singer = (s.singer || '').trim();
+                    const key = (s.key || '').trim();
+                    if (singer || (key && key !== 'Pendiente')) {
+                        const sLabel = singer || 'Sin cantante';
+                        const kLabel = key || 'Pendiente';
+                        if (!entry.history.some(x => x.singer === sLabel && x.key === kLabel)) {
+                            entry.history.push({ singer: sLabel, key: kLabel });
+                        }
+                    }
+                });
+            });
+
+            return Object.values(map).sort((a, b) => a.title.localeCompare(b.title, 'es'));
+        }
+
+        function formatSongHistoryText(entry) {
+            if (!entry || !entry.history || entry.history.length === 0) return 'Sin historial de cantante/tono aún';
+            return entry.history.map(h => `${h.singer} (${h.key})`).join(' • ');
+        }
+
         function renderChatMessages() {
             const box = document.getElementById('team-chat-messages');
             if (!box) return;
@@ -676,7 +737,6 @@
                         const valV = (svc.V || '').trim();
                         const valS = (svc.S || '').trim();
 
-                        // Pares en 2 columnas como en el diseño de referencia
                         const pair1 = (valD || valK) ? `<div class="grid grid-cols-2 gap-1.5">${renderRoleItem('D', valD)}${renderRoleItem('K', valK)}</div>` : '';
                         const rightGuitar = valEG1 ? renderRoleItem('EG1', valEG1) : (valAG ? renderRoleItem('AG', valAG) : '');
                         const pair2 = (valB || rightGuitar) ? `<div class="grid grid-cols-2 gap-1.5">${renderRoleItem('B', valB)}${rightGuitar}</div>` : '';
@@ -823,17 +883,167 @@
         function addSongRow(song = {}) {
             const sBox = document.getElementById('edit-songs-list');
             const row = document.createElement('div');
-            row.className = 'song-edit-row bg-[#07090E] border border-white/10 rounded-xl p-2.5 space-y-2';
+            row.className = 'song-edit-row bg-[#07090E] border border-white/10 rounded-xl p-2.5 space-y-2 relative';
             row.innerHTML = `
-                <div class="flex gap-1.5"><input type="text" class="song-title-input flex-1 bg-[#10131C] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white" placeholder="Canción..." value="${song.title || ''}"><button type="button" class="btn-del-song px-2 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold">✕</button></div>
+                <div class="relative">
+                    <div class="flex gap-1.5">
+                        <input type="text" autocomplete="off" class="song-title-input flex-1 bg-[#10131C] border border-white/15 focus:border-[#3B66DF] rounded-lg px-2.5 py-1.5 text-xs font-bold text-white" placeholder="Canción (toca para ver lista)..." value="${song.title || ''}">
+                        <button type="button" class="btn-del-song px-2.5 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold cursor-pointer">✕</button>
+                    </div>
+                    <div class="song-dropdown hidden absolute left-0 right-8 top-full mt-1 z-30 bg-[#141824] border border-[#3B66DF]/50 rounded-xl shadow-2xl max-h-48 overflow-y-auto divide-y divide-white/[0.06]"></div>
+                </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                     <select class="song-singer-select bg-[#10131C] border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white"><option value="">Cantante</option>${(state.musicians || []).map(m => `<option value="${m}" ${m === song.singer ? 'selected' : ''}>${m}</option>`).join('')}</select>
                     <select class="song-key-select bg-[#10131C] border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white"><option value="Pendiente">Pendiente</option>${CHROMATIC_KEYS.map(k => `<option value="${k}" ${k === song.key ? 'selected' : ''}>${k}</option>`).join('')}</select>
-                    <select class="song-cat-select bg-[#10131C] border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white"><option value="alabanza" ${(song.category||'alabanza')==='alabanza'?'selected':''}>🔥 Alabanza</option><option value="adoracion" ${song.category==='adoracion'?'selected':''}>🕊️ Adoración</option></select>
+                    <select class="song-cat-select bg-[#10131C] border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white"><option value="alabanza" ${(song.category||'alabanza')==='alabanza'?'selected':''}>🔥 Alabanza</option><option value="adoracion" ${song.category==='adoracion'?'selected':''}>Adoración</option></select>
                     <label class="flex items-center justify-center gap-1 text-[11px] font-bold text-rose-400"><input type="checkbox" class="song-new-check" ${song.isNew ? 'checked' : ''}> NUEVA</label>
-                </div>`;
+                </div>
+                <div class="song-history-box text-[11px] text-[#9CA3AF] bg-[#10131C]/80 border border-white/[0.06] rounded-lg px-2.5 py-1.5"></div>
+            `;
+
+            const titleInput = row.querySelector('.song-title-input');
+            const dropdown = row.querySelector('.song-dropdown');
+            const historyBox = row.querySelector('.song-history-box');
+            const catSelect = row.querySelector('.song-cat-select');
+            const singerSelect = row.querySelector('.song-singer-select');
+            const keySelect = row.querySelector('.song-key-select');
+
+            const updateHistoryPreview = () => {
+                const q = titleInput.value.trim().toLowerCase();
+                const allSongs = getAllSongsWithHistory();
+                const exact = allSongs.find(item => item.title.toLowerCase() === q);
+                if (exact) {
+                    historyBox.innerHTML = `<span class="text-[#93C5FD] font-bold">Historial:</span> ${formatSongHistoryText(exact)}`;
+                } else if (q) {
+                    historyBox.innerHTML = `<span class="text-[#6B7280]">Canción nueva (se guardará en el historial al guardar)</span>`;
+                } else {
+                    historyBox.innerHTML = `<span class="text-[#6B7280]">Toca "Canción" para elegir de las ya agregadas y ver quién la cantó y en qué tono</span>`;
+                }
+            };
+
+            const renderDropdown = () => {
+                const q = titleInput.value.trim().toLowerCase();
+                const allSongs = getAllSongsWithHistory().filter(item => !q || item.title.toLowerCase().includes(q));
+                if (!allSongs.length) {
+                    dropdown.classList.add('hidden');
+                    return;
+                }
+                dropdown.innerHTML = '';
+                allSongs.forEach(item => {
+                    const opt = document.createElement('button');
+                    opt.type = 'button';
+                    opt.className = 'w-full text-left px-3 py-2 hover:bg-[#3B66DF]/20 transition-colors cursor-pointer block';
+                    const catLabel = item.category === 'adoracion' ? 'Adoración' : '🔥 Alabanza';
+                    opt.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold text-white">${item.title}</span>
+                            <span class="text-[10px] font-bold text-[#9CA3AF]">${catLabel}</span>
+                        </div>
+                        <div class="text-[10.5px] text-[#93C5FD] mt-0.5">${formatSongHistoryText(item)}</div>
+                    `;
+                    opt.onmousedown = ev => {
+                        ev.preventDefault();
+                        titleInput.value = item.title;
+                        catSelect.value = item.category || 'alabanza';
+                        if (item.history && item.history.length > 0) {
+                            const last = item.history[item.history.length - 1];
+                            if (last.singer && [...singerSelect.options].some(o => o.value === last.singer)) {
+                                singerSelect.value = last.singer;
+                            }
+                            if (last.key && [...keySelect.options].some(o => o.value === last.key)) {
+                                keySelect.value = last.key;
+                            }
+                        }
+                        dropdown.classList.add('hidden');
+                        updateHistoryPreview();
+                    };
+                    dropdown.appendChild(opt);
+                });
+                dropdown.classList.remove('hidden');
+            };
+
+            titleInput.addEventListener('focus', renderDropdown);
+            titleInput.addEventListener('click', renderDropdown);
+            titleInput.addEventListener('input', () => {
+                renderDropdown();
+                updateHistoryPreview();
+            });
+            titleInput.addEventListener('blur', () => {
+                setTimeout(() => dropdown.classList.add('hidden'), 150);
+            });
+
             row.querySelector('.btn-del-song').onclick = () => row.remove();
             sBox.appendChild(row);
+            updateHistoryPreview();
+        }
+
+        function copyCurrentServiceToWhatsApp() {
+            if (!currentEditingDay) return;
+            const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, currentEditingDay).getDay()];
+            const monthName = MONTH_NAMES[state.month];
+
+            const roles = [
+                ['Batería', document.getElementById('input-D').value],
+                ['Piano', document.getElementById('input-K').value],
+                ['Bajo', document.getElementById('input-B').value],
+                ['Guit. Eléc. 1', document.getElementById('input-EG1').value],
+                ['Guit. Eléc. 2', document.getElementById('input-EG2').value],
+                ['Guit. Acústica', document.getElementById('input-AG').value],
+                ['Voces', [...document.querySelectorAll('#edit-voices-list .voice-member-select')].map(s => s.value.trim()).filter(Boolean).join(', ')],
+                ['Sonido', document.getElementById('input-S').value]
+            ].filter(r => r[1]);
+
+            const songs = [...document.querySelectorAll('#edit-songs-list .song-edit-row')].map(r => ({
+                title: r.querySelector('.song-title-input').value.trim(),
+                singer: r.querySelector('.song-singer-select').value,
+                key: r.querySelector('.song-key-select').value,
+                isNew: r.querySelector('.song-new-check').checked
+            })).filter(s => s.title);
+
+            const lines = [];
+            lines.push(`*TURNO WORSHIP — ${dow} ${currentEditingDay} DE ${monthName}*`);
+            lines.push('');
+            if (roles.length) {
+                lines.push('*Equipo:*');
+                roles.forEach(([label, name]) => lines.push(`• ${label}: ${name}`));
+                lines.push('');
+            }
+            if (songs.length) {
+                lines.push('*Canciones:*');
+                songs.forEach((s, idx) => {
+                    const singerPart = s.singer ? ` — ${s.singer}` : '';
+                    const keyPart = s.key && s.key !== 'Pendiente' ? ` (Tono: ${s.key})` : '';
+                    const newPart = s.isNew ? ' [NUEVA]' : '';
+                    lines.push(`${idx + 1}. ${s.title}${singerPart}${keyPart}${newPart}`);
+                });
+            } else {
+                lines.push('*Canciones:* Por definir');
+            }
+
+            const text = lines.join('\n');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast('✓ Lista copiada para WhatsApp'))
+                    .catch(() => fallbackCopyText(text));
+            } else {
+                fallbackCopyText(text);
+            }
+        }
+
+        function fallbackCopyText(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('✓ Lista copiada para WhatsApp');
+            } catch (e) {
+                showToast('No se pudo copiar automáticamente');
+            }
+            ta.remove();
         }
 
         function openSetlistViewModal(dayNum) {
@@ -851,7 +1061,16 @@
                 card.innerHTML = `<div><div class="font-extrabold text-sm text-white">${idx + 1}. ${s.title}</div><div class="text-xs text-[#9CA3AF]">Canta: <strong class="text-white">${s.singer || 'Por definir'}</strong> • Tono: <strong class="text-emerald-400">${s.key || 'Pendiente'}</strong></div></div>${canPick ? `<div class="flex gap-2 pt-1"><select class="key-sel flex-1 bg-[#10131C] border border-white/15 rounded-lg px-2 py-1 text-xs font-bold text-white">${CHROMATIC_KEYS.map(k => `<option value="${k}" ${s.key===k?'selected':''}>Tono: ${k}</option>`).join('')}</select><button type="button" class="btn-save-k bg-[#3B66DF] text-white text-xs font-extrabold px-3 py-1 rounded-lg cursor-pointer">Aceptar</button></div>` : ''}`;
                 const btnK = card.querySelector('.btn-save-k');
                 if (btnK) btnK.onclick = async () => {
-                    const chosen = card.querySelector('.key-sel').value; s.key = chosen; openSetlistViewModal(dayNum);
+                    const chosen = card.querySelector('.key-sel').value;
+                    s.key = chosen;
+                    const libK = normalizeSongKey(s.title);
+                    if (!state.songLibrary[libK]) state.songLibrary[libK] = { title: s.title, category: s.category || 'alabanza', history: [] };
+                    if (!Array.isArray(state.songLibrary[libK].history)) state.songLibrary[libK].history = [];
+                    const singerName = (s.singer || selectedMusicianForAvail || 'Sin cantante').trim();
+                    if (!state.songLibrary[libK].history.some(h => h.singer === singerName && h.key === chosen)) {
+                        state.songLibrary[libK].history.push({ singer: singerName, key: chosen });
+                    }
+                    openSetlistViewModal(dayNum);
                     const msg = `${selectedMusicianForAvail} eligió tono ${chosen} para "${s.title}"`;
                     await CloudRelay.pushSingerKeyUpdate(currentRoomId, dayNum, idx, chosen, msg);
                     showToast(`✓ Tono ${chosen} confirmado`);
@@ -862,15 +1081,24 @@
         }
 
         function updateLibraryCounts() {
-            const entries = Object.values(state.songLibrary || {});
-            document.getElementById('count-alabanza-badge').textContent = String(entries.filter(e => (e.category||'alabanza')==='alabanza').length);
-            document.getElementById('count-adoracion-badge').textContent = String(entries.filter(e => e.category==='adoracion').length);
+            const allSongs = getAllSongsWithHistory();
+            document.getElementById('count-alabanza-badge').textContent = String(allSongs.filter(e => (e.category||'alabanza')==='alabanza').length);
+            document.getElementById('count-adoracion-badge').textContent = String(allSongs.filter(e => e.category==='adoracion').length);
         }
 
         function renderLibraryList(q = '') {
             const box = document.getElementById('library-list-container'), query = q.trim().toLowerCase();
-            const entries = Object.values(state.songLibrary || {}).filter(e => (e.category||'alabanza') === activeLibraryCategoryFilter).filter(e => !query || (e.title||'').toLowerCase().includes(query)).sort((a, b) => (a.title||'').localeCompare(b.title||'', 'es'));
-            box.innerHTML = entries.length ? entries.map(s => `<div class="bg-[#07090E] border border-white/10 rounded-xl p-3 font-extrabold text-sm text-white">${s.title}</div>`).join('') : '<p class="text-xs text-[#9CA3AF] text-center py-6">Sin canciones guardadas.</p>';
+            const entries = getAllSongsWithHistory()
+                .filter(e => (e.category||'alabanza') === activeLibraryCategoryFilter)
+                .filter(e => !query || (e.title||'').toLowerCase().includes(query));
+            box.innerHTML = entries.length
+                ? entries.map(s => `
+                    <div class="bg-[#07090E] border border-white/10 rounded-xl p-3 space-y-1">
+                        <div class="font-extrabold text-sm text-white">${s.title}</div>
+                        <div class="text-[11px] text-[#93C5FD]">${formatSongHistoryText(s)}</div>
+                    </div>
+                `).join('')
+                : '<p class="text-xs text-[#9CA3AF] text-center py-6">Sin canciones guardadas.</p>';
         }
 
         async function changeMonthBy(delta) {
@@ -984,7 +1212,7 @@
             document.getElementById('select-musician-avail').onchange = e => { selectedMusicianForAvail = e.target.value; localStorage.setItem('turno_worship_saved_musician_v1', selectedMusicianForAvail); syncMusicianSelectors(); renderAvailabilityModal(); };
 
             document.getElementById('btn-library-alabanza').onclick = () => { activeLibraryCategoryFilter = 'alabanza'; document.getElementById('library-modal-title').textContent = '🔥 Alabanza (A–Z)'; renderLibraryList(''); const lm = document.getElementById('library-modal'); lm.classList.remove('hidden'); lm.classList.add('flex'); };
-            document.getElementById('btn-library-adoracion').onclick = () => { activeLibraryCategoryFilter = 'adoracion'; document.getElementById('library-modal-title').textContent = '🕊️ Adoración (A–Z)'; renderLibraryList(''); const lm = document.getElementById('library-modal'); lm.classList.remove('hidden'); lm.classList.add('flex'); };
+            document.getElementById('btn-library-adoracion').onclick = () => { activeLibraryCategoryFilter = 'adoracion'; document.getElementById('library-modal-title').textContent = 'Adoración (A–Z)'; renderLibraryList(''); const lm = document.getElementById('library-modal'); lm.classList.remove('hidden'); lm.classList.add('flex'); };
             ['btn-close-library-modal', 'btn-accept-library'].forEach(id => document.getElementById(id).onclick = () => document.getElementById('library-modal').classList.add('hidden'));
             document.getElementById('input-search-library').oninput = e => renderLibraryList(e.target.value);
 
@@ -1013,6 +1241,7 @@
 
             document.getElementById('btn-add-voice-row').onclick = () => addVoiceSelect('');
             document.getElementById('btn-add-song-row').onclick = () => addSongRow({});
+            document.getElementById('btn-copy-whatsapp').onclick = () => copyCurrentServiceToWhatsApp();
             ['btn-close-modal', 'btn-cancel-modal'].forEach(id => document.getElementById(id).onclick = () => document.getElementById('edit-modal').classList.add('hidden'));
             document.getElementById('btn-close-view-modal').onclick = () => document.getElementById('view-setlist-modal').classList.add('hidden');
 
@@ -1025,7 +1254,19 @@
                     isNew: r.querySelector('.song-new-check').checked
                 })).filter(s => s.title);
 
-                songs.forEach(s => { const k = s.title.toLowerCase().replace(/[.#$\[\]\/]/g, '_'); state.songLibrary[k] = { title: s.title, category: s.category }; });
+                songs.forEach(s => {
+                    const k = normalizeSongKey(s.title);
+                    const prev = state.songLibrary[k] || { title: s.title, category: s.category, history: [] };
+                    const hist = Array.isArray(prev.history) ? [...prev.history] : [];
+                    if (s.singer || (s.key && s.key !== 'Pendiente')) {
+                        const sLabel = (s.singer || 'Sin cantante').trim();
+                        const kLabel = (s.key || 'Pendiente').trim();
+                        if (!hist.some(h => h.singer === sLabel && h.key === kLabel)) {
+                            hist.push({ singer: sLabel, key: kLabel });
+                        }
+                    }
+                    state.songLibrary[k] = { title: s.title, category: s.category, history: hist };
+                });
                 updateLibraryCounts();
 
                 const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, currentEditingDay).getDay()];
