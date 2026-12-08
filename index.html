@@ -12,7 +12,6 @@
     <link id="dynamic-apple-icon" rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='gTop' x1='0%25' y1='0%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='%23D63A2F'/%3E%3Cstop offset='52%25' stop-color='%236B467C'/%3E%3Cstop offset='100%25' stop-color='%230B5ED7'/%3E%3C/linearGradient%3E%3ClinearGradient id='gBot' x1='0%25' y1='0%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='%23C93B2B'/%3E%3Cstop offset='26%25' stop-color='%230B5ED7'/%3E%3Cstop offset='40%25' stop-color='%23C93B2B'/%3E%3Cstop offset='66%25' stop-color='%230B5ED7'/%3E%3Cstop offset='78%25' stop-color='%23B83B33'/%3E%3Cstop offset='100%25' stop-color='%230B5ED7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' fill='%23EAECE8'/%3E%3Ctext x='246' y='214' text-anchor='middle' font-family='Arial, Helvetica, sans-serif' font-weight='800' font-size='64' letter-spacing='-2' fill='url(%23gTop)'%3Eturno%3C/text%3E%3Crect x='365' y='191' width='19' height='19' fill='%23C93B2B'/%3E%3Ctext x='256' y='316' text-anchor='middle' font-family='Arial, Helvetica, sans-serif' font-weight='800' font-size='126' letter-spacing='-5' fill='url(%23gBot)'%3Eworsip%3C/text%3E%3C/svg%3E">
     <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='gTop' x1='0%25' y1='0%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='%23D63A2F'/%3E%3Cstop offset='52%25' stop-color='%236B467C'/%3E%3Cstop offset='100%25' stop-color='%230B5ED7'/%3E%3C/linearGradient%3E%3ClinearGradient id='gBot' x1='0%25' y1='0%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='%23C93B2B'/%3E%3Cstop offset='26%25' stop-color='%230B5ED7'/%3E%3Cstop offset='40%25' stop-color='%23C93B2B'/%3E%3Cstop offset='66%25' stop-color='%230B5ED7'/%3E%3Cstop offset='78%25' stop-color='%23B83B33'/%3E%3Cstop offset='100%25' stop-color='%230B5ED7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' fill='%23EAECE8'/%3E%3Ctext x='246' y='214' text-anchor='middle' font-family='Arial, Helvetica, sans-serif' font-weight='800' font-size='64' letter-spacing='-2' fill='url(%23gTop)'%3Eturno%3C/text%3E%3Crect x='365' y='191' width='19' height='19' fill='%23C93B2B'/%3E%3Ctext x='256' y='316' text-anchor='middle' font-family='Arial, Helvetica, sans-serif' font-weight='800' font-size='126' letter-spacing='-5' fill='url(%23gBot)'%3Eworsip%3C/text%3E%3C/svg%3E">
     <script>
-        // Genera el ícono PNG 512x512 exacto ("turno worsip" con degradado rojo-azul sobre fondo claro)
         (function applyCustomAppIcon() {
             try {
                 const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
@@ -93,8 +92,9 @@
             overflow: hidden;
             position: fixed;
             inset: 0;
-            height: 100%;
-            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            width: 100vw;
         }
         body {
             background-image:
@@ -103,7 +103,7 @@
             background-size: cover;
             background-repeat: no-repeat;
             padding-top: env(safe-area-inset-top, 0px);
-            padding-bottom: max(env(safe-area-inset-bottom, 0px), 4px);
+            padding-bottom: 0px;
             box-sizing: border-box;
         }
         #poster-canvas {
@@ -114,7 +114,7 @@
         }
         .service-card-glass {
             background: linear-gradient(180deg, rgba(20, 24, 34, 0.94) 0%, rgba(14, 17, 25, 0.96) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.09);
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
         .rehearsal-card-green {
@@ -123,24 +123,24 @@
             box-shadow: 0 10px 26px rgba(16, 185, 129, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.22);
         }
         .free-day-glass {
-            background: rgba(16, 19, 27, 0.72);
-            border: 1px solid rgba(255, 255, 255, 0.055);
+            background: rgba(16, 19, 27, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.06);
         }
         .empty-slot-glass {
-            background: rgba(12, 15, 22, 0.42);
+            background: rgba(12, 15, 22, 0.45);
             border: 1px solid rgba(255, 255, 255, 0.035);
         }
         .legend-pill {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            background: rgba(18, 22, 32, 0.92);
-            border: 1px solid rgba(255, 255, 255, 0.09);
+            gap: 7px;
+            background: rgba(18, 22, 32, 0.94);
+            border: 1px solid rgba(255, 255, 255, 0.11);
             border-radius: 9999px;
-            padding: 4px 10px 4px 5px;
-            font-size: 11.5px;
-            font-weight: 700;
-            color: #E5E7EB;
+            padding: 5px 12px 5px 6px;
+            font-size: 13px;
+            font-weight: 800;
+            color: #F3F4F6;
             white-space: nowrap;
         }
         .role-circle {
@@ -148,32 +148,32 @@
             align-items: center;
             justify-content: center;
             border-radius: 9999px;
-            min-width: 24px;
-            height: 24px;
-            padding: 0 4px;
-            font-weight: 800;
-            font-size: 10.5px;
+            min-width: 29px;
+            height: 29px;
+            padding: 0 5px;
+            font-weight: 900;
+            font-size: 12px;
             line-height: 1;
             color: #FFFFFF;
             flex-shrink: 0;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
         }
         .day-badge-pill {
             background: linear-gradient(135deg, #4F7DF3 0%, #3B66DF 100%);
             color: #FFFFFF;
-            font-weight: 800;
-            font-size: 14px;
-            padding: 3px 11px;
-            border-radius: 8px;
+            font-weight: 900;
+            font-size: 16.5px;
+            padding: 4px 13px;
+            border-radius: 9px;
             letter-spacing: 0.02em;
-            box-shadow: 0 2px 8px rgba(59, 102, 223, 0.35);
+            box-shadow: 0 2px 8px rgba(59, 102, 223, 0.4);
         }
         .nueva-badge-pill {
             background: linear-gradient(90deg, #47C1BF 0%, #6A82FB 50%, #FC5C7D 100%);
             color: #FFFFFF;
-            font-weight: 800;
-            font-size: 10.5px;
-            padding: 3px 10px;
+            font-weight: 900;
+            font-size: 11.5px;
+            padding: 3.5px 11px;
             border-radius: 9999px;
             letter-spacing: 0.04em;
             box-shadow: 0 2px 10px rgba(106, 130, 251, 0.35);
@@ -354,31 +354,31 @@
     <main id="main-workspace" class="flex-1 flex items-start justify-center p-0 w-full h-full overflow-hidden">
         <div id="canvas-viewport" class="w-full h-full flex justify-center items-start overflow-hidden">
             <div id="scale-wrapper" class="origin-top">
-                <div id="poster-canvas" class="px-3 pt-1 pb-1.5 flex flex-col justify-between">
+                <div id="poster-canvas" class="px-2.5 pt-1 pb-2 flex flex-col justify-between">
                     <div class="relative z-10 shrink-0">
                         <!-- HEADER ESTILO PRO DEBAJO DE LA ISLA DINÁMICA -->
-                        <div class="flex items-center justify-between mb-2 pt-0 px-0.5">
-                            <button type="button" id="btn-header-avatar" class="relative w-[72px] h-[72px] rounded-full p-[3px] bg-gradient-to-tr from-[#3B82F6] via-[#8B5CF6] to-[#EC4899] shadow-xl cursor-pointer shrink-0">
+                        <div class="flex items-center justify-between mb-2.5 pt-0.5 px-0.5">
+                            <button type="button" id="btn-header-avatar" class="relative w-[82px] h-[82px] rounded-full p-[3.5px] bg-gradient-to-tr from-[#3B82F6] via-[#8B5CF6] to-[#EC4899] shadow-xl cursor-pointer shrink-0">
                                 <div class="w-full h-full rounded-full bg-[#111520] flex items-center justify-center overflow-hidden">
                                     <img id="header-profile-avatar-img" src="" alt="Perfil" class="w-full h-full object-cover hidden">
-                                    <span id="header-profile-avatar-initials" class="text-xl font-extrabold text-[#93C5FD]">TW</span>
+                                    <span id="header-profile-avatar-initials" class="text-2xl font-black text-[#93C5FD]">TW</span>
                                 </div>
-                                <span class="absolute bottom-0.5 right-0.5 w-4 h-4 rounded-full bg-emerald-400 border-2 border-[#07090E]"></span>
+                                <span class="absolute bottom-0.5 right-0.5 w-4.5 h-4.5 rounded-full bg-emerald-400 border-2 border-[#07090E]"></span>
                             </button>
 
-                            <div class="inline-flex items-center justify-center bg-[#121621]/95 border border-white/10 rounded-full px-7 py-2 shadow-lg">
-                                <h2 id="poster-title" class="text-[22px] font-extrabold tracking-[0.06em] text-white leading-none uppercase">DICIEMBRE</h2>
+                            <div class="inline-flex items-center justify-center bg-[#121621]/95 border border-white/15 rounded-full px-8 py-2.5 shadow-lg">
+                                <h2 id="poster-title" class="text-[27px] font-black tracking-[0.06em] text-white leading-none uppercase">DICIEMBRE</h2>
                             </div>
 
                             <div class="flex items-center gap-2.5 shrink-0">
-                                <button type="button" id="btn-toggle-menu" title="Menú y Ajustes" class="w-12 h-12 rounded-2xl bg-[#121621] hover:bg-[#191F2E] text-white border border-white/10 flex items-center justify-center shadow-lg cursor-pointer">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                                <button type="button" id="btn-toggle-menu" title="Menú y Ajustes" class="w-[54px] h-[54px] rounded-2xl bg-[#121621] hover:bg-[#191F2E] text-white border border-white/15 flex items-center justify-center shadow-lg cursor-pointer">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
                                 </button>
                             </div>
                         </div>
 
                         <!-- LEYENDA EN CÁPSULAS INDIVIDUALES -->
-                        <div id="legend-bar" class="flex items-center justify-center flex-wrap gap-1.5 mb-2">
+                        <div id="legend-bar" class="flex items-center justify-center flex-wrap gap-1.5 mb-2.5">
                             <span class="legend-pill"><span class="role-circle" data-role-badge="D">D</span><span>Batería</span></span>
                             <span class="legend-pill"><span class="role-circle" data-role-badge="K">K</span><span>Piano</span></span>
                             <span class="legend-pill"><span class="role-circle" data-role-badge="B">B</span><span>Bajo</span></span>
@@ -390,18 +390,18 @@
                         </div>
 
                         <!-- ENCABEZADO DE DÍAS -->
-                        <div id="days-header" class="calendar-grid text-center text-[#9CA3AF] font-bold text-[14px] tracking-wider mb-1.5">
-                            <div class="text-white text-[15px] font-extrabold">DOMINGO</div>
+                        <div id="days-header" class="calendar-grid text-center text-[#9CA3AF] font-extrabold text-[16px] tracking-wider mb-2">
+                            <div class="text-white text-[18px] font-black">DOMINGO</div>
                             <div class="self-center">L</div>
                             <div class="self-center">M</div>
                             <div class="self-center">M</div>
-                            <div class="text-white text-[15px] font-extrabold">JUEVES</div>
+                            <div class="text-white text-[18px] font-black">JUEVES</div>
                             <div class="self-center">V</div>
                             <div class="self-center">S</div>
                         </div>
                     </div>
 
-                    <div id="calendar-weeks" class="relative z-10 flex-1 flex flex-col gap-1.5"></div>
+                    <div id="calendar-weeks" class="relative z-10 flex-1 flex flex-col gap-2"></div>
                 </div>
             </div>
         </div>
@@ -1278,7 +1278,7 @@
         function renderRoleItem(rk, val) {
             if (!val) return '';
             const bg = ROLE_COLORS[rk] || '#3B66DF';
-            return `<div class="flex items-center gap-2 min-w-0"><span class="role-circle" style="background-color:${bg};">${rk}</span><span class="text-[14.5px] font-bold text-[#F3F4F6] truncate">${val}</span></div>`;
+            return `<div class="flex items-center gap-2 min-w-0"><span class="role-circle" style="background-color:${bg};">${rk}</span><span class="text-[17.5px] font-extrabold text-[#F3F4F6] truncate">${val}</span></div>`;
         }
 
         function renderCalendar() {
@@ -1310,15 +1310,15 @@
 
                     if (!isActive && !isRehearsal) {
                         cell.className = 'day-card-interactive free-day-glass rounded-xl py-2.5 px-0.5 flex flex-col items-center justify-start';
-                        cell.innerHTML = `<span class="text-[13px] font-semibold text-[#6B7280] leading-none mt-0.5">${dayNum}</span>`;
+                        cell.innerHTML = `<span class="text-[15.5px] font-bold text-[#6B7280] leading-none mt-0.5">${dayNum}</span>`;
                     } else if (isRehearsal) {
                         const rehTime = (svc.rehearsalTime || '').trim();
                         if (!isWideCol) {
-                            cell.className = 'day-card-interactive rehearsal-card-green rounded-xl py-1.5 px-0.5 flex flex-col items-center justify-between overflow-hidden';
+                            cell.className = 'day-card-interactive rehearsal-card-green rounded-xl py-2 px-0.5 flex flex-col items-center justify-between overflow-hidden';
                             cell.innerHTML = `
-                                <span class="text-[12px] font-black text-white leading-none bg-black/30 px-1.5 py-0.5 rounded">${dayNum}</span>
-                                <span class="text-[12px] font-black text-white uppercase tracking-wider leading-none text-center my-auto" style="writing-mode: vertical-rl; transform: rotate(180deg);">ENSAYO</span>
-                                ${rehTime ? `<span class="text-[8.5px] font-extrabold text-emerald-100 leading-tight text-center">${rehTime}</span>` : ''}
+                                <span class="text-[13.5px] font-black text-white leading-none bg-black/30 px-1.5 py-0.5 rounded">${dayNum}</span>
+                                <span class="text-[14px] font-black text-white uppercase tracking-wider leading-none text-center my-auto" style="writing-mode: vertical-rl; transform: rotate(180deg);">ENSAYO</span>
+                                ${rehTime ? `<span class="text-[10px] font-extrabold text-emerald-100 leading-tight text-center">${rehTime}</span>` : ''}
                             `;
                         } else {
                             const dayStr = String(dayNum).padStart(2, '0');
@@ -1326,11 +1326,11 @@
                             cell.innerHTML = `
                                 <div class="flex items-center justify-between gap-1">
                                     <span class="day-badge-pill" style="background:rgba(0,0,0,0.38);box-shadow:none;">${dayStr}</span>
-                                    ${rehTime ? `<span class="bg-white/20 text-white text-xs font-black px-2.5 py-0.5 rounded-full">${rehTime}</span>` : ''}
+                                    ${rehTime ? `<span class="bg-white/20 text-white text-sm font-black px-3 py-0.5 rounded-full">${rehTime}</span>` : ''}
                                 </div>
                                 <div class="flex-1 flex flex-col items-center justify-center text-center py-2">
-                                    <span class="text-white font-black text-2xl sm:text-3xl tracking-[0.12em] uppercase leading-none drop-shadow">ENSAYO</span>
-                                    ${rehTime ? `<span class="text-emerald-100 font-extrabold text-sm mt-1.5">${rehTime}</span>` : ''}
+                                    <span class="text-white font-black text-3xl tracking-[0.12em] uppercase leading-none drop-shadow">ENSAYO</span>
+                                    ${rehTime ? `<span class="text-emerald-100 font-extrabold text-base mt-1.5">${rehTime}</span>` : ''}
                                 </div>
                             `;
                         }
@@ -1353,7 +1353,7 @@
                         const pair2 = (valB || rightGuitar) ? `<div class="grid grid-cols-2 gap-1.5">${renderRoleItem('B', valB)}${rightGuitar}</div>` : '';
                         const extraEG2 = valEG2 ? `<div>${renderRoleItem('EG2', valEG2)}</div>` : '';
                         const extraAG = (valEG1 && valAG) ? `<div>${renderRoleItem('AG', valAG)}</div>` : '';
-                        const rowV = valV ? `<div class="flex items-center gap-2 min-w-0"><span class="role-circle" style="background-color:${ROLE_COLORS.V};">V</span><span class="text-[14px] font-bold text-[#F3F4F6] leading-tight break-words min-w-0 flex-1">${valV}</span></div>` : '';
+                        const rowV = valV ? `<div class="flex items-center gap-2 min-w-0"><span class="role-circle" style="background-color:${ROLE_COLORS.V};">V</span><span class="text-[16.5px] font-extrabold text-[#F3F4F6] leading-tight break-words min-w-0 flex-1">${valV}</span></div>` : '';
                         const rowS = valS ? `<div>${renderRoleItem('S', valS)}</div>` : '';
 
                         cell.className = 'day-card-interactive service-card-glass rounded-2xl px-3 py-2.5 flex flex-col justify-between gap-1.5';
@@ -1362,7 +1362,7 @@
                                 <span class="day-badge-pill">${dayStr}</span>
                                 <div class="flex items-center gap-1.5">
                                     ${hasNew ? '<span class="nueva-badge-pill">NUEVA</span>' : ''}
-                                    ${songs.length ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/[0.12] text-white">♪${songs.length}</span>` : ''}
+                                    ${songs.length ? `<span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white/[0.14] text-white">♪${songs.length}</span>` : ''}
                                 </div>
                             </div>
                             <div class="flex-1 flex flex-col justify-center gap-1.5">
@@ -1386,6 +1386,7 @@
             }
         }
 
+        // Ocupa el 100 % real de la pantalla del dispositivo (sin franja negra abajo)
         function updateResponsiveScale() {
             const wrapper = document.getElementById('scale-wrapper');
             const poster = document.getElementById('poster-canvas');
@@ -1397,14 +1398,14 @@
             const availH = Math.max(460, rect.height || window.innerHeight);
 
             const scale = availW / 720;
-            const targetPosterH = Math.max(920, Math.floor(availH / scale));
+            const targetPosterH = Math.max(960, Math.ceil(availH / scale));
 
             poster.style.width = '720px';
             poster.style.height = `${targetPosterH}px`;
             poster.style.minHeight = `${targetPosterH}px`;
 
-            wrapper.style.width = `${Math.floor(720 * scale)}px`;
-            wrapper.style.height = `${Math.floor(targetPosterH * scale)}px`;
+            wrapper.style.width = `${Math.ceil(720 * scale)}px`;
+            wrapper.style.height = `${Math.ceil(targetPosterH * scale)}px`;
             poster.style.transformOrigin = 'top left';
             poster.style.transform = `scale(${scale})`;
             wrapper.style.transform = 'none';
