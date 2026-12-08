@@ -12,7 +12,6 @@
     <link id="dynamic-apple-icon" rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23D6D6D6'/%3E%3Crect x='59' y='118' width='394' height='54' rx='27' fill='%234B3B4D'/%3E%3Crect x='129' y='104' width='98' height='82' rx='18' fill='%23F6524C'/%3E%3Crect x='59' y='229' width='394' height='54' rx='27' fill='%234B3B4D'/%3E%3Crect x='217' y='215' width='98' height='82' rx='18' fill='%23F9C140'/%3E%3Crect x='59' y='340' width='394' height='54' rx='27' fill='%234B3B4D'/%3E%3Crect x='171' y='326' width='98' height='82' rx='18' fill='%235AD44E'/%3E%3C/svg%3E">
     <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23D6D6D6'/%3E%3Crect x='59' y='118' width='394' height='54' rx='27' fill='%234B3B4D'/%3E%3Crect x='129' y='104' width='98' height='82' rx='18' fill='%23F6524C'/%3E%3Crect x='59' y='229' width='394' height='54' rx='27' fill='%234B3B4D'/%3E%3Crect x='217' y='215' width='98' height='82' rx='18' fill='%23F9C140'/%3E%3Crect x='59' y='340' width='394' height='54' rx='27' fill='%234B3B4D'/%3E%3Crect x='171' y='326' width='98' height='82' rx='18' fill='%235AD44E'/%3E%3C/svg%3E">
     <script>
-        // Genera el ícono PNG 512x512 exacto de los 3 deslizadores de colores (rojo, amarillo y verde sobre fondo gris claro)
         (function applyCustomAppIcon() {
             try {
                 const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
@@ -413,10 +412,10 @@
             <div id="scale-wrapper" class="origin-top">
                 <div id="poster-canvas" class="px-2.5 pt-1 pb-2 flex flex-col justify-between">
                     <div class="relative z-10 shrink-0">
-                        <!-- HEADER SIMÉTRICO: FOTO IZQUIERDA (ABRE RESUMEN PERSONAL) + MES CENTRADO + BOTÓN MENÚ CON LA CARA DE LA APP -->
+                        <!-- HEADER SIMÉTRICO: FOTO IZQUIERDA (ABRE RESUMEN PERSONAL) + MES CENTRADO + BOTÓN MENÚ MÁS COMPACTO -->
                         <div class="grid grid-cols-[1fr_auto_1fr] items-center mb-2 pt-0.5 px-4">
                             <div class="flex items-center justify-start">
-                                <button type="button" id="btn-header-avatar" title="Ver mi resumen del mes" class="relative w-[112px] h-[112px] rounded-full p-[3.5px] bg-gradient-to-tr from-[#38BDF8] via-[#818CF8] to-[#F472B6] shadow-[0_10px_28px_rgba(99,102,241,0.5)] cursor-pointer shrink-0">
+                                <button type="button" id="btn-header-avatar" title="Ver mi resumen del mes" class="relative w-[108px] h-[108px] rounded-full p-[3.5px] bg-gradient-to-tr from-[#38BDF8] via-[#818CF8] to-[#F472B6] shadow-[0_10px_28px_rgba(99,102,241,0.5)] cursor-pointer shrink-0">
                                     <div class="w-full h-full rounded-full bg-[#111726] flex items-center justify-center overflow-hidden">
                                         <img id="header-profile-avatar-img" src="" alt="Perfil" class="w-full h-full object-cover hidden">
                                         <span id="header-profile-avatar-initials" class="text-3xl font-black text-[#93C5FD]">TW</span>
@@ -430,7 +429,7 @@
                             </div>
 
                             <div class="flex items-center justify-end">
-                                <button type="button" id="btn-toggle-menu" title="Menú y Ajustes" class="w-[112px] h-[112px] rounded-3xl bg-[#D6D6D6] hover:brightness-105 border-2 border-white/40 shadow-[0_10px_28px_rgba(0,0,0,0.55)] flex items-center justify-center overflow-hidden cursor-pointer shrink-0 active:scale-95 transition-transform">
+                                <button type="button" id="btn-toggle-menu" title="Menú y Ajustes" class="w-[78px] h-[78px] rounded-2xl bg-[#D6D6D6] hover:brightness-105 border-2 border-white/40 shadow-[0_8px_22px_rgba(0,0,0,0.5)] flex items-center justify-center overflow-hidden cursor-pointer shrink-0 active:scale-95 transition-transform">
                                     <svg class="w-full h-full" viewBox="0 0 512 512" fill="none">
                                         <rect width="512" height="512" fill="#D6D6D6"/>
                                         <rect x="59" y="118" width="394" height="54" rx="27" fill="#4B3B4D"/>
