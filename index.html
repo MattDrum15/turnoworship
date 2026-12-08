@@ -214,12 +214,24 @@
         </div>
     </div>
 
-    <!-- BANNER EN VIVO DE ACTUALIZACIÓN (CON APP ABIERTA) -->
-    <div id="live-alert-banner" class="hidden bg-[#101420]/95 border-b border-[#3B66DF]/50 text-white px-4 py-2.5 z-30 shadow-lg">
-        <div class="max-w-3xl mx-auto flex items-center justify-between gap-2 text-xs">
-            <span id="live-alert-text" class="font-bold">♪ Nuevo cambio publicado en el rol</span>
-            <button type="button" id="btn-close-live-banner" class="text-white/70 hover:text-white font-bold px-2 cursor-pointer">✕</button>
-        </div>
+    <!-- NOTIFICACIÓN CENTRAL AZUL GRANDE (PERSISTE HASTA QUE EL USUARIO LA TOCA) -->
+    <div id="center-live-alert" class="fixed inset-0 z-40 hidden items-center justify-center p-5 bg-black/55 backdrop-blur-[3px]">
+        <button type="button" id="btn-open-center-alert" class="w-full max-w-md text-left bg-gradient-to-br from-[#3B82F6] via-[#2563EB] to-[#1D4ED8] border-2 border-[#93C5FD]/60 rounded-3xl p-6 shadow-[0_24px_60px_rgba(37,99,235,0.65)] active:scale-[0.98] transition-transform cursor-pointer space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-2 bg-white/20 text-white text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+                    Nuevo Aviso
+                </span>
+                <span class="text-white/90 text-xs font-bold">Toca para abrir ›</span>
+            </div>
+            <p id="center-alert-text" class="text-white text-lg sm:text-xl font-extrabold leading-snug">
+                Actualización lista
+            </p>
+            <div class="pt-1 flex items-center justify-between text-xs font-bold text-blue-100">
+                <span id="center-alert-subtitle">Presiona esta etiqueta para ver los detalles</span>
+                <span class="bg-white text-[#1D4ED8] font-extrabold px-3.5 py-1.5 rounded-xl shadow">Ver ahora</span>
+            </div>
+        </button>
     </div>
 
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -470,7 +482,7 @@
             days: {}, roleColors: { ...ROLE_COLORS },
             musicians: [...DEFAULT_MUSICIANS],
             availability: {}, adminPin: '1234', songLibrary: {}, profilePhotos: {}, chatMessages: [],
-            lastAlertTs: 0, lastAlertMsg: ''
+            lastAlertTs: 0, lastAlertMsg: '', lastAlertType: 'day', lastAlertDay: 0
         };
 
         let isAdminUnlocked = false, currentEditingDay = null;
@@ -478,7 +490,10 @@
         let currentRoomId = localStorage.getItem('turno_worship_room_id') || 'equipo-alabanza';
         let activeLibraryCategoryFilter = 'alabanza', lastSyncedHash = '';
         let seenAlertTs = Number(localStorage.getItem('turno_worship_seen_alert_ts') || '0');
-        let lastSeenChatTs = 0;
+        let lastSeenChatTs = Number(localStorage.getItem('turno_worship_seen_chat_ts') || '0');
+
+        // Estado del aviso central activo hasta que el usuario lo toque
+        let pendingCenterAlert = null;
 
         function playSoftChime() {
             try {
@@ -499,15 +514,52 @@
             } catch (e) {}
         }
 
-        function triggerInAppAlert(text) {
-            const banner = document.getElementById('live-alert-banner');
-            const txt = document.getElementById('live-alert-text');
-            if (banner && txt) {
-                txt.textContent = `♪ ${text}`;
-                banner.classList.remove('hidden');
+        function showCenterLiveAlert({ text, type = 'day', day = 0, alertTs = 0, chatTs = 0 }) {
+            pendingCenterAlert = { text, type, day, alertTs, chatTs };
+            const overlay = document.getElementById('center-live-alert');
+            const titleEl = document.getElementById('center-alert-text');
+            const subEl = document.getElementById('center-alert-subtitle');
+            if (titleEl) titleEl.textContent = text;
+            if (subEl) {
+                subEl.textContent = type === 'chat'
+                    ? 'Toca para abrir el Chat Rápido del Equipo'
+                    : (day ? `Toca para ver el servicio y repertorio del día ${day}` : 'Toca para ver los detalles');
             }
-            showToast(`♪ ${text}`);
+            if (overlay) {
+                overlay.classList.remove('hidden');
+                overlay.classList.add('flex');
+            }
             playSoftChime();
+        }
+
+        function dismissAndOpenCenterAlert() {
+            const overlay = document.getElementById('center-live-alert');
+            if (overlay) {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+            }
+            if (!pendingCenterAlert) return;
+
+            const { type, day, alertTs, chatTs } = pendingCenterAlert;
+            if (alertTs && alertTs > seenAlertTs) {
+                seenAlertTs = alertTs;
+                localStorage.setItem('turno_worship_seen_alert_ts', String(seenAlertTs));
+            }
+            if (chatTs && chatTs > lastSeenChatTs) {
+                lastSeenChatTs = chatTs;
+                localStorage.setItem('turno_worship_seen_chat_ts', String(lastSeenChatTs));
+            }
+            pendingCenterAlert = null;
+
+            if (type === 'chat') {
+                renderChatMessages();
+                const cm = document.getElementById('team-chat-modal');
+                cm.classList.remove('hidden');
+                cm.classList.add('flex');
+            } else if (day && state.days?.[day]?.active) {
+                if (isAdminUnlocked) openEditModal(Number(day));
+                else openSetlistViewModal(Number(day));
+            }
         }
 
         const CloudRelay = (() => {
@@ -537,6 +589,8 @@
                     songLibrary: st.songLibrary || {},
                     lastAlertTs: st.lastAlertTs || Date.now(),
                     lastAlertMsg: st.lastAlertMsg || '',
+                    lastAlertType: st.lastAlertType || 'day',
+                    lastAlertDay: Number(st.lastAlertDay || 0),
                     updatedAt: Date.now()
                 };
                 const ok1 = await fbPut(`${b}/director`, payload);
@@ -558,6 +612,8 @@
                 await fbPatch(`${b}/director`, {
                     lastAlertTs: Date.now(),
                     lastAlertMsg: alertMsg || '',
+                    lastAlertType: 'day',
+                    lastAlertDay: Number(d),
                     updatedAt: Date.now()
                 });
             }
@@ -608,7 +664,6 @@
             return (title || '').trim().toLowerCase().replace(/[.#$\[\]\/]/g, '_');
         }
 
-        // Construye catálogo completo de canciones con historial (quién la cantó y en qué tono)
         function getAllSongsWithHistory() {
             const map = {};
             const ensureEntry = (title, category) => {
@@ -684,6 +739,7 @@
             const sender = selectedMusicianForAvail || 'Director';
             const msg = { sender, text: clean, ts: Date.now() };
             lastSeenChatTs = msg.ts;
+            localStorage.setItem('turno_worship_seen_chat_ts', String(lastSeenChatTs));
             state.chatMessages.push(msg);
             renderChatMessages();
             await CloudRelay.pushChatMessage(currentRoomId, msg);
@@ -1130,19 +1186,29 @@
             syncMusicianSelectors(); updateLibraryCounts(); renderCalendar(); renderChatMessages(); updateResponsiveScale();
 
             if (remote.lastAlertTs && remote.lastAlertTs > seenAlertTs && remote.lastAlertMsg) {
-                seenAlertTs = remote.lastAlertTs;
-                localStorage.setItem('turno_worship_seen_alert_ts', String(seenAlertTs));
-                triggerInAppAlert(remote.lastAlertMsg);
+                showCenterLiveAlert({
+                    text: remote.lastAlertMsg,
+                    type: remote.lastAlertType || 'day',
+                    day: Number(remote.lastAlertDay || 0),
+                    alertTs: remote.lastAlertTs
+                });
             }
 
             const lastChat = remote.chatMessages?.[remote.chatMessages.length - 1];
             if (lastChat && lastChat.ts) {
                 if (lastSeenChatTs === 0) {
                     lastSeenChatTs = lastChat.ts;
+                    localStorage.setItem('turno_worship_seen_chat_ts', String(lastSeenChatTs));
                 } else if (lastChat.ts > lastSeenChatTs) {
-                    lastSeenChatTs = lastChat.ts;
                     if (!selectedMusicianForAvail || lastChat.sender !== selectedMusicianForAvail) {
-                        triggerInAppAlert(`${lastChat.sender}: ${lastChat.text}`);
+                        showCenterLiveAlert({
+                            text: `${lastChat.sender}: ${lastChat.text}`,
+                            type: 'chat',
+                            chatTs: lastChat.ts
+                        });
+                    } else {
+                        lastSeenChatTs = lastChat.ts;
+                        localStorage.setItem('turno_worship_seen_chat_ts', String(lastSeenChatTs));
                     }
                 }
             }
@@ -1171,9 +1237,19 @@
             document.getElementById('btn-prev-month').onclick = () => changeMonthBy(-1);
             document.getElementById('btn-next-month').onclick = () => changeMonthBy(1);
 
-            document.getElementById('btn-close-live-banner').onclick = () => document.getElementById('live-alert-banner').classList.add('hidden');
+            // Al tocar la etiqueta azul grande central, marca como vista y abre la ventana correspondiente
+            document.getElementById('btn-open-center-alert').onclick = () => dismissAndOpenCenterAlert();
 
-            document.getElementById('btn-open-team-chat').onclick = () => { renderChatMessages(); const cm = document.getElementById('team-chat-modal'); cm.classList.remove('hidden'); cm.classList.add('flex'); };
+            document.getElementById('btn-open-team-chat').onclick = () => {
+                if (pendingCenterAlert?.type === 'chat') {
+                    dismissAndOpenCenterAlert();
+                    return;
+                }
+                renderChatMessages();
+                const cm = document.getElementById('team-chat-modal');
+                cm.classList.remove('hidden');
+                cm.classList.add('flex');
+            };
             document.getElementById('btn-close-team-chat').onclick = () => document.getElementById('team-chat-modal').classList.add('hidden');
             document.querySelectorAll('.quick-chat-chip').forEach(btn => btn.onclick = () => sendTeamChatMessage(btn.dataset.quickMsg));
             document.getElementById('team-chat-form').onsubmit = e => { e.preventDefault(); const inp = document.getElementById('input-team-chat-msg'); if (!inp.value.trim()) return; sendTeamChatMessage(inp.value); inp.value = ''; };
@@ -1247,6 +1323,7 @@
 
             document.getElementById('edit-form').onsubmit = async e => {
                 e.preventDefault(); if (!currentEditingDay) return;
+                const editingDaySaved = Number(currentEditingDay);
                 const voices = [...document.querySelectorAll('#edit-voices-list .voice-member-select')].map(s => s.value.trim()).filter(Boolean).join(', ');
                 const songs = [...document.querySelectorAll('#edit-songs-list .song-edit-row')].map(r => ({
                     title: r.querySelector('.song-title-input').value.trim(), singer: r.querySelector('.song-singer-select').value,
@@ -1269,10 +1346,10 @@
                 });
                 updateLibraryCounts();
 
-                const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, currentEditingDay).getDay()];
-                const alertText = `Actualización lista para el ${dow} ${currentEditingDay} (${songs.length} canciones)`;
+                const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, editingDaySaved).getDay()];
+                const alertText = `Actualización lista para el ${dow} ${editingDaySaved} (${songs.length} canciones)`;
 
-                state.days[currentEditingDay] = {
+                state.days[editingDaySaved] = {
                     active: document.getElementById('input-active').checked,
                     D: document.getElementById('input-D').value, K: document.getElementById('input-K').value,
                     B: document.getElementById('input-B').value, EG1: document.getElementById('input-EG1').value,
@@ -1281,6 +1358,8 @@
                 };
                 state.lastAlertTs = Date.now();
                 state.lastAlertMsg = alertText;
+                state.lastAlertType = 'day';
+                state.lastAlertDay = editingDaySaved;
                 seenAlertTs = state.lastAlertTs;
                 localStorage.setItem('turno_worship_seen_alert_ts', String(seenAlertTs));
                 localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
