@@ -425,7 +425,7 @@
     <script>
         const OneSignalBridge = (() => {
             const APP_ID = '06ce6f0e-efb9-4513-99d1-52224256f2b0';
-            const PUSH_BRIDGE_URL = 'https://script.google.com/macros/s/AKfycbzs5QtLPDTCI8z666QFj519EIC-Vy9zjY_Doj9whHSWPJzXhDi-RRnnzugBWXLgGIx3Ng/exec';
+            const PUSH_BRIDGE_URL = 'https://script.google.com/macros/s/AKfycbzs5QtLPDTCl8z666QFj519EIC-Vy9zjY_0oj9whHSWPJzXhDi-RRnnzugBWXLgGlx3Ng/exec';
             let initialized = false;
 
             function updatePushPill(txt, ok) {
@@ -478,13 +478,8 @@
             async function sendPushNotification(title, message) {
                 try {
                     const url = `${PUSH_BRIDGE_URL}?title=${encodeURIComponent(title)}&message=${encodeURIComponent(message)}`;
-                    const res = await fetch(url);
-                    const data = await res.json().catch(() => ({}));
-                    if (data?.errors && data.errors.length) {
-                        showToast(`OneSignal: ${data.errors[0]}`);
-                        return false;
-                    }
-                    return res.ok;
+                    await fetch(url, { mode: 'no-cors' });
+                    return true;
                 } catch (e) {
                     showToast('Error al conectar con el puente de avisos');
                     return false;
