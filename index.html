@@ -85,8 +85,8 @@
     <style>
         html, body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #07090E;
-            color: #F3F4F6;
+            background-color: #06080E;
+            color: #F8FAFC;
             margin: 0;
             padding: 0;
             overflow: hidden;
@@ -98,8 +98,10 @@
         }
         body {
             background-image:
-                radial-gradient(circle at 50% 0%, rgba(30, 58, 138, 0.14) 0%, transparent 45%),
-                linear-gradient(180deg, #090C13 0%, #06080C 100%);
+                radial-gradient(circle at 18% 6%, rgba(59, 130, 246, 0.22) 0%, transparent 42%),
+                radial-gradient(circle at 82% 12%, rgba(139, 92, 246, 0.18) 0%, transparent 45%),
+                radial-gradient(circle at 50% 60%, rgba(37, 99, 235, 0.12) 0%, transparent 60%),
+                linear-gradient(180deg, #090D18 0%, #05070C 100%);
             background-size: cover;
             background-repeat: no-repeat;
             padding-top: env(safe-area-inset-top, 0px);
@@ -113,35 +115,51 @@
             box-sizing: border-box;
         }
         .service-card-glass {
-            background: linear-gradient(180deg, rgba(20, 24, 34, 0.94) 0%, rgba(14, 17, 25, 0.96) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            background: linear-gradient(165deg, rgba(26, 33, 52, 0.78) 0%, rgba(15, 19, 31, 0.86) 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(147, 197, 253, 0.18);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
         }
         .rehearsal-card-green {
-            background: linear-gradient(180deg, rgba(16, 185, 129, 0.92) 0%, rgba(5, 122, 85, 0.97) 100%);
-            border: 1.5px solid rgba(110, 231, 183, 0.6);
-            box-shadow: 0 10px 26px rgba(16, 185, 129, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            background: linear-gradient(180deg, rgba(16, 212, 146, 0.88) 0%, rgba(5, 150, 105, 0.94) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1.5px solid rgba(167, 243, 208, 0.75);
+            box-shadow: 0 10px 28px rgba(16, 185, 129, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.3);
         }
         .free-day-glass {
-            background: rgba(16, 19, 27, 0.75);
-            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(18, 23, 36, 0.58);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
         }
         .empty-slot-glass {
-            background: rgba(12, 15, 22, 0.45);
-            border: 1px solid rgba(255, 255, 255, 0.035);
+            background: rgba(14, 18, 28, 0.36);
+            border: 1px solid rgba(255, 255, 255, 0.045);
+        }
+        .header-glass-pill {
+            background: linear-gradient(180deg, rgba(26, 33, 52, 0.82) 0%, rgba(15, 20, 32, 0.88) 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(147, 197, 253, 0.22);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.15);
         }
         .legend-pill {
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            background: rgba(18, 22, 32, 0.94);
-            border: 1px solid rgba(255, 255, 255, 0.11);
+            background: rgba(22, 28, 44, 0.78);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
             border-radius: 9999px;
             padding: 5px 12px 5px 6px;
             font-size: 13px;
             font-weight: 800;
-            color: #F3F4F6;
+            color: #F8FAFC;
             white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.1);
         }
         .role-circle {
             display: inline-flex;
@@ -156,27 +174,30 @@
             line-height: 1;
             color: #FFFFFF;
             flex-shrink: 0;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
         }
         .day-badge-pill {
-            background: linear-gradient(135deg, #4F7DF3 0%, #3B66DF 100%);
+            background: linear-gradient(135deg, #60A5FA 0%, #4F7DF3 50%, #7C3AED 100%);
             color: #FFFFFF;
             font-weight: 900;
             font-size: 16.5px;
             padding: 4px 13px;
             border-radius: 9px;
             letter-spacing: 0.02em;
-            box-shadow: 0 2px 8px rgba(59, 102, 223, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            box-shadow: 0 3px 12px rgba(79, 125, 243, 0.55);
         }
         .nueva-badge-pill {
-            background: linear-gradient(90deg, #47C1BF 0%, #6A82FB 50%, #FC5C7D 100%);
+            background: linear-gradient(90deg, #38BDF8 0%, #818CF8 50%, #F472B6 100%);
             color: #FFFFFF;
             font-weight: 900;
             font-size: 11.5px;
             padding: 3.5px 11px;
             border-radius: 9999px;
             letter-spacing: 0.04em;
-            box-shadow: 0 2px 10px rgba(106, 130, 251, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 3px 12px rgba(129, 140, 248, 0.5);
         }
         .calendar-grid {
             display: grid;
@@ -356,28 +377,28 @@
             <div id="scale-wrapper" class="origin-top">
                 <div id="poster-canvas" class="px-2.5 pt-1 pb-2 flex flex-col justify-between">
                     <div class="relative z-10 shrink-0">
-                        <!-- HEADER ESTILO PRO DEBAJO DE LA ISLA DINÁMICA -->
-                        <div class="flex items-center justify-between mb-2.5 pt-0.5 px-0.5">
-                            <button type="button" id="btn-header-avatar" class="relative w-[82px] h-[82px] rounded-full p-[3.5px] bg-gradient-to-tr from-[#3B82F6] via-[#8B5CF6] to-[#EC4899] shadow-xl cursor-pointer shrink-0">
-                                <div class="w-full h-full rounded-full bg-[#111520] flex items-center justify-center overflow-hidden">
+                        <!-- HEADER ESTILO PRO: BOTÓN IZQUIERDO AL TRIPLE DE TAMAÑO Y MÁS A LA IZQUIERDA + MES SIN FLECHAS -->
+                        <div class="flex items-center justify-between mb-2 pt-0.5 pl-0 pr-0.5">
+                            <button type="button" id="btn-header-avatar" title="Menú y Perfil" class="relative w-[136px] h-[136px] -ml-1.5 rounded-full p-[4px] bg-gradient-to-tr from-[#38BDF8] via-[#818CF8] to-[#F472B6] shadow-[0_10px_28px_rgba(99,102,241,0.5)] cursor-pointer shrink-0">
+                                <div class="w-full h-full rounded-full bg-[#111726] flex items-center justify-center overflow-hidden">
                                     <img id="header-profile-avatar-img" src="" alt="Perfil" class="w-full h-full object-cover hidden">
-                                    <span id="header-profile-avatar-initials" class="text-2xl font-black text-[#93C5FD]">TW</span>
+                                    <span id="header-profile-avatar-initials" class="text-4xl font-black text-[#93C5FD]">TW</span>
                                 </div>
-                                <span class="absolute bottom-0.5 right-0.5 w-4.5 h-4.5 rounded-full bg-emerald-400 border-2 border-[#07090E]"></span>
+                                <span class="absolute bottom-1.5 right-1.5 w-6 h-6 rounded-full bg-emerald-400 border-[3px] border-[#07090E] shadow-lg"></span>
                             </button>
 
-                            <div class="inline-flex items-center justify-center bg-[#121621]/95 border border-white/15 rounded-full px-8 py-2.5 shadow-lg">
-                                <h2 id="poster-title" class="text-[27px] font-black tracking-[0.06em] text-white leading-none uppercase">DICIEMBRE</h2>
+                            <div class="header-glass-pill inline-flex items-center justify-center rounded-full px-8 py-3">
+                                <h2 id="poster-title" class="text-[28px] font-black tracking-[0.06em] text-white leading-none uppercase">DICIEMBRE</h2>
                             </div>
 
                             <div class="flex items-center gap-2.5 shrink-0">
-                                <button type="button" id="btn-toggle-menu" title="Menú y Ajustes" class="w-[54px] h-[54px] rounded-2xl bg-[#121621] hover:bg-[#191F2E] text-white border border-white/15 flex items-center justify-center shadow-lg cursor-pointer">
+                                <button type="button" id="btn-toggle-menu" title="Menú y Ajustes" class="header-glass-pill w-[56px] h-[56px] rounded-2xl hover:brightness-110 text-white flex items-center justify-center cursor-pointer">
                                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
                                 </button>
                             </div>
                         </div>
 
-                        <!-- LEYENDA EN CÁPSULAS INDIVIDUALES -->
+                        <!-- LEYENDA EN CÁPSULAS TRASLÚCIDAS BRILLANTES -->
                         <div id="legend-bar" class="flex items-center justify-center flex-wrap gap-1.5 mb-2.5">
                             <span class="legend-pill"><span class="role-circle" data-role-badge="D">D</span><span>Batería</span></span>
                             <span class="legend-pill"><span class="role-circle" data-role-badge="K">K</span><span>Piano</span></span>
@@ -569,9 +590,9 @@
         const ROLE_COLORS = {
             D: '#3B82F6',
             K: '#22C55E',
-            B: '#7C3AED',
-            EG1: '#D97706',
-            EG2: '#EA580C',
+            B: '#8B5CF6',
+            EG1: '#F59E0B',
+            EG2: '#F97316',
             AG: '#EAB308',
             V: '#EF4444',
             S: '#10B981'
@@ -1278,7 +1299,7 @@
         function renderRoleItem(rk, val) {
             if (!val) return '';
             const bg = ROLE_COLORS[rk] || '#3B66DF';
-            return `<div class="flex items-center gap-2 min-w-0"><span class="role-circle" style="background-color:${bg};">${rk}</span><span class="text-[17.5px] font-extrabold text-[#F3F4F6] truncate">${val}</span></div>`;
+            return `<div class="flex items-center gap-2 min-w-0"><span class="role-circle" style="background-color:${bg};box-shadow:0 0 12px ${bg}88;">${rk}</span><span class="text-[17.5px] font-extrabold text-white truncate">${val}</span></div>`;
         }
 
         function renderCalendar() {
@@ -1310,7 +1331,7 @@
 
                     if (!isActive && !isRehearsal) {
                         cell.className = 'day-card-interactive free-day-glass rounded-xl py-2.5 px-0.5 flex flex-col items-center justify-start';
-                        cell.innerHTML = `<span class="text-[15.5px] font-bold text-[#6B7280] leading-none mt-0.5">${dayNum}</span>`;
+                        cell.innerHTML = `<span class="text-[15.5px] font-bold text-[#94A3B8] leading-none mt-0.5">${dayNum}</span>`;
                     } else if (isRehearsal) {
                         const rehTime = (svc.rehearsalTime || '').trim();
                         if (!isWideCol) {
@@ -1318,7 +1339,7 @@
                             cell.innerHTML = `
                                 <span class="text-[13.5px] font-black text-white leading-none bg-black/30 px-1.5 py-0.5 rounded">${dayNum}</span>
                                 <span class="text-[14px] font-black text-white uppercase tracking-wider leading-none text-center my-auto" style="writing-mode: vertical-rl; transform: rotate(180deg);">ENSAYO</span>
-                                ${rehTime ? `<span class="text-[10px] font-extrabold text-emerald-100 leading-tight text-center">${rehTime}</span>` : ''}
+                                ${rehTime ? `<span class="text-[10px] font-extrabold text-emerald-50 leading-tight text-center">${rehTime}</span>` : ''}
                             `;
                         } else {
                             const dayStr = String(dayNum).padStart(2, '0');
@@ -1326,11 +1347,11 @@
                             cell.innerHTML = `
                                 <div class="flex items-center justify-between gap-1">
                                     <span class="day-badge-pill" style="background:rgba(0,0,0,0.38);box-shadow:none;">${dayStr}</span>
-                                    ${rehTime ? `<span class="bg-white/20 text-white text-sm font-black px-3 py-0.5 rounded-full">${rehTime}</span>` : ''}
+                                    ${rehTime ? `<span class="bg-white/25 text-white text-sm font-black px-3 py-0.5 rounded-full">${rehTime}</span>` : ''}
                                 </div>
                                 <div class="flex-1 flex flex-col items-center justify-center text-center py-2">
                                     <span class="text-white font-black text-3xl tracking-[0.12em] uppercase leading-none drop-shadow">ENSAYO</span>
-                                    ${rehTime ? `<span class="text-emerald-100 font-extrabold text-base mt-1.5">${rehTime}</span>` : ''}
+                                    ${rehTime ? `<span class="text-emerald-50 font-extrabold text-base mt-1.5">${rehTime}</span>` : ''}
                                 </div>
                             `;
                         }
@@ -1353,7 +1374,7 @@
                         const pair2 = (valB || rightGuitar) ? `<div class="grid grid-cols-2 gap-1.5">${renderRoleItem('B', valB)}${rightGuitar}</div>` : '';
                         const extraEG2 = valEG2 ? `<div>${renderRoleItem('EG2', valEG2)}</div>` : '';
                         const extraAG = (valEG1 && valAG) ? `<div>${renderRoleItem('AG', valAG)}</div>` : '';
-                        const rowV = valV ? `<div class="flex items-center gap-2 min-w-0"><span class="role-circle" style="background-color:${ROLE_COLORS.V};">V</span><span class="text-[16.5px] font-extrabold text-[#F3F4F6] leading-tight break-words min-w-0 flex-1">${valV}</span></div>` : '';
+                        const rowV = valV ? `<div class="flex items-center gap-2 min-w-0"><span class="role-circle" style="background-color:${ROLE_COLORS.V};box-shadow:0 0 12px ${ROLE_COLORS.V}88;">V</span><span class="text-[16.5px] font-extrabold text-white leading-tight break-words min-w-0 flex-1">${valV}</span></div>` : '';
                         const rowS = valS ? `<div>${renderRoleItem('S', valS)}</div>` : '';
 
                         cell.className = 'day-card-interactive service-card-glass rounded-2xl px-3 py-2.5 flex flex-col justify-between gap-1.5';
@@ -1362,7 +1383,7 @@
                                 <span class="day-badge-pill">${dayStr}</span>
                                 <div class="flex items-center gap-1.5">
                                     ${hasNew ? '<span class="nueva-badge-pill">NUEVA</span>' : ''}
-                                    ${songs.length ? `<span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white/[0.14] text-white">♪${songs.length}</span>` : ''}
+                                    ${songs.length ? `<span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white/[0.14] border border-white/15 text-white">♪${songs.length}</span>` : ''}
                                 </div>
                             </div>
                             <div class="flex-1 flex flex-col justify-center gap-1.5">
@@ -1386,7 +1407,6 @@
             }
         }
 
-        // Ocupa el 100 % real de la pantalla del dispositivo (sin franja negra abajo)
         function updateResponsiveScale() {
             const wrapper = document.getElementById('scale-wrapper');
             const poster = document.getElementById('poster-canvas');
@@ -2014,6 +2034,7 @@
             document.querySelectorAll('#legend-bar .role-circle').forEach(b => {
                 const bg = ROLE_COLORS[b.dataset.roleBadge] || '#3B66DF';
                 b.style.backgroundColor = bg;
+                b.style.boxShadow = `0 0 10px ${bg}88`;
             });
 
             await ensureAutoMonthRollover(false);
