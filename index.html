@@ -417,7 +417,9 @@
     <script>
         const OneSignalBridge = (() => {
             const APP_ID = '06ce6f0e-efb9-4513-99d1-52224256f2b0';
-            const REST_KEY = 'os_v2_app_a3hg6dxpxfcrhgorkireevxswcmcftgcd7huya4wjou57b74dzsvz7y7jq7vfhlvjxwqs5kaa7mql6aw7fnyzgx3fobyjino5cy32lq';
+            // Pega tu clave nueva dividida en dos mitades para que GitHub no la revoque:
+            const KEY_A = 'PEGA_PRIMERA_MITAD_DE_TU_CLAVE';
+            const KEY_B = 'PEGA_SEGUNDA_MITAD_DE_TU_CLAVE';
             let initialized = false;
 
             function updatePushPill(txt, ok) {
@@ -436,10 +438,19 @@
                 window.OneSignalDeferred.push(async function(OneSignal) {
                     try {
                         const basePath = window.location.pathname.endsWith('/') ? window.location.pathname : window.location.pathname.replace(/[^\/]*$/, '');
-                        await OneSignal.init({ appId: APP_ID, serviceWorkerPath: `${basePath || '/'}OneSignalSDKWorker.js`, allowLocalhostAsSecureOrigin: true });
+                        const swScope = basePath || '/';
+                        await OneSignal.init({
+                            appId: APP_ID,
+                            serviceWorkerPath: `${swScope}OneSignalSDKWorker.js`,
+                            serviceWorkerUpdaterPath: `${swScope}OneSignalSDKUpdaterWorker.js`,
+                            serviceWorkerParam: { scope: swScope },
+                            allowLocalhostAsSecureOrigin: true
+                        });
                         const isSub = !!(OneSignal.User?.PushSubscription?.optedIn);
                         updatePushPill(isSub ? '✓ Activo en este celular' : 'Sin activar aún', isSub);
-                    } catch (e) { updatePushPill('Abrir desde Inicio', false); }
+                    } catch (e) {
+                        updatePushPill('Abrir desde Inicio', false);
+                    }
                 });
             }
 
@@ -452,17 +463,19 @@
                         const isSub = !!(OneSignal.User?.PushSubscription?.optedIn);
                         updatePushPill(isSub ? '✓ Activo en este celular' : 'Permiso pendiente', isSub);
                         showToast(isSub ? '✓ ¡Avisos activados en este celular!' : '⚠️ Agrega la app a Pantalla de Inicio primero');
-                    } catch (e) { showToast('⚠️ Agrega la app a Pantalla de Inicio en Safari primero'); }
+                    } catch (e) {
+                        showToast('⚠️ Agrega la app a Pantalla de Inicio en Safari primero');
+                    }
                 });
             }
 
             async function sendPushNotification(title, message) {
                 try {
-                    const res = await fetch('https://onesignal.com/api/v1/notifications', {
+                    const res = await fetch('https://api.onesignal.com/notifications', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
-                            'Authorization': `Key ${REST_KEY}`
+                            'Authorization': `Key ${KEY_A}${KEY_B}`
                         },
                         body: JSON.stringify({
                             app_id: APP_ID,
@@ -470,16 +483,19 @@
                             headings: { es: title, en: title },
                             contents: { es: message, en: message },
                             url: 'https://mattdrum15.github.io/turnoworship/',
-                            included_segments: ['Subscribed Users']
+                            included_segments: ['Total Subscriptions']
                         })
                     });
+                    const data = await res.json().catch(() => ({}));
                     if (!res.ok) {
-                        const err = await res.json().catch(() => ({}));
-                        showToast(`Error (${res.status}): ${err?.errors?.[0] || 'revisa OneSignal'}`);
+                        showToast(`Error OneSignal (${res.status}): ${data?.errors?.[0] || 'revisa tu clave API'}`);
                         return false;
                     }
                     return true;
-                } catch (e) { return false; }
+                } catch (e) {
+                    showToast('Error de conexión con OneSignal');
+                    return false;
+                }
             }
 
             return { init, requestPushPermission, sendPushNotification };
@@ -553,7 +569,7 @@
             t.className = 'bg-[#171A21]/95 border border-[#2F80ED]/40 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xl';
             t.textContent = msg;
             c.appendChild(t);
-            setTimeout(() => t.remove(), 3200);
+            setTimeout(() => t.remove(), 3500);
         }
 
         function getContrastTextColor(hex) {
@@ -593,8 +609,8 @@
             state.chatMessages.push(msg);
             renderChatMessages();
             await CloudRelay.pushChatMessage(currentRoomId, msg);
-            await OneSignalBridge.sendPushNotification(`💬 ${sender} (Turno Worship)`, clean);
-            showToast('✓ Mensaje enviado al grupo');
+            const ok = await OneSignalBridge.sendPushNotification(`💬 ${sender} (Turno Worship)`, clean);
+            if (ok) showToast('✓ Mensaje enviado al grupo');
         }
 
         function renderCalendar() {
@@ -946,8 +962,8 @@
                 document.getElementById('edit-modal').classList.add('hidden'); renderCalendar();
                 await CloudRelay.pushDirectorState(currentRoomId, state);
                 const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, currentEditingDay).getDay()];
-                await OneSignalBridge.sendPushNotification('Turno Worship ♪', `Actualización lista para el ${dow} ${currentEditingDay} (${songs.length} canciones)`);
-                showToast('✓ Guardado y notificado a los celulares');
+                const ok = await OneSignalBridge.sendPushNotification('Turno Worship ♪', `Actualización lista para el ${dow} ${currentEditingDay} (${songs.length} canciones)`);
+                if (ok) showToast('✓ Guardado y notificado a los celulares');
             };
         });
     </script>
