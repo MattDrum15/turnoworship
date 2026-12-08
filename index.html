@@ -252,14 +252,19 @@
                     <span class="text-[#93C5FD] font-bold text-lg">›</span>
                 </button>
 
-                <!-- Botón Director: Pedir disponibilidad a todo el grupo (Anaranjado) -->
-                <button id="btn-request-group-avail" type="button" class="admin-only hidden w-full flex items-center justify-between bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-400 hover:to-amber-500 text-white p-4 rounded-2xl border border-orange-200/40 shadow-lg cursor-pointer">
-                    <div class="text-left">
-                        <span class="block text-sm font-extrabold text-white">📣 Pedir Disponibilidad al Grupo</span>
-                        <span class="block text-xs text-orange-100">Envía el aviso anaranjado "Marcar disponibilidad" a todos</span>
+                <!-- Panel Director: Estado de Disponibilidad del Mes + Envío Individual o a Todos -->
+                <div class="admin-only hidden bg-[#10131C] border border-orange-500/35 rounded-2xl p-4 space-y-3 shadow-lg">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <span class="block text-xs font-extrabold uppercase tracking-wider text-orange-300">Disponibilidad del Equipo</span>
+                            <span id="director-avail-summary" class="block text-[11px] text-[#9CA3AF]">0 de 0 ya marcaron este mes</span>
+                        </div>
+                        <button type="button" id="btn-request-group-avail" class="bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-400 hover:to-amber-500 text-white text-[11px] font-extrabold px-3 py-2 rounded-xl border border-orange-200/40 shadow cursor-pointer shrink-0">
+                            📣 Enviar a todos
+                        </button>
                     </div>
-                    <span class="text-white font-bold text-lg">›</span>
-                </button>
+                    <div id="director-avail-status-list" class="space-y-1.5 max-h-56 overflow-y-auto pr-0.5"></div>
+                </div>
 
                 <!-- Mes y Año (Director) -->
                 <div class="admin-only hidden bg-[#10131C] border border-white/[0.08] rounded-2xl p-4 space-y-3">
@@ -313,7 +318,7 @@
 
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- CALENDARIO PRINCIPAL (AJUSTADO DE ARRIBA DEBAJO DE LA DYNAMIC ISLAND HASTA ABAJO) -->
+    <!-- CALENDARIO PRINCIPAL -->
     <main id="main-workspace" class="flex-1 flex items-start justify-center p-0 w-full h-full overflow-hidden">
         <div id="canvas-viewport" class="w-full h-full flex justify-center items-start overflow-hidden">
             <div id="scale-wrapper" class="origin-top">
@@ -562,7 +567,7 @@
             musicians: [...DEFAULT_MUSICIANS],
             availability: {}, adminPin: '1234', songLibrary: {}, profilePhotos: {},
             alertHistory: [],
-            lastAlertTs: 0, lastAlertMsg: '', lastAlertType: 'day', lastAlertDay: 0, lastAlertActor: '', lastAlertColor: 'blue'
+            lastAlertTs: 0, lastAlertMsg: '', lastAlertType: 'day', lastAlertDay: 0, lastAlertActor: '', lastAlertColor: 'blue', lastAlertTarget: ''
         };
 
         let isAdminUnlocked = false, currentEditingDay = null;
@@ -601,6 +606,13 @@
             if (devId && devId === DEVICE_ACTOR_ID) return true;
             if (nameLower && selectedMusicianForAvail && nameLower === selectedMusicianForAvail.trim().toLowerCase()) return true;
             return false;
+        }
+
+        function isAlertIntendedForCurrentUser(targetMember) {
+            const cleanTarget = (targetMember || '').trim().toLowerCase();
+            if (!cleanTarget) return true; // Es para todos
+            const myName = (selectedMusicianForAvail || '').trim().toLowerCase();
+            return !!myName && myName === cleanTarget;
         }
 
         let sharedAudioCtx = null;
@@ -816,6 +828,101 @@
             st.alertHistory = list.slice(-25);
         }
 
+        // Envía la notificación anaranjada "Marcar disponibilidad" a todo el grupo o a un integrante específico
+        async function sendAvailabilityRequestAlert(targetMember = '') {
+            const nowTs = Date.now();
+            const actorSig = getCurrentActorSignature();
+            const cleanTarget = (targetMember || '').trim();
+            const alertText = 'Marcar disponibilidad';
+            const alertEntry = {
+                id: `al_${nowTs}_${Math.random().toString(36).slice(2, 6)}`,
+                ts: nowTs,
+                text: alertText,
+                type: 'availability',
+                day: 0,
+                color: 'orange',
+                actor: actorSig,
+                targetMember: cleanTarget
+            };
+            appendAlertToHistory(state, alertEntry);
+            acknowledgedAlertIds.add(alertEntry.id);
+            saveAlertsPersistence();
+
+            state.lastAlertTs = nowTs;
+            state.lastAlertMsg = alertText;
+            state.lastAlertType = 'availability';
+            state.lastAlertDay = 0;
+            state.lastAlertColor = 'orange';
+            state.lastAlertActor = actorSig;
+            state.lastAlertTarget = cleanTarget;
+            localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
+
+            const ok = await CloudRelay.pushDirectorState(currentRoomId, state);
+            if (ok) {
+                showToast(cleanTarget
+                    ? `✓ Aviso "Marcar disponibilidad" enviado a ${cleanTarget}`
+                    : '✓ Aviso "Marcar disponibilidad" enviado a todos');
+            }
+        }
+
+        // Lista en Modo Director de quiénes ya marcaron disponibilidad este mes y botón individual por persona
+        function renderDirectorAvailabilityStatusList() {
+            const listBox = document.getElementById('director-avail-status-list');
+            const summaryEl = document.getElementById('director-avail-summary');
+            if (!listBox) return;
+
+            const musicians = state.musicians || DEFAULT_MUSICIANS;
+            const prefix = `${state.year}-${state.month}-`;
+            let markedCount = 0;
+
+            listBox.innerHTML = '';
+            musicians.forEach(member => {
+                const memberAvail = state.availability?.[member] || {};
+                const markedDays = Object.keys(memberAvail)
+                    .filter(k => k.startsWith(prefix) && (memberAvail[k] === 'yes' || memberAvail[k] === 'no'))
+                    .map(k => Number(k.split('-')[2]))
+                    .sort((a, b) => a - b);
+
+                const hasMarked = markedDays.length > 0;
+                if (hasMarked) markedCount += 1;
+
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 bg-[#07090E] border border-white/[0.08] rounded-xl px-3 py-2';
+                row.innerHTML = `
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-extrabold text-white truncate">${member}</span>
+                            ${hasMarked
+                                ? `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">✓ Ya marcó (${markedDays.length})</span>`
+                                : `<span class="inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Pendiente</span>`
+                            }
+                        </div>
+                        ${hasMarked ? `<div class="text-[10px] text-[#8E95A5] truncate mt-0.5">Días: ${markedDays.map(d => `${d} (${memberAvail[prefix + d] === 'yes' ? 'Sí' : 'No'})`).join(', ')}</div>` : ''}
+                    </div>
+                    <button type="button" class="btn-ping-member bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/45 text-orange-300 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg cursor-pointer shrink-0 transition-colors">
+                        Pedir
+                    </button>
+                `;
+
+                const pingBtn = row.querySelector('.btn-ping-member');
+                pingBtn.onclick = async () => {
+                    pingBtn.textContent = '✓ Enviado';
+                    pingBtn.className = 'btn-ping-member bg-emerald-500/25 border border-emerald-500/45 text-emerald-300 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg cursor-pointer shrink-0';
+                    await sendAvailabilityRequestAlert(member);
+                    setTimeout(() => {
+                        pingBtn.textContent = 'Pedir';
+                        pingBtn.className = 'btn-ping-member bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/45 text-orange-300 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg cursor-pointer shrink-0 transition-colors';
+                    }, 1500);
+                };
+
+                listBox.appendChild(row);
+            });
+
+            if (summaryEl) {
+                summaryEl.textContent = `${markedCount} de ${musicians.length} ya marcaron este mes`;
+            }
+        }
+
         const CloudRelay = (() => {
             const URL_BASE = 'https://turnoworship-default-rtdb.firebaseio.com';
             const cleanRoom = r => (r || 'equipo-alabanza').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
@@ -844,6 +951,7 @@
                     lastAlertDay: Number(st.lastAlertDay || 0),
                     lastAlertActor: st.lastAlertActor || '',
                     lastAlertColor: st.lastAlertColor || 'blue',
+                    lastAlertTarget: st.lastAlertTarget || '',
                     updatedAt: Date.now()
                 };
                 const ok1 = await fbPut(`${b}/director`, payload);
@@ -870,7 +978,8 @@
                     type: 'day',
                     day: Number(d),
                     color: 'blue',
-                    actor: actorSig
+                    actor: actorSig,
+                    targetMember: ''
                 };
                 appendAlertToHistory(state, alertEntry);
                 acknowledgedAlertIds.add(alertEntry.id);
@@ -882,6 +991,7 @@
                 state.lastAlertDay = Number(d);
                 state.lastAlertActor = actorSig;
                 state.lastAlertColor = 'blue';
+                state.lastAlertTarget = '';
 
                 await fbPut(`${b}/director/days/${Number(d)}/songs/${Number(idx)}/key`, k);
                 await fbPatch(`${b}/director`, {
@@ -892,6 +1002,7 @@
                     lastAlertDay: Number(d),
                     lastAlertActor: actorSig,
                     lastAlertColor: 'blue',
+                    lastAlertTarget: '',
                     updatedAt: nowTs
                 });
             }
@@ -1108,7 +1219,6 @@
             }
         }
 
-        // Estira el lienzo para cubrir desde justo debajo de la Dynamic Island hasta el borde inferior sin espacios vacíos
         function updateResponsiveScale() {
             const wrapper = document.getElementById('scale-wrapper');
             const poster = document.getElementById('poster-canvas');
@@ -1156,11 +1266,13 @@
                     chip.querySelector('button').onclick = async () => {
                         state.musicians = state.musicians.filter(x => x !== m);
                         syncMusicianSelectors();
+                        renderDirectorAvailabilityStatusList();
                         await CloudRelay.pushDirectorState(currentRoomId, state);
                     };
                     box.appendChild(chip);
                 });
             }
+            renderDirectorAvailabilityStatusList();
         }
 
         function renderAvailabilityModal() {
@@ -1188,6 +1300,7 @@
                     else if (curr === 'yes') state.availability[selectedMusicianForAvail][key] = 'no';
                     else delete state.availability[selectedMusicianForAvail][key];
                     renderAvailabilityModal();
+                    renderDirectorAvailabilityStatusList();
                     await CloudRelay.pushMemberData(currentRoomId, selectedMusicianForAvail, state);
                 };
                 grid.appendChild(btn);
@@ -1498,6 +1611,7 @@
             document.getElementById('select-month').value = String(state.month);
             document.getElementById('select-year').value = String(state.year);
             renderCalendar();
+            renderDirectorAvailabilityStatusList();
             updateResponsiveScale();
             if (isAdminUnlocked) await CloudRelay.pushDirectorState(currentRoomId, state);
         }
@@ -1519,6 +1633,7 @@
             if (historyList.length > 0) {
                 historyList.forEach(ev => {
                     if (!ev || !ev.id) return;
+                    if (!isAlertIntendedForCurrentUser(ev.targetMember)) return;
                     if (isOwnAction(ev.actor)) {
                         acknowledgedAlertIds.add(ev.id);
                         return;
@@ -1534,17 +1649,19 @@
                 saveAlertsPersistence();
             } else if (remote.lastAlertTs && remote.lastAlertMsg) {
                 const fallbackId = `al_${remote.lastAlertTs}`;
-                if (isOwnAction(remote.lastAlertActor)) {
-                    acknowledgedAlertIds.add(fallbackId);
-                    saveAlertsPersistence();
-                } else {
-                    enqueueAlertIfNew({
-                        id: fallbackId,
-                        text: remote.lastAlertMsg,
-                        type: remote.lastAlertType || 'day',
-                        day: Number(remote.lastAlertDay || 0),
-                        color: remote.lastAlertColor || 'blue'
-                    });
+                if (isAlertIntendedForCurrentUser(remote.lastAlertTarget)) {
+                    if (isOwnAction(remote.lastAlertActor)) {
+                        acknowledgedAlertIds.add(fallbackId);
+                        saveAlertsPersistence();
+                    } else {
+                        enqueueAlertIfNew({
+                            id: fallbackId,
+                            text: remote.lastAlertMsg,
+                            type: remote.lastAlertType || 'day',
+                            day: Number(remote.lastAlertDay || 0),
+                            color: remote.lastAlertColor || 'blue'
+                        });
+                    }
                 }
             }
 
@@ -1554,7 +1671,14 @@
         async function syncFromCloud() {
             const remote = await CloudRelay.pullFullRoomState(currentRoomId);
             if (!remote) return;
-            const h = JSON.stringify({ u: remote.updatedAt, d: remote.days, m: remote.musicians, a: remote.lastAlertTs, h: remote.alertHistory?.length });
+            const h = JSON.stringify({
+                u: remote.updatedAt,
+                d: remote.days,
+                m: remote.musicians,
+                av: remote.availability,
+                a: remote.lastAlertTs,
+                h: remote.alertHistory?.length
+            });
             if (h === lastSyncedHash) return;
             lastSyncedHash = h;
             state = { ...state, ...remote };
@@ -1605,8 +1729,16 @@
             document.getElementById('btn-prev-month').onclick = () => changeMonthBy(-1);
             document.getElementById('btn-next-month').onclick = () => changeMonthBy(1);
 
-            document.getElementById('btn-toggle-menu').onclick = () => { document.getElementById('main-menu-screen').classList.remove('hidden'); document.getElementById('main-menu-screen').classList.add('flex'); };
-            document.getElementById('btn-header-avatar').onclick = () => { document.getElementById('main-menu-screen').classList.remove('hidden'); document.getElementById('main-menu-screen').classList.add('flex'); };
+            document.getElementById('btn-toggle-menu').onclick = () => {
+                renderDirectorAvailabilityStatusList();
+                document.getElementById('main-menu-screen').classList.remove('hidden');
+                document.getElementById('main-menu-screen').classList.add('flex');
+            };
+            document.getElementById('btn-header-avatar').onclick = () => {
+                renderDirectorAvailabilityStatusList();
+                document.getElementById('main-menu-screen').classList.remove('hidden');
+                document.getElementById('main-menu-screen').classList.add('flex');
+            };
             document.getElementById('btn-accept-menu').onclick = e => confirmGreenAndReturnHome(e.currentTarget, 'main-menu-screen');
 
             document.getElementById('menu-select-musician').onchange = e => {
@@ -1639,34 +1771,9 @@
                 inp.value = ''; syncMusicianSelectors(); await CloudRelay.pushDirectorState(currentRoomId, state); showToast(`✓ ${name} agregado`);
             };
 
+            // Director: Enviar solicitud anaranjada "Marcar disponibilidad" a todo el grupo
             document.getElementById('btn-request-group-avail').onclick = async () => {
-                const nowTs = Date.now();
-                const actorSig = getCurrentActorSignature();
-                const alertEntry = {
-                    id: `al_${nowTs}_${Math.random().toString(36).slice(2, 6)}`,
-                    ts: nowTs,
-                    text: 'Marcar disponibilidad',
-                    type: 'availability',
-                    day: 0,
-                    color: 'orange',
-                    actor: actorSig
-                };
-                appendAlertToHistory(state, alertEntry);
-                acknowledgedAlertIds.add(alertEntry.id);
-                saveAlertsPersistence();
-
-                state.lastAlertTs = nowTs;
-                state.lastAlertMsg = alertEntry.text;
-                state.lastAlertType = 'availability';
-                state.lastAlertDay = 0;
-                state.lastAlertColor = 'orange';
-                state.lastAlertActor = actorSig;
-                localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
-
-                document.getElementById('main-menu-screen').classList.add('hidden');
-                updateResponsiveScale();
-                const ok = await CloudRelay.pushDirectorState(currentRoomId, state);
-                if (ok) showToast('✓ Aviso anaranjado "Marcar disponibilidad" enviado');
+                await sendAvailabilityRequestAlert('');
             };
 
             document.getElementById('btn-availability').onclick = () => { renderAvailabilityModal(); const am = document.getElementById('availability-modal'); am.classList.remove('hidden'); am.classList.add('flex'); };
@@ -1696,12 +1803,13 @@
                     isAdminUnlocked = true; document.getElementById('admin-pin-modal').classList.add('hidden');
                     document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('hidden'));
                     document.getElementById('admin-lock-icon').textContent = '🔓'; document.getElementById('admin-mode-label').textContent = 'Director Activo';
+                    renderDirectorAvailabilityStatusList();
                     renderCalendar(); showToast('🔓 Modo Director activado');
                 } else showToast('PIN incorrecto');
             };
 
-            document.getElementById('select-month').onchange = async e => { state.month = Number(e.target.value); state.customTitle = MONTH_NAMES[state.month]; state.days = buildRotationForMonth(state.year, state.month); document.getElementById('poster-title').textContent = state.customTitle; renderCalendar(); updateResponsiveScale(); await CloudRelay.pushDirectorState(currentRoomId, state); };
-            document.getElementById('select-year').onchange = async e => { state.year = Number(e.target.value); state.days = buildRotationForMonth(state.year, state.month); renderCalendar(); updateResponsiveScale(); await CloudRelay.pushDirectorState(currentRoomId, state); };
+            document.getElementById('select-month').onchange = async e => { state.month = Number(e.target.value); state.customTitle = MONTH_NAMES[state.month]; state.days = buildRotationForMonth(state.year, state.month); document.getElementById('poster-title').textContent = state.customTitle; renderCalendar(); renderDirectorAvailabilityStatusList(); updateResponsiveScale(); await CloudRelay.pushDirectorState(currentRoomId, state); };
+            document.getElementById('select-year').onchange = async e => { state.year = Number(e.target.value); state.days = buildRotationForMonth(state.year, state.month); renderCalendar(); renderDirectorAvailabilityStatusList(); updateResponsiveScale(); await CloudRelay.pushDirectorState(currentRoomId, state); };
 
             document.getElementById('input-rehearsal').onchange = () => toggleRehearsalTimeVisibility();
             document.getElementById('btn-add-voice-row').onclick = () => addVoiceSelect('');
@@ -1763,7 +1871,8 @@
                     type: 'day',
                     day: editingDaySaved,
                     color: alertColor,
-                    actor: actorSig
+                    actor: actorSig,
+                    targetMember: ''
                 };
                 appendAlertToHistory(state, alertEntry);
                 acknowledgedAlertIds.add(alertEntry.id);
@@ -1775,6 +1884,7 @@
                 state.lastAlertDay = editingDaySaved;
                 state.lastAlertColor = alertColor;
                 state.lastAlertActor = actorSig;
+                state.lastAlertTarget = '';
                 localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
 
                 document.getElementById('edit-modal').classList.add('hidden');
