@@ -7,9 +7,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Turno Worship">
-    <meta name="theme-color" content="#112545">
+    <meta name="theme-color" content="#07090E">
     <link rel="manifest" href="./manifest.json">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23112545'/%3E%3Ccircle cx='256' cy='256' r='186' fill='none' stroke='%23EAE9E4' stroke-width='22'/%3E%3Ccircle cx='256' cy='256' r='160' fill='none' stroke='%23EAE9E4' stroke-width='10'/%3E%3Ccircle cx='256' cy='256' r='54' fill='%23EAE9E4'/%3E%3Ctext x='256' y='262' fill='%23EF2B2D' font-family='Georgia, cursive' font-style='italic' font-weight='700' font-size='64' text-anchor='middle'%3ETurno%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%2307090E'/%3E%3Ccircle cx='256' cy='256' r='186' fill='none' stroke='%23EAE9E4' stroke-width='22'/%3E%3Ccircle cx='256' cy='256' r='160' fill='none' stroke='%23EAE9E4' stroke-width='10'/%3E%3Ccircle cx='256' cy='256' r='54' fill='%23EAE9E4'/%3E%3Ctext x='256' y='262' fill='%233B82F6' font-family='Georgia, cursive' font-style='italic' font-weight='700' font-size='64' text-anchor='middle'%3ETurno%3C/text%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,7 +17,7 @@
     <style>
         html, body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #111520;
+            background-color: #07090E;
             color: #F3F4F6;
             margin: 0;
             padding: 0;
@@ -28,9 +28,8 @@
         }
         body {
             background-image:
-                radial-gradient(circle at 80% 10%, rgba(47, 128, 237, 0.16) 0%, transparent 50%),
-                radial-gradient(circle at 15% 88%, rgba(79, 70, 229, 0.13) 0%, transparent 55%),
-                linear-gradient(165deg, #151A27 0%, #0E1015 55%, #121620 100%);
+                radial-gradient(circle at 50% 0%, rgba(30, 58, 138, 0.14) 0%, transparent 45%),
+                linear-gradient(180deg, #090C13 0%, #06080C 100%);
             background-size: cover;
             background-repeat: no-repeat;
             padding-top: env(safe-area-inset-top, 0px);
@@ -44,19 +43,67 @@
             position: relative;
             box-sizing: border-box;
         }
-        .poster-card-depth {
-            box-shadow: 0 10px 24px -4px rgba(0, 0, 0, 0.6), 0 4px 10px -2px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        .poster-free-depth {
-            box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-        }
-        .poster-legend-depth {
-            box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        .service-card-glass {
+            background: linear-gradient(180deg, rgba(20, 24, 34, 0.94) 0%, rgba(14, 17, 25, 0.96) 100%);
             border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
-        #poster-title { text-shadow: 0 4px 18px rgba(0, 0, 0, 0.65); letter-spacing: -0.02em; }
+        .free-day-glass {
+            background: rgba(16, 19, 27, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.055);
+        }
+        .empty-slot-glass {
+            background: rgba(12, 15, 22, 0.42);
+            border: 1px solid rgba(255, 255, 255, 0.035);
+        }
+        .legend-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(18, 22, 32, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 9999px;
+            padding: 4px 10px 4px 5px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #E5E7EB;
+            white-space: nowrap;
+        }
+        .role-circle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9999px;
+            min-width: 24px;
+            height: 24px;
+            padding: 0 4px;
+            font-weight: 800;
+            font-size: 10.5px;
+            line-height: 1;
+            color: #FFFFFF;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+        }
+        .day-badge-pill {
+            background: linear-gradient(135deg, #4F7DF3 0%, #3B66DF 100%);
+            color: #FFFFFF;
+            font-weight: 800;
+            font-size: 14px;
+            padding: 3px 11px;
+            border-radius: 8px;
+            letter-spacing: 0.02em;
+            box-shadow: 0 2px 8px rgba(59, 102, 223, 0.35);
+        }
+        .nueva-badge-pill {
+            background: linear-gradient(90deg, #47C1BF 0%, #6A82FB 50%, #FC5C7D 100%);
+            color: #FFFFFF;
+            font-weight: 800;
+            font-size: 10.5px;
+            padding: 3px 10px;
+            border-radius: 9999px;
+            letter-spacing: 0.04em;
+            box-shadow: 0 2px 10px rgba(106, 130, 251, 0.35);
+        }
         .calendar-grid {
             display: grid;
             grid-template-columns: 2.55fr 0.40fr 0.40fr 0.40fr 2.35fr 0.40fr 0.40fr;
@@ -64,41 +111,27 @@
         }
         .day-card-interactive {
             cursor: pointer;
-            transition: transform 0.2s ease, filter 0.2s ease;
+            transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
             -webkit-tap-highlight-color: transparent;
             user-select: none;
         }
-        .day-card-interactive:active { transform: scale(0.95); filter: brightness(0.95); }
-        .role-badge {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 9999px;
-            min-width: 28px;
-            height: 24px;
-            padding: 0 5px;
-            font-weight: 800;
-            font-size: 11px;
-            line-height: 24px;
-            text-align: center;
-            flex-shrink: 0;
-        }
+        .day-card-interactive:active { transform: scale(0.97); }
     </style>
 </head>
 <body class="flex flex-col">
 
     <!-- MENÚ PRINCIPAL -->
-    <div id="main-menu-screen" class="fixed inset-0 z-40 hidden flex-col bg-[#0E1015] overflow-y-auto">
+    <div id="main-menu-screen" class="fixed inset-0 z-40 hidden flex-col bg-[#07090E] overflow-y-auto">
         <div class="max-w-lg mx-auto w-full flex-1 flex flex-col justify-between px-5 pb-6 pt-12 sm:p-6 gap-5">
             <div class="space-y-4">
                 <div class="flex items-center justify-between pt-2">
                     <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2F80ED] to-[#1D5EC4] flex items-center justify-center text-white font-bold text-lg shadow-lg">♪</div>
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#3B66DF] to-[#1D4ED8] flex items-center justify-center text-white font-bold text-lg shadow-lg">♪</div>
                         <div>
                             <div class="flex items-center gap-2">
                                 <span class="text-base font-extrabold text-white tracking-tight">Turno Worship</span>
-                                <span id="sync-badge" class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#2F80ED]/15 text-[#60A5FA] border border-[#2F80ED]/30">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-[#2F80ED]"></span>Sincronizando
+                                <span id="sync-badge" class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#3B66DF]/15 text-[#93C5FD] border border-[#3B66DF]/30">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-[#3B66DF]"></span>Sincronizando
                                 </span>
                             </div>
                             <p class="text-[11px] text-[#8E95A5]">Menú principal del equipo</p>
@@ -107,53 +140,53 @@
                 </div>
 
                 <!-- ¿Quién eres? + Foto -->
-                <div class="bg-[#161922] border border-white/[0.08] rounded-2xl p-4 space-y-3 shadow-lg">
+                <div class="bg-[#10131C] border border-white/[0.08] rounded-2xl p-4 space-y-3 shadow-lg">
                     <div class="flex items-center justify-between">
                         <label for="menu-select-musician" class="text-xs font-bold uppercase tracking-wider text-[#9CA3AF]">¿Quién eres?</label>
                         <span class="text-[11px] font-semibold text-emerald-400">✓ 1 nombre por celular</span>
                     </div>
                     <div class="flex items-center gap-3">
-                        <label for="input-profile-photo" class="relative w-14 h-14 rounded-full bg-[#0E1015] border-2 border-[#2F80ED]/60 flex items-center justify-center overflow-hidden shrink-0 cursor-pointer shadow-md">
+                        <label for="input-profile-photo" class="relative w-14 h-14 rounded-full bg-[#07090E] border-2 border-[#3B66DF]/70 flex items-center justify-center overflow-hidden shrink-0 cursor-pointer shadow-md">
                             <img id="menu-profile-avatar-img" src="" alt="Foto" class="w-full h-full object-cover hidden">
-                            <span id="menu-profile-avatar-initials" class="text-base font-extrabold text-[#60A5FA]">TW</span>
-                            <span class="absolute inset-x-0 bottom-0 bg-black/70 text-[9px] font-bold text-white text-center py-0.5">Foto</span>
+                            <span id="menu-profile-avatar-initials" class="text-base font-extrabold text-[#93C5FD]">TW</span>
+                            <span class="absolute inset-x-0 bottom-0 bg-black/75 text-[9px] font-bold text-white text-center py-0.5">Foto</span>
                         </label>
                         <input type="file" id="input-profile-photo" accept="image/*" class="hidden">
                         <div class="flex-1 min-w-0 space-y-1">
-                            <select id="menu-select-musician" class="w-full bg-[#0E1015] border border-white/15 focus:border-[#2F80ED] rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none cursor-pointer"></select>
+                            <select id="menu-select-musician" class="w-full bg-[#07090E] border border-white/15 focus:border-[#3B66DF] rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none cursor-pointer"></select>
                             <p class="text-[10.5px] text-[#8E95A5]">Selecciona tu nombre y sube tu foto.</p>
                         </div>
                     </div>
                     <div class="admin-only hidden pt-2.5 border-t border-white/[0.08] space-y-2">
                         <label class="block text-[11px] font-bold uppercase tracking-wider text-[#9CA3AF]">Agregar o quitar integrante (Director)</label>
                         <div class="flex gap-2">
-                            <input type="text" id="menu-input-new-musician" placeholder="Nombre del nuevo integrante..." class="flex-1 bg-[#0E1015] border border-white/15 rounded-xl px-3 py-2 text-xs font-semibold text-white">
-                            <button type="button" id="menu-btn-add-musician" class="bg-[#2F80ED] text-white text-xs font-extrabold px-3.5 py-2 rounded-xl cursor-pointer shrink-0">+ Agregar</button>
+                            <input type="text" id="menu-input-new-musician" placeholder="Nombre del nuevo integrante..." class="flex-1 bg-[#07090E] border border-white/15 rounded-xl px-3 py-2 text-xs font-semibold text-white">
+                            <button type="button" id="menu-btn-add-musician" class="bg-[#3B66DF] text-white text-xs font-extrabold px-3.5 py-2 rounded-xl cursor-pointer shrink-0">+ Agregar</button>
                         </div>
                         <div id="menu-admin-musicians-chips" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto pt-1"></div>
                     </div>
                 </div>
 
                 <!-- Disponibilidad -->
-                <button id="btn-availability" type="button" class="w-full flex items-center justify-between bg-[#161922] hover:bg-[#1E2330] text-white p-4 rounded-2xl border border-[#2F80ED]/40 shadow cursor-pointer">
+                <button id="btn-availability" type="button" class="w-full flex items-center justify-between bg-[#10131C] hover:bg-[#161B27] text-white p-4 rounded-2xl border border-[#3B66DF]/40 shadow cursor-pointer">
                     <div class="text-left">
                         <span class="block text-sm font-extrabold text-white">Marcar Disponibilidad</span>
                         <span class="block text-xs text-[#8E95A5]">Elige los jueves y domingos que puedes tocar</span>
                     </div>
-                    <span class="text-[#60A5FA] font-bold text-lg">›</span>
+                    <span class="text-[#93C5FD] font-bold text-lg">›</span>
                 </button>
 
                 <!-- Mes y Año (Director) -->
-                <div class="admin-only hidden bg-[#161922] border border-white/[0.08] rounded-2xl p-4 space-y-3">
+                <div class="admin-only hidden bg-[#10131C] border border-white/[0.08] rounded-2xl p-4 space-y-3">
                     <span class="block text-xs font-bold uppercase tracking-wider text-[#9CA3AF]">Mes y Año del Calendario</span>
                     <div class="grid grid-cols-2 gap-2">
-                        <select id="select-month" class="bg-[#0E1015] border border-white/10 text-sm font-bold text-white px-3 py-2.5 rounded-xl">
+                        <select id="select-month" class="bg-[#07090E] border border-white/10 text-sm font-bold text-white px-3 py-2.5 rounded-xl">
                             <option value="0">Enero</option><option value="1">Febrero</option><option value="2">Marzo</option>
                             <option value="3">Abril</option><option value="4">Mayo</option><option value="5">Junio</option>
                             <option value="6">Julio</option><option value="7">Agosto</option><option value="8">Septiembre</option>
                             <option value="9">Octubre</option><option value="10">Noviembre</option><option value="11">Diciembre</option>
                         </select>
-                        <select id="select-year" class="bg-[#0E1015] border border-white/10 text-sm font-bold text-white px-3 py-2.5 rounded-xl">
+                        <select id="select-year" class="bg-[#07090E] border border-white/10 text-sm font-bold text-white px-3 py-2.5 rounded-xl">
                             <option value="2025">2025</option><option value="2026" selected>2026</option>
                             <option value="2027">2027</option><option value="2028">2028</option>
                         </select>
@@ -163,26 +196,26 @@
 
             <div class="pt-1 pb-2 shrink-0 space-y-3">
                 <div class="grid grid-cols-2 gap-2.5">
-                    <button id="btn-library-alabanza" type="button" class="flex items-center justify-between bg-[#161922] text-xs font-bold p-3.5 rounded-2xl border border-amber-500/30 cursor-pointer">
+                    <button id="btn-library-alabanza" type="button" class="flex items-center justify-between bg-[#10131C] text-xs font-bold p-3.5 rounded-2xl border border-amber-500/30 cursor-pointer">
                         <span class="text-white font-extrabold">🔥 Alabanza</span>
                         <span id="count-alabanza-badge" class="bg-amber-500/20 text-amber-300 text-[11px] font-black px-2 py-0.5 rounded-full">0</span>
                     </button>
-                    <button id="btn-library-adoracion" type="button" class="flex items-center justify-between bg-[#161922] text-xs font-bold p-3.5 rounded-2xl border border-sky-500/30 cursor-pointer">
+                    <button id="btn-library-adoracion" type="button" class="flex items-center justify-between bg-[#10131C] text-xs font-bold p-3.5 rounded-2xl border border-sky-500/30 cursor-pointer">
                         <span class="text-white font-extrabold">🕊️ Adoración</span>
                         <span id="count-adoracion-badge" class="bg-sky-500/20 text-sky-300 text-[11px] font-black px-2 py-0.5 rounded-full">0</span>
                     </button>
-                    <button id="btn-share-team" type="button" class="flex items-center justify-center gap-2 bg-[#161922] text-[#D1D5DB] text-xs font-bold p-3.5 rounded-2xl border border-white/[0.08] cursor-pointer">👥 Equipo / Sala</button>
-                    <button id="btn-admin-mode" type="button" class="flex items-center justify-center gap-2 bg-[#161922] text-[#E5E7EB] text-xs font-bold p-3.5 rounded-2xl border border-white/[0.08] cursor-pointer">
+                    <button id="btn-share-team" type="button" class="flex items-center justify-center gap-2 bg-[#10131C] text-[#D1D5DB] text-xs font-bold p-3.5 rounded-2xl border border-white/[0.08] cursor-pointer">👥 Equipo / Sala</button>
+                    <button id="btn-admin-mode" type="button" class="flex items-center justify-center gap-2 bg-[#10131C] text-[#E5E7EB] text-xs font-bold p-3.5 rounded-2xl border border-white/[0.08] cursor-pointer">
                         <span id="admin-lock-icon">🔒</span><span id="admin-mode-label">Modo Director</span>
                     </button>
                 </div>
-                <button type="button" id="btn-accept-menu" class="w-full bg-[#2F80ED] hover:bg-[#3B8BF5] text-white text-base font-extrabold py-4 rounded-2xl shadow-xl cursor-pointer">Aceptar</button>
+                <button type="button" id="btn-accept-menu" class="w-full bg-[#3B66DF] hover:bg-[#4F7DF3] text-white text-base font-extrabold py-4 rounded-2xl shadow-xl cursor-pointer">Aceptar</button>
             </div>
         </div>
     </div>
 
     <!-- BANNER EN VIVO DE ACTUALIZACIÓN (CON APP ABIERTA) -->
-    <div id="live-alert-banner" class="hidden bg-[#171D2B]/95 border-b border-[#2F80ED]/50 text-white px-4 py-2.5 z-30 shadow-lg">
+    <div id="live-alert-banner" class="hidden bg-[#101420]/95 border-b border-[#3B66DF]/50 text-white px-4 py-2.5 z-30 shadow-lg">
         <div class="max-w-3xl mx-auto flex items-center justify-between gap-2 text-xs">
             <span id="live-alert-text" class="font-bold">♪ Nuevo cambio publicado en el rol</span>
             <button type="button" id="btn-close-live-banner" class="text-white/70 hover:text-white font-bold px-2 cursor-pointer">✕</button>
@@ -195,42 +228,64 @@
     <main id="main-workspace" class="flex-1 flex items-start justify-center p-0 w-full h-full overflow-visible">
         <div id="canvas-viewport" class="w-full h-full flex justify-center items-start overflow-visible">
             <div id="scale-wrapper" class="origin-top">
-                <div id="poster-canvas" class="px-3 pt-1 pb-2 flex flex-col justify-between">
+                <div id="poster-canvas" class="px-3.5 pt-2 pb-2.5 flex flex-col justify-between">
                     <div class="relative z-10">
-                        <div class="relative flex items-center justify-center mb-2 pt-0 min-h-[64px]">
-                            <button type="button" id="btn-header-avatar" class="absolute left-[12%] top-1/2 -translate-y-1/2 w-[60px] h-[60px] rounded-full bg-[#171C28] border-[3px] border-[#2F80ED]/80 flex items-center justify-center overflow-hidden shadow-xl cursor-pointer z-20">
-                                <img id="header-profile-avatar-img" src="" alt="Perfil" class="w-full h-full object-cover hidden">
-                                <span id="header-profile-avatar-initials" class="text-lg font-extrabold text-[#60A5FA]">TW</span>
+                        <!-- HEADER ESTILO PRO -->
+                        <div class="flex items-center justify-between mb-3 pt-1 px-1">
+                            <!-- Avatar con anillo degradado y punto verde -->
+                            <button type="button" id="btn-header-avatar" class="relative w-[56px] h-[56px] rounded-full p-[2.5px] bg-gradient-to-tr from-[#3B82F6] via-[#8B5CF6] to-[#EC4899] shadow-xl cursor-pointer shrink-0">
+                                <div class="w-full h-full rounded-full bg-[#111520] flex items-center justify-center overflow-hidden">
+                                    <img id="header-profile-avatar-img" src="" alt="Perfil" class="w-full h-full object-cover hidden">
+                                    <span id="header-profile-avatar-initials" class="text-base font-extrabold text-[#93C5FD]">TW</span>
+                                </div>
+                                <span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-[#07090E]"></span>
                             </button>
-                            <h2 id="poster-title" class="text-[40px] font-extrabold tracking-[-0.02em] text-white leading-none uppercase text-center px-28">DICIEMBRE</h2>
-                            <div class="absolute right-[10%] top-1/2 -translate-y-1/2 flex items-center gap-2 z-20">
-                                <button type="button" id="btn-open-team-chat" title="Chat rápido" class="w-12 h-12 rounded-2xl bg-[#171C28] text-[#60A5FA] border border-white/15 flex items-center justify-center shadow-lg cursor-pointer font-bold text-lg">💬</button>
-                                <button type="button" id="btn-toggle-menu" title="Menú" class="w-12 h-12 rounded-2xl bg-[#2F80ED] text-white border border-white/25 flex items-center justify-center shadow-lg cursor-pointer font-extrabold text-xl">☰</button>
+
+                            <!-- Cápsula central de Mes con flechas < > -->
+                            <div class="inline-flex items-center gap-4 bg-[#121621]/95 border border-white/10 rounded-full px-5 py-2 shadow-lg">
+                                <h2 id="poster-title" class="text-[22px] font-extrabold tracking-[0.04em] text-white leading-none uppercase">DICIEMBRE</h2>
+                                <div class="flex items-center gap-3 text-[#9CA3AF]">
+                                    <button type="button" id="btn-prev-month" title="Mes anterior" class="hover:text-white text-lg font-bold leading-none px-1 cursor-pointer">‹</button>
+                                    <button type="button" id="btn-next-month" title="Mes siguiente" class="hover:text-white text-lg font-bold leading-none px-1 cursor-pointer">›</button>
+                                </div>
+                            </div>
+
+                            <!-- Botones derechos: Chat y Ajustes/Menú -->
+                            <div class="flex items-center gap-2.5 shrink-0">
+                                <button type="button" id="btn-open-team-chat" title="Chat rápido" class="w-12 h-12 rounded-2xl bg-[#121621] hover:bg-[#191F2E] text-white border border-white/10 flex items-center justify-center shadow-lg cursor-pointer">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                                </button>
+                                <button type="button" id="btn-toggle-menu" title="Menú y Ajustes" class="w-12 h-12 rounded-2xl bg-[#121621] hover:bg-[#191F2E] text-white border border-white/10 flex items-center justify-center shadow-lg cursor-pointer">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                                </button>
                             </div>
                         </div>
 
-                        <div id="legend-bar" class="poster-legend-depth bg-[#171A21] text-[#E5E7EB] rounded-full py-1 px-2.5 flex items-center justify-center flex-wrap gap-1.5 text-[11px] font-bold mb-1.5">
-                            <span class="inline-flex items-center gap-1"><span class="role-badge" data-role-badge="D">D</span><span>Batería</span></span>•
-                            <span class="inline-flex items-center gap-1"><span class="role-badge" data-role-badge="K">K</span><span>Piano</span></span>•
-                            <span class="inline-flex items-center gap-1"><span class="role-badge" data-role-badge="B">B</span><span>Bajo</span></span>•
-                            <span class="inline-flex items-center gap-1"><span class="role-badge" data-role-badge="EG1">EG1</span><span>Guit. Eléc. 1</span></span>•
-                            <span class="inline-flex items-center gap-1"><span class="role-badge" data-role-badge="EG2">EG2</span><span>Guit. Eléc. 2</span></span>•
-                            <span class="inline-flex items-center gap-1"><span class="role-badge" data-role-badge="AG">AG</span><span>Guit. Acústica</span></span>•
-                            <span class="inline-flex items-center gap-1"><span class="role-badge" data-role-badge="V">V</span><span>Voces</span></span>•
-                            <span class="inline-flex items-center gap-1"><span class="role-badge" data-role-badge="S">S</span><span>Sonido</span></span>
+                        <!-- LEYENDA EN CÁPSULAS INDIVIDUALES -->
+                        <div id="legend-bar" class="flex items-center justify-center flex-wrap gap-1.5 mb-3">
+                            <span class="legend-pill"><span class="role-circle" data-role-badge="D">D</span><span>Batería</span></span>
+                            <span class="legend-pill"><span class="role-circle" data-role-badge="K">K</span><span>Piano</span></span>
+                            <span class="legend-pill"><span class="role-circle" data-role-badge="B">B</span><span>Bajo</span></span>
+                            <span class="legend-pill"><span class="role-circle" data-role-badge="EG1">EG1</span><span>Guit. Eléc. 1</span></span>
+                            <span class="legend-pill"><span class="role-circle" data-role-badge="EG2">EG2</span><span>Guit. Eléc. 2</span></span>
+                            <span class="legend-pill"><span class="role-circle" data-role-badge="AG">AG</span><span>Guit. Acústica</span></span>
+                            <span class="legend-pill"><span class="role-circle" data-role-badge="V">V</span><span>Voces</span></span>
+                            <span class="legend-pill"><span class="role-circle" data-role-badge="S">S</span><span>Sonido</span></span>
                         </div>
 
-                        <div id="days-header" class="calendar-grid text-center text-[#9CA3AF] font-extrabold text-[15px] tracking-wider mb-1.5">
-                            <div class="text-white text-[17px]">DOMINGO</div>
-                            <div class="text-[12px] opacity-75 self-center">L</div>
-                            <div class="text-[12px] opacity-75 self-center">M</div>
-                            <div class="text-[12px] opacity-75 self-center">M</div>
-                            <div class="text-white text-[17px]">JUEVES</div>
-                            <div class="text-[12px] opacity-75 self-center">V</div>
-                            <div class="text-[12px] opacity-75 self-center">S</div>
+                        <!-- ENCABEZADO DE DÍAS -->
+                        <div id="days-header" class="calendar-grid text-center text-[#9CA3AF] font-bold text-[14px] tracking-wider mb-2">
+                            <div class="text-white text-[15px] font-extrabold">DOMINGO</div>
+                            <div class="self-center">L</div>
+                            <div class="self-center">M</div>
+                            <div class="self-center">M</div>
+                            <div class="text-white text-[15px] font-extrabold">JUEVES</div>
+                            <div class="self-center">V</div>
+                            <div class="self-center">S</div>
                         </div>
                     </div>
-                    <div id="calendar-weeks" class="relative z-10 flex-1 flex flex-col gap-1.5"></div>
+
+                    <div id="calendar-weeks" class="relative z-10 flex-1 flex flex-col gap-2"></div>
                 </div>
             </div>
         </div>
@@ -238,102 +293,102 @@
 
     <!-- MODAL CHAT RÁPIDO -->
     <div id="team-chat-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
-        <div class="bg-[#14171F] border border-white/15 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col h-[84vh]">
-            <div class="bg-[#0E1015] px-5 py-4 border-b border-white/10 flex items-center justify-between shrink-0">
+        <div class="bg-[#10131C] border border-white/15 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col h-[84vh]">
+            <div class="bg-[#07090E] px-5 py-4 border-b border-white/10 flex items-center justify-between shrink-0">
                 <div>
                     <h3 class="text-base font-extrabold text-white">💬 Chat Rápido del Equipo</h3>
                     <p class="text-[11px] text-[#9CA3AF]">Envía avisos al instante al grupo</p>
                 </div>
                 <button id="btn-close-team-chat" type="button" class="w-8 h-8 rounded-lg bg-white/10 text-white flex items-center justify-center cursor-pointer">✕</button>
             </div>
-            <div class="px-4 py-2.5 bg-[#0E1015]/70 border-b border-white/[0.06] flex gap-1.5 overflow-x-auto shrink-0">
-                <button type="button" data-quick-msg="👋 ¡Ya llegué al ensayo!" class="quick-chat-chip whitespace-nowrap bg-[#1C222D] border border-white/10 text-xs font-bold text-white px-3 py-1.5 rounded-full cursor-pointer">👋 Ya llegué</button>
-                <button type="button" data-quick-msg="⏰ Ensayo hoy a las 7:00 PM" class="quick-chat-chip whitespace-nowrap bg-[#1C222D] border border-white/10 text-xs font-bold text-white px-3 py-1.5 rounded-full cursor-pointer">⏰ Ensayo 7:00 PM</button>
-                <button type="button" data-quick-msg="🎹 Revisen los tonos de las canciones" class="quick-chat-chip whitespace-nowrap bg-[#1C222D] border border-white/10 text-xs font-bold text-white px-3 py-1.5 rounded-full cursor-pointer">🎹 Revisen tonos</button>
-                <button type="button" data-quick-msg="🎧 Ya subí la secuencia / guía" class="quick-chat-chip whitespace-nowrap bg-[#1C222D] border border-white/10 text-xs font-bold text-white px-3 py-1.5 rounded-full cursor-pointer">🎧 Secuencia lista</button>
+            <div class="px-4 py-2.5 bg-[#07090E]/70 border-b border-white/[0.06] flex gap-1.5 overflow-x-auto shrink-0">
+                <button type="button" data-quick-msg="👋 ¡Ya llegué al ensayo!" class="quick-chat-chip whitespace-nowrap bg-[#181D2A] border border-white/10 text-xs font-bold text-white px-3 py-1.5 rounded-full cursor-pointer">👋 Ya llegué</button>
+                <button type="button" data-quick-msg="⏰ Ensayo hoy a las 7:00 PM" class="quick-chat-chip whitespace-nowrap bg-[#181D2A] border border-white/10 text-xs font-bold text-white px-3 py-1.5 rounded-full cursor-pointer">⏰ Ensayo 7:00 PM</button>
+                <button type="button" data-quick-msg="🎹 Revisen los tonos de las canciones" class="quick-chat-chip whitespace-nowrap bg-[#181D2A] border border-white/10 text-xs font-bold text-white px-3 py-1.5 rounded-full cursor-pointer">🎹 Revisen tonos</button>
+                <button type="button" data-quick-msg="🎧 Ya subí la secuencia / guía" class="quick-chat-chip whitespace-nowrap bg-[#181D2A] border border-white/10 text-xs font-bold text-white px-3 py-1.5 rounded-full cursor-pointer">🎧 Secuencia lista</button>
             </div>
             <div id="team-chat-messages" class="flex-1 p-4 space-y-2.5 overflow-y-auto"></div>
-            <form id="team-chat-form" class="p-3.5 bg-[#0E1015] border-t border-white/10 flex items-center gap-2 shrink-0">
-                <input type="text" id="input-team-chat-msg" placeholder="Escribe un aviso para el grupo..." class="flex-1 bg-[#161922] border border-white/15 rounded-2xl px-4 py-2.5 text-sm text-white">
-                <button type="submit" class="bg-[#2F80ED] text-white text-xs font-extrabold px-4 py-3 rounded-2xl cursor-pointer shrink-0">Enviar</button>
+            <form id="team-chat-form" class="p-3.5 bg-[#07090E] border-t border-white/10 flex items-center gap-2 shrink-0">
+                <input type="text" id="input-team-chat-msg" placeholder="Escribe un aviso para el grupo..." class="flex-1 bg-[#141824] border border-white/15 rounded-2xl px-4 py-2.5 text-sm text-white">
+                <button type="submit" class="bg-[#3B66DF] text-white text-xs font-extrabold px-4 py-3 rounded-2xl cursor-pointer shrink-0">Enviar</button>
             </form>
         </div>
     </div>
 
     <!-- MODAL PIN DIRECTOR -->
     <div id="admin-pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
-        <div class="bg-[#191919] border border-white/15 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden">
-            <div class="bg-[#121316] px-5 py-4 border-b border-white/10 flex items-center justify-between">
-                <h3 class="text-base font-extrabold text-[#ECDBBA]">Modo Director</h3>
+        <div class="bg-[#10131C] border border-white/15 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden">
+            <div class="bg-[#07090E] px-5 py-4 border-b border-white/10 flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-white">Modo Director</h3>
                 <button id="btn-close-pin-modal" class="w-8 h-8 rounded-lg bg-white/10 text-white cursor-pointer">✕</button>
             </div>
             <form id="admin-pin-form" class="p-5 space-y-4">
-                <input type="password" inputmode="numeric" id="input-admin-pin" placeholder="••••" class="w-full bg-[#121316] border border-white/15 rounded-xl px-4 py-2.5 text-center text-lg tracking-[0.3em] font-bold text-white">
-                <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-extrabold bg-[#C84B31] text-white cursor-pointer">Desbloquear</button>
+                <input type="password" inputmode="numeric" id="input-admin-pin" placeholder="••••" class="w-full bg-[#07090E] border border-white/15 rounded-xl px-4 py-2.5 text-center text-lg tracking-[0.3em] font-bold text-white">
+                <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-extrabold bg-[#3B66DF] text-white cursor-pointer">Desbloquear</button>
             </form>
         </div>
     </div>
 
     <!-- MODAL DISPONIBILIDAD -->
     <div id="availability-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
-        <div class="bg-[#191919] border border-white/15 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div class="bg-[#121316] px-5 py-4 border-b border-white/10 flex items-center justify-between">
-                <h3 id="avail-modal-title" class="text-lg font-extrabold text-[#ECDBBA]">Disponibilidad</h3>
+        <div class="bg-[#10131C] border border-white/15 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="bg-[#07090E] px-5 py-4 border-b border-white/10 flex items-center justify-between">
+                <h3 id="avail-modal-title" class="text-lg font-extrabold text-white">Disponibilidad</h3>
                 <button id="btn-close-avail-modal" class="w-8 h-8 rounded-lg bg-white/10 text-white cursor-pointer">✕</button>
             </div>
             <div class="p-5 space-y-4 overflow-y-auto flex-1">
-                <select id="select-musician-avail" class="w-full bg-[#121316] border border-white/15 rounded-xl px-3 py-2.5 text-sm font-bold text-white"></select>
-                <div class="grid grid-cols-7 gap-2 text-center text-xs font-extrabold text-[#9D9D9C]">
+                <select id="select-musician-avail" class="w-full bg-[#07090E] border border-white/15 rounded-xl px-3 py-2.5 text-sm font-bold text-white"></select>
+                <div class="grid grid-cols-7 gap-2 text-center text-xs font-extrabold text-[#9CA3AF]">
                     <div>DOM</div><div>LUN</div><div>MAR</div><div>MIÉ</div><div>JUE</div><div>VIE</div><div>SÁB</div>
                 </div>
                 <div id="avail-calendar-grid" class="grid grid-cols-7 gap-2"></div>
-                <button type="button" id="btn-accept-avail" class="w-full bg-[#2F80ED] text-white text-base font-extrabold py-3.5 rounded-2xl cursor-pointer">Aceptar</button>
+                <button type="button" id="btn-accept-avail" class="w-full bg-[#3B66DF] text-white text-base font-extrabold py-3.5 rounded-2xl cursor-pointer">Aceptar</button>
             </div>
         </div>
     </div>
 
     <!-- MODAL EDICIÓN DE DÍA -->
     <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
-        <div class="bg-[#191919] border border-white/15 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div class="bg-[#121316] px-5 py-4 border-b border-white/10 flex items-center justify-between">
-                <h3 id="modal-day-title" class="text-lg font-extrabold text-[#ECDBBA]">Editar Servicio</h3>
+        <div class="bg-[#10131C] border border-white/15 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="bg-[#07090E] px-5 py-4 border-b border-white/10 flex items-center justify-between">
+                <h3 id="modal-day-title" class="text-lg font-extrabold text-white">Editar Servicio</h3>
                 <button id="btn-close-modal" type="button" class="w-8 h-8 rounded-lg bg-white/10 text-white cursor-pointer">✕</button>
             </div>
             <form id="edit-form" class="p-5 space-y-4 overflow-y-auto flex-1">
-                <label class="flex items-center justify-between bg-[#121316] px-4 py-3 rounded-xl border border-white/10">
+                <label class="flex items-center justify-between bg-[#07090E] px-4 py-3 rounded-xl border border-white/10">
                     <span class="text-sm font-bold text-white">Día con Servicio Activo</span>
                     <input type="checkbox" id="input-active" class="w-5 h-5" checked>
                 </label>
-                <div class="bg-[#121316] p-3 rounded-xl border border-white/10 text-xs space-y-1">
-                    <span class="font-bold text-[#ECDBBA] block">Disponibilidad Reportada:</span>
+                <div class="bg-[#07090E] p-3 rounded-xl border border-white/10 text-xs space-y-1">
+                    <span class="font-bold text-[#93C5FD] block">Disponibilidad Reportada:</span>
                     <div id="modal-day-avail-content"></div>
                 </div>
                 <div class="grid grid-cols-2 gap-2.5">
-                    <div><label class="block text-[11px] font-bold text-[#9D9D9C] mb-1">D • Batería</label><select id="input-D" class="w-full bg-[#121316] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white"></select></div>
-                    <div><label class="block text-[11px] font-bold text-[#9D9D9C] mb-1">K • Piano</label><select id="input-K" class="w-full bg-[#121316] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white"></select></div>
-                    <div><label class="block text-[11px] font-bold text-[#9D9D9C] mb-1">B • Bajo</label><select id="input-B" class="w-full bg-[#121316] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white"></select></div>
-                    <div><label class="block text-[11px] font-bold text-[#9D9D9C] mb-1">EG1 • Guit. Eléctrica 1</label><select id="input-EG1" class="w-full bg-[#121316] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white"></select></div>
-                    <div><label class="block text-[11px] font-bold text-[#9D9D9C] mb-1">EG2 • Guit. Eléctrica 2</label><select id="input-EG2" class="w-full bg-[#121316] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white"></select></div>
-                    <div><label class="block text-[11px] font-bold text-[#9D9D9C] mb-1">AG • Guit. Acústica</label><select id="input-AG" class="w-full bg-[#121316] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white"></select></div>
-                    <div><label class="block text-[11px] font-bold text-[#9D9D9C] mb-1">S • Sonido</label><select id="input-S" class="w-full bg-[#121316] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white"></select></div>
+                    <div><label class="block text-[11px] font-bold text-[#9CA3AF] mb-1">D • Batería</label><select id="input-D" class="w-full bg-[#07090E] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white"></select></div>
+                    <div><label class="block text-[11px] font-bold text-[#9CA3AF] mb-1">K • Piano</label><select id="input-K" class="w-full bg-[#07090E] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white"></select></div>
+                    <div><label class="block text-[11px] font-bold text-[#9CA3AF] mb-1">B • Bajo</label><select id="input-B" class="w-full bg-[#07090E] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white"></select></div>
+                    <div><label class="block text-[11px] font-bold text-[#9CA3AF] mb-1">EG1 • Guit. Eléctrica 1</label><select id="input-EG1" class="w-full bg-[#07090E] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white"></select></div>
+                    <div><label class="block text-[11px] font-bold text-[#9CA3AF] mb-1">EG2 • Guit. Eléctrica 2</label><select id="input-EG2" class="w-full bg-[#07090E] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white"></select></div>
+                    <div><label class="block text-[11px] font-bold text-[#9CA3AF] mb-1">AG • Guit. Acústica</label><select id="input-AG" class="w-full bg-[#07090E] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white"></select></div>
+                    <div><label class="block text-[11px] font-bold text-[#9CA3AF] mb-1">S • Sonido</label><select id="input-S" class="w-full bg-[#07090E] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white"></select></div>
                     <div class="col-span-2 space-y-2">
                         <div class="flex items-center justify-between">
-                            <label class="block text-[11px] font-bold text-[#9D9D9C]">V • Voces</label>
-                            <button type="button" id="btn-add-voice-row" class="bg-[#2F80ED]/20 text-[#93C5FD] text-[11px] font-extrabold px-2.5 py-1 rounded-lg cursor-pointer">+ Voz</button>
+                            <label class="block text-[11px] font-bold text-[#9CA3AF]">V • Voces</label>
+                            <button type="button" id="btn-add-voice-row" class="bg-[#3B66DF]/20 text-[#93C5FD] text-[11px] font-extrabold px-2.5 py-1 rounded-lg cursor-pointer">+ Voz</button>
                         </div>
                         <div id="edit-voices-list" class="grid grid-cols-2 gap-1.5"></div>
                     </div>
                 </div>
                 <div class="space-y-2 pt-2 border-t border-white/10">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold uppercase text-[#ECDBBA]">Canciones</span>
-                        <button type="button" id="btn-add-song-row" class="bg-[#2F80ED] text-white text-[11px] font-extrabold px-2.5 py-1 rounded-lg cursor-pointer">+ Canción</button>
+                        <span class="text-xs font-bold uppercase text-[#93C5FD]">Canciones</span>
+                        <button type="button" id="btn-add-song-row" class="bg-[#3B66DF] text-white text-[11px] font-extrabold px-2.5 py-1 rounded-lg cursor-pointer">+ Canción</button>
                     </div>
                     <div id="edit-songs-list" class="space-y-2"></div>
                 </div>
                 <div class="flex justify-end gap-2 pt-3 border-t border-white/10">
                     <button type="button" id="btn-cancel-modal" class="px-4 py-2 rounded-xl text-xs font-bold bg-white/10 text-white cursor-pointer">Cancelar</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-[#2F80ED] text-white cursor-pointer">Guardar y Notificar</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-[#3B66DF] text-white cursor-pointer">Guardar y Notificar</button>
                 </div>
             </form>
         </div>
@@ -341,15 +396,15 @@
 
     <!-- MODAL VISTA DE SERVICIO -->
     <div id="view-setlist-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
-        <div class="bg-[#14171F] border border-white/15 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
-            <div class="bg-[#0E1015] px-5 py-4 border-b border-white/10 flex items-center justify-between">
+        <div class="bg-[#10131C] border border-white/15 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="bg-[#07090E] px-5 py-4 border-b border-white/10 flex items-center justify-between">
                 <h3 id="view-day-title" class="text-base font-extrabold text-white">Servicio</h3>
                 <button id="btn-close-view-modal" type="button" class="w-8 h-8 rounded-lg bg-white/10 text-white cursor-pointer">✕</button>
             </div>
             <div class="p-5 space-y-4 overflow-y-auto flex-1">
                 <div>
                     <span class="block text-xs font-bold uppercase text-[#9CA3AF] mb-2">Equipo del Día</span>
-                    <div id="view-team-list" class="bg-[#0E1015] p-3.5 rounded-xl border border-white/10 space-y-1.5 text-sm"></div>
+                    <div id="view-team-list" class="bg-[#07090E] p-3.5 rounded-xl border border-white/10 space-y-1.5 text-sm"></div>
                 </div>
                 <div>
                     <span class="block text-xs font-bold uppercase text-[#9CA3AF] mb-2">Canciones</span>
@@ -361,15 +416,15 @@
 
     <!-- MODAL EQUIPO / SALA -->
     <div id="team-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
-        <div class="bg-[#14171F] border border-white/15 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
-            <div class="bg-[#0E1015] px-5 py-4 border-b border-white/10 flex items-center justify-between">
+        <div class="bg-[#10131C] border border-white/15 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="bg-[#07090E] px-5 py-4 border-b border-white/10 flex items-center justify-between">
                 <h3 class="text-base font-extrabold text-white">Equipo y Sala en Vivo</h3>
                 <button id="btn-close-team-modal" type="button" class="w-8 h-8 rounded-lg bg-white/10 text-white cursor-pointer">✕</button>
             </div>
             <div class="p-5 space-y-4">
                 <div class="flex gap-2">
-                    <input type="text" id="input-room-code" value="equipo-alabanza" class="flex-1 bg-[#0E1015] border border-white/15 rounded-xl px-3.5 py-2 text-sm font-bold text-white">
-                    <button type="button" id="btn-join-room" class="bg-[#2F80ED] text-white text-xs font-extrabold px-4 py-2 rounded-xl cursor-pointer">Conectar</button>
+                    <input type="text" id="input-room-code" value="equipo-alabanza" class="flex-1 bg-[#07090E] border border-white/15 rounded-xl px-3.5 py-2 text-sm font-bold text-white">
+                    <button type="button" id="btn-join-room" class="bg-[#3B66DF] text-white text-xs font-extrabold px-4 py-2 rounded-xl cursor-pointer">Conectar</button>
                 </div>
                 <button type="button" id="btn-copy-room-link" class="w-full bg-white/10 text-white text-xs font-extrabold py-3 rounded-xl cursor-pointer">Copiar Enlace para el Equipo</button>
             </div>
@@ -378,17 +433,17 @@
 
     <!-- MODAL BIBLIOTECA A-Z -->
     <div id="library-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
-        <div class="bg-[#14171F] border border-white/15 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
-            <div class="bg-[#0E1015] px-5 py-4 border-b border-white/10 flex items-center justify-between">
+        <div class="bg-[#10131C] border border-white/15 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="bg-[#07090E] px-5 py-4 border-b border-white/10 flex items-center justify-between">
                 <h3 id="library-modal-title" class="text-base font-extrabold text-white">Repertorio (A–Z)</h3>
                 <button id="btn-close-library-modal" type="button" class="w-8 h-8 rounded-lg bg-white/10 text-white cursor-pointer">✕</button>
             </div>
             <div class="p-4 border-b border-white/10">
-                <input type="text" id="input-search-library" placeholder="Buscar canción..." class="w-full bg-[#0E1015] border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white">
+                <input type="text" id="input-search-library" placeholder="Buscar canción..." class="w-full bg-[#07090E] border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white">
             </div>
             <div id="library-list-container" class="p-4 space-y-2.5 overflow-y-auto flex-1"></div>
             <div class="p-4 border-t border-white/10">
-                <button type="button" id="btn-accept-library" class="w-full bg-[#2F80ED] text-white text-sm font-extrabold py-3 rounded-xl cursor-pointer">Aceptar</button>
+                <button type="button" id="btn-accept-library" class="w-full bg-[#3B66DF] text-white text-sm font-extrabold py-3 rounded-xl cursor-pointer">Aceptar</button>
             </div>
         </div>
     </div>
@@ -396,16 +451,24 @@
     <script>
         const MONTH_NAMES = ["ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO","JULIO","AGOSTO","SEPTIEMBRE","OCTUBRE","NOVIEMBRE","DICIEMBRE"];
         const DAY_SHORT_NAMES = ["DOM","LUN","MAR","MIÉ","JUE","VIE","SÁB"];
-        const ROLE_COLORS = { D: '#2B5B84', K: '#2E8B57', B: '#6A5ACD', EG1: '#D97724', EG2: '#B45309', AG: '#D9A420', V: '#C0392B', S: '#1B3A2B' };
-        const CARD_COLORS = { terracotta: '#1E3A5F', olive: '#1C222D', ochre: '#2D325A' };
+        const ROLE_COLORS = {
+            D: '#3B82F6',
+            K: '#22C55E',
+            B: '#7C3AED',
+            EG1: '#D97706',
+            EG2: '#EA580C',
+            AG: '#EAB308',
+            V: '#EF4444',
+            S: '#10B981'
+        };
         const DEFAULT_MUSICIANS = ["David","Anuhar","Alexis","Samuel","Matt","Lewis","Geovana","Cami","Miza","Ivan","Beth","Julio","Braulio","Liz"];
         const CHROMATIC_KEYS = ["Original","C","C# / Db","D","D# / Eb","E","F","F# / Gb","G","G# / Ab","A","A# / Bb","B"];
 
         const now = new Date();
         let state = {
             year: now.getFullYear(), month: now.getMonth(), customTitle: MONTH_NAMES[now.getMonth()],
-            days: {}, roleColors: { ...ROLE_COLORS }, cardColors: { ...CARD_COLORS },
-            design: { freeDayBg: '#EFECE1' }, musicians: [...DEFAULT_MUSICIANS],
+            days: {}, roleColors: { ...ROLE_COLORS },
+            musicians: [...DEFAULT_MUSICIANS],
             availability: {}, adminPin: '1234', songLibrary: {}, profilePhotos: {}, chatMessages: [],
             lastAlertTs: 0, lastAlertMsg: ''
         };
@@ -469,8 +532,6 @@
                     customTitle: st.customTitle,
                     days: st.days || {},
                     roleColors: st.roleColors || ROLE_COLORS,
-                    cardColors: st.cardColors || CARD_COLORS,
-                    design: st.design || { freeDayBg: '#EFECE1' },
                     musicians: st.musicians || DEFAULT_MUSICIANS,
                     adminPin: st.adminPin || '1234',
                     songLibrary: st.songLibrary || {},
@@ -528,24 +589,17 @@
             const c = document.getElementById('toast-container');
             if (!c) return;
             const t = document.createElement('div');
-            t.className = 'bg-[#171A21]/95 border border-[#2F80ED]/40 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xl';
+            t.className = 'bg-[#121621]/95 border border-[#3B66DF]/50 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-2xl';
             t.textContent = msg;
             c.appendChild(t);
             setTimeout(() => t.remove(), 3500);
-        }
-
-        function getContrastTextColor(hex) {
-            const clean = (hex || '#1E3A5F').replace('#', '');
-            if (clean.length !== 6) return '#FFFFFF';
-            const r = parseInt(clean.slice(0, 2), 16), g = parseInt(clean.slice(2, 4), 16), b = parseInt(clean.slice(4, 6), 16);
-            return ((r * 299 + g * 587 + b * 114) / 1000) >= 150 ? '#14171F' : '#FFFFFF';
         }
 
         function buildRotationForMonth(year, month) {
             const total = new Date(year, month + 1, 0).getDate(), res = {};
             for (let d = 1; d <= total; d++) {
                 const dow = new Date(year, month, d).getDay();
-                if (dow === 0 || dow === 4) res[d] = { active: true, color: dow === 0 ? 'terracotta' : 'olive', D: '', K: '', B: '', EG1: '', EG2: '', AG: '', V: '', S: '', songs: [] };
+                if (dow === 0 || dow === 4) res[d] = { active: true, D: '', K: '', B: '', EG1: '', EG2: '', AG: '', V: '', S: '', songs: [] };
             }
             return res;
         }
@@ -558,7 +612,7 @@
             box.innerHTML = msgs.map(m => {
                 const isMine = selectedMusicianForAvail && m.sender === selectedMusicianForAvail;
                 const timeStr = m.ts ? new Date(m.ts).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }) : '';
-                return `<div class="flex flex-col ${isMine ? 'items-end' : 'items-start'}"><span class="text-[10px] font-bold text-[#9CA3AF] mb-0.5 px-1">${m.sender || 'Equipo'} • ${timeStr}</span><div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl text-xs font-semibold ${isMine ? 'bg-[#2F80ED] text-white' : 'bg-[#1C222D] text-white border border-white/10'}">${m.text}</div></div>`;
+                return `<div class="flex flex-col ${isMine ? 'items-end' : 'items-start'}"><span class="text-[10px] font-bold text-[#9CA3AF] mb-0.5 px-1">${m.sender || 'Equipo'} • ${timeStr}</span><div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl text-xs font-semibold ${isMine ? 'bg-[#3B66DF] text-white' : 'bg-[#181D2A] text-white border border-white/10'}">${m.text}</div></div>`;
             }).join('');
             box.scrollTop = box.scrollHeight;
         }
@@ -575,13 +629,18 @@
             showToast('✓ Mensaje enviado al equipo');
         }
 
+        function renderRoleItem(rk, val) {
+            if (!val) return '';
+            const bg = ROLE_COLORS[rk] || '#3B66DF';
+            return `<div class="flex items-center gap-2 min-w-0"><span class="role-circle" style="background-color:${bg};">${rk}</span><span class="text-[14.5px] font-bold text-[#F3F4F6] truncate">${val}</span></div>`;
+        }
+
         function renderCalendar() {
             const weeksContainer = document.getElementById('calendar-weeks');
             if (!weeksContainer) return;
             weeksContainer.innerHTML = '';
             const totalDays = new Date(state.year, state.month + 1, 0).getDate();
             const firstDow = new Date(state.year, state.month, 1).getDay();
-            const freeDayBg = state.design?.freeDayBg || '#EFECE1';
             const cells = [];
             for (let i = 0; i < firstDow; i++) cells.push(null);
             for (let d = 1; d <= totalDays; d++) cells.push(d);
@@ -593,34 +652,56 @@
                 for (let c = 0; c < 7; c++) {
                     const dayNum = cells[w * 7 + c];
                     const cell = document.createElement('div');
-                    if (dayNum === null) { cell.className = 'rounded-2xl bg-white/[0.025] border border-white/[0.04]'; row.appendChild(cell); continue; }
+                    if (dayNum === null) {
+                        cell.className = 'empty-slot-glass rounded-2xl';
+                        row.appendChild(cell);
+                        continue;
+                    }
                     const svc = state.days?.[dayNum];
                     const isActive = !!(svc && svc.active);
                     if (!isActive) {
-                        cell.className = 'day-card-interactive poster-free-depth rounded-xl py-2 px-0.5 flex flex-col items-center justify-start';
-                        cell.style.backgroundColor = freeDayBg;
-                        cell.style.color = getContrastTextColor(freeDayBg);
-                        cell.innerHTML = `<span class="text-[13px] font-extrabold leading-none mt-0.5">${dayNum}</span>`;
+                        cell.className = 'day-card-interactive free-day-glass rounded-xl py-2.5 px-0.5 flex flex-col items-center justify-start';
+                        cell.innerHTML = `<span class="text-[13px] font-semibold text-[#6B7280] leading-none mt-0.5">${dayNum}</span>`;
                     } else {
-                        const cardBg = state.cardColors?.[svc.color || 'terracotta'] || '#1E3A5F';
-                        const cardText = getContrastTextColor(cardBg);
                         const songs = Array.isArray(svc.songs) ? svc.songs : [];
-                        const rowsHtml = ['D', 'K', 'B', 'EG1', 'EG2', 'AG', 'V', 'S'].map(rk => {
-                            const val = (rk === 'EG1' ? (svc.EG1 ?? svc.EG ?? '') : (svc[rk] || '')).trim();
-                            if (!val) return '';
-                            const badgeBg = state.roleColors?.[rk] || '#2F80ED';
-                            return `<div class="flex items-center gap-2 leading-snug"><span class="role-badge" style="background-color:${badgeBg};color:${getContrastTextColor(badgeBg)};">${rk}</span><span class="text-[15.5px] font-extrabold tracking-tight break-words min-w-0 flex-1" style="color:${cardText};">${val}</span></div>`;
-                        }).join('');
+                        const hasNew = songs.some(s => s.isNew);
+                        const dayStr = String(dayNum).padStart(2, '0');
 
-                        cell.className = 'day-card-interactive poster-card-depth rounded-2xl px-2.5 py-2 flex flex-col justify-between gap-1';
-                        cell.style.backgroundColor = cardBg;
-                        cell.style.color = cardText;
+                        const valD = (svc.D || '').trim();
+                        const valK = (svc.K || '').trim();
+                        const valB = (svc.B || '').trim();
+                        const valEG1 = (svc.EG1 ?? svc.EG ?? '').trim();
+                        const valEG2 = (svc.EG2 || '').trim();
+                        const valAG = (svc.AG || '').trim();
+                        const valV = (svc.V || '').trim();
+                        const valS = (svc.S || '').trim();
+
+                        // Pares en 2 columnas como en el diseño de referencia
+                        const pair1 = (valD || valK) ? `<div class="grid grid-cols-2 gap-1.5">${renderRoleItem('D', valD)}${renderRoleItem('K', valK)}</div>` : '';
+                        const rightGuitar = valEG1 ? renderRoleItem('EG1', valEG1) : (valAG ? renderRoleItem('AG', valAG) : '');
+                        const pair2 = (valB || rightGuitar) ? `<div class="grid grid-cols-2 gap-1.5">${renderRoleItem('B', valB)}${rightGuitar}</div>` : '';
+                        const extraEG2 = valEG2 ? `<div>${renderRoleItem('EG2', valEG2)}</div>` : '';
+                        const extraAG = (valEG1 && valAG) ? `<div>${renderRoleItem('AG', valAG)}</div>` : '';
+                        const rowV = valV ? `<div class="flex items-center gap-2 min-w-0"><span class="role-circle" style="background-color:${ROLE_COLORS.V};">V</span><span class="text-[14px] font-bold text-[#F3F4F6] leading-tight break-words min-w-0 flex-1">${valV}</span></div>` : '';
+                        const rowS = valS ? `<div>${renderRoleItem('S', valS)}</div>` : '';
+
+                        cell.className = 'day-card-interactive service-card-glass rounded-2xl px-3 py-2.5 flex flex-col justify-between gap-1.5';
                         cell.innerHTML = `
-                            <div class="flex items-center justify-between gap-1 pb-0.5 border-b border-white/10">
-                                <span class="inline-flex items-center justify-center min-w-[26px] h-[23px] px-2 rounded-lg text-[14px] font-black bg-black/35 text-white">${dayNum}</span>
-                                <div class="flex items-center gap-1">${songs.some(s => s.isNew) ? '<span class="bg-red-600 text-white text-[10px] font-black px-1.5 py-0.5 rounded">NUEVA</span>' : ''}${songs.length ? `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-white/15">♪${songs.length}</span>` : ''}</div>
+                            <div class="flex items-center justify-between gap-1 mb-0.5">
+                                <span class="day-badge-pill">${dayStr}</span>
+                                <div class="flex items-center gap-1.5">
+                                    ${hasNew ? '<span class="nueva-badge-pill">NUEVA</span>' : ''}
+                                    ${songs.length ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/[0.08] text-[#9CA3AF]">♪${songs.length}</span>` : ''}
+                                </div>
                             </div>
-                            <div class="flex-1 flex flex-col justify-center gap-1 my-0.5">${rowsHtml}</div>
+                            <div class="flex-1 flex flex-col justify-center gap-1.5">
+                                ${pair1}
+                                ${pair2}
+                                ${extraEG2}
+                                ${extraAG}
+                                ${rowV}
+                                ${rowS}
+                            </div>
                         `;
                     }
                     cell.onclick = () => {
@@ -638,11 +719,11 @@
             const wrapper = document.getElementById('scale-wrapper'), poster = document.getElementById('poster-canvas');
             if (!wrapper || !poster) return;
             const fullW = document.documentElement.clientWidth || window.innerWidth;
-            const fullH = (document.documentElement.clientHeight || window.innerHeight) - 56;
+            const fullH = (document.documentElement.clientHeight || window.innerHeight) - 16;
             poster.style.height = 'auto'; poster.style.width = '720px';
             const naturalH = Math.max(980, poster.scrollHeight);
-            const scale = Math.min((fullW - 10) / 720, fullH / naturalH);
-            poster.style.width = `${Math.max(720, Math.round((fullW - 10) / scale))}px`;
+            const scale = Math.min((fullW - 8) / 720, fullH / naturalH);
+            poster.style.width = `${Math.max(720, Math.round((fullW - 8) / scale))}px`;
             poster.style.height = `${Math.round(fullH / scale)}px`;
             wrapper.style.transformOrigin = 'top center';
             wrapper.style.transform = `scale(${scale})`;
@@ -666,7 +747,7 @@
                 box.innerHTML = '';
                 list.forEach(m => {
                     const chip = document.createElement('span');
-                    chip.className = 'inline-flex items-center gap-1.5 bg-[#0E1015] border border-white/15 px-2.5 py-1 rounded-lg text-xs font-bold text-white';
+                    chip.className = 'inline-flex items-center gap-1.5 bg-[#07090E] border border-white/15 px-2.5 py-1 rounded-lg text-xs font-bold text-white';
                     chip.innerHTML = `<span>${m}</span><button type="button" class="text-rose-400 font-extrabold cursor-pointer">✕</button>`;
                     chip.querySelector('button').onclick = async () => {
                         state.musicians = state.musicians.filter(x => x !== m);
@@ -693,7 +774,7 @@
                 if (dow !== 0 && dow !== 4) { btn.disabled = true; btn.className = 'h-11 rounded-xl bg-white/[0.02] text-[#4B5563] text-xs font-bold opacity-45'; btn.textContent = String(d); grid.appendChild(btn); continue; }
                 const key = `${state.year}-${state.month}-${d}`;
                 const st = selectedMusicianForAvail ? state.availability?.[selectedMusicianForAvail]?.[key] : null;
-                btn.className = `h-11 rounded-xl border text-xs font-extrabold flex flex-col items-center justify-center cursor-pointer ${st === 'yes' ? 'bg-emerald-600 border-emerald-400 text-white' : st === 'no' ? 'bg-rose-600 border-rose-400 text-white' : 'bg-[#191919] border-white/15 text-white'}`;
+                btn.className = `h-11 rounded-xl border text-xs font-extrabold flex flex-col items-center justify-center cursor-pointer ${st === 'yes' ? 'bg-emerald-600 border-emerald-400 text-white' : st === 'no' ? 'bg-rose-600 border-rose-400 text-white' : 'bg-[#07090E] border-white/15 text-white'}`;
                 btn.innerHTML = `<span>${d}</span>${st === 'yes' ? '<span class="text-[10px]">✓</span>' : st === 'no' ? '<span class="text-[10px]">✕</span>' : ''}`;
                 btn.onclick = async () => {
                     if (!selectedMusicianForAvail) return showToast('Selecciona tu nombre primero');
@@ -711,7 +792,7 @@
 
         function openEditModal(dayNum) {
             currentEditingDay = dayNum;
-            const svc = state.days?.[dayNum] || { active: true, color: 'terracotta', songs: [] };
+            const svc = state.days?.[dayNum] || { active: true, songs: [] };
             document.getElementById('modal-day-title').textContent = `Editar ${DAY_SHORT_NAMES[new Date(state.year, state.month, dayNum).getDay()]} ${dayNum}`;
             document.getElementById('input-active').checked = !!svc.active;
             const key = `${state.year}-${state.month}-${dayNum}`;
@@ -734,7 +815,7 @@
         function addVoiceSelect(val = '') {
             const vBox = document.getElementById('edit-voices-list');
             const sel = document.createElement('select');
-            sel.className = 'voice-member-select bg-[#121316] border border-white/15 rounded-xl px-2 py-2 text-xs text-white';
+            sel.className = 'voice-member-select bg-[#07090E] border border-white/15 rounded-xl px-2 py-2 text-xs text-white';
             sel.innerHTML = `<option value="">— Voz —</option>` + (state.musicians || []).map(m => `<option value="${m}" ${m === val ? 'selected' : ''}>${m}</option>`).join('');
             vBox.appendChild(sel);
         }
@@ -742,13 +823,13 @@
         function addSongRow(song = {}) {
             const sBox = document.getElementById('edit-songs-list');
             const row = document.createElement('div');
-            row.className = 'song-edit-row bg-[#121316] border border-white/10 rounded-xl p-2.5 space-y-2';
+            row.className = 'song-edit-row bg-[#07090E] border border-white/10 rounded-xl p-2.5 space-y-2';
             row.innerHTML = `
-                <div class="flex gap-1.5"><input type="text" class="song-title-input flex-1 bg-[#191919] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white" placeholder="Canción..." value="${song.title || ''}"><button type="button" class="btn-del-song px-2 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold">✕</button></div>
+                <div class="flex gap-1.5"><input type="text" class="song-title-input flex-1 bg-[#10131C] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white" placeholder="Canción..." value="${song.title || ''}"><button type="button" class="btn-del-song px-2 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold">✕</button></div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                    <select class="song-singer-select bg-[#191919] border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white"><option value="">Cantante</option>${(state.musicians || []).map(m => `<option value="${m}" ${m === song.singer ? 'selected' : ''}>${m}</option>`).join('')}</select>
-                    <select class="song-key-select bg-[#191919] border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white"><option value="Pendiente">Pendiente</option>${CHROMATIC_KEYS.map(k => `<option value="${k}" ${k === song.key ? 'selected' : ''}>${k}</option>`).join('')}</select>
-                    <select class="song-cat-select bg-[#191919] border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white"><option value="alabanza" ${(song.category||'alabanza')==='alabanza'?'selected':''}>🔥 Alabanza</option><option value="adoracion" ${song.category==='adoracion'?'selected':''}>🕊️ Adoración</option></select>
+                    <select class="song-singer-select bg-[#10131C] border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white"><option value="">Cantante</option>${(state.musicians || []).map(m => `<option value="${m}" ${m === song.singer ? 'selected' : ''}>${m}</option>`).join('')}</select>
+                    <select class="song-key-select bg-[#10131C] border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white"><option value="Pendiente">Pendiente</option>${CHROMATIC_KEYS.map(k => `<option value="${k}" ${k === song.key ? 'selected' : ''}>${k}</option>`).join('')}</select>
+                    <select class="song-cat-select bg-[#10131C] border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white"><option value="alabanza" ${(song.category||'alabanza')==='alabanza'?'selected':''}>🔥 Alabanza</option><option value="adoracion" ${song.category==='adoracion'?'selected':''}>🕊️ Adoración</option></select>
                     <label class="flex items-center justify-center gap-1 text-[11px] font-bold text-rose-400"><input type="checkbox" class="song-new-check" ${song.isNew ? 'checked' : ''}> NUEVA</label>
                 </div>`;
             row.querySelector('.btn-del-song').onclick = () => row.remove();
@@ -765,9 +846,9 @@
             songsList.innerHTML = songs.length ? '' : '<p class="text-xs text-[#9CA3AF] text-center py-3">Sin canciones aún.</p>';
             songs.forEach((s, idx) => {
                 const card = document.createElement('div');
-                card.className = 'bg-[#0E1015] border border-white/10 rounded-xl p-3 space-y-2';
+                card.className = 'bg-[#07090E] border border-white/10 rounded-xl p-3 space-y-2';
                 const canPick = selectedMusicianForAvail && (!s.singer || s.singer.toLowerCase() === selectedMusicianForAvail.toLowerCase() || isAdminUnlocked);
-                card.innerHTML = `<div><div class="font-extrabold text-sm text-white">${idx + 1}. ${s.title}</div><div class="text-xs text-[#9CA3AF]">Canta: <strong class="text-white">${s.singer || 'Por definir'}</strong> • Tono: <strong class="text-emerald-400">${s.key || 'Pendiente'}</strong></div></div>${canPick ? `<div class="flex gap-2 pt-1"><select class="key-sel flex-1 bg-[#161922] border border-white/15 rounded-lg px-2 py-1 text-xs font-bold text-white">${CHROMATIC_KEYS.map(k => `<option value="${k}" ${s.key===k?'selected':''}>Tono: ${k}</option>`).join('')}</select><button type="button" class="btn-save-k bg-[#2F80ED] text-white text-xs font-extrabold px-3 py-1 rounded-lg cursor-pointer">Aceptar</button></div>` : ''}`;
+                card.innerHTML = `<div><div class="font-extrabold text-sm text-white">${idx + 1}. ${s.title}</div><div class="text-xs text-[#9CA3AF]">Canta: <strong class="text-white">${s.singer || 'Por definir'}</strong> • Tono: <strong class="text-emerald-400">${s.key || 'Pendiente'}</strong></div></div>${canPick ? `<div class="flex gap-2 pt-1"><select class="key-sel flex-1 bg-[#10131C] border border-white/15 rounded-lg px-2 py-1 text-xs font-bold text-white">${CHROMATIC_KEYS.map(k => `<option value="${k}" ${s.key===k?'selected':''}>Tono: ${k}</option>`).join('')}</select><button type="button" class="btn-save-k bg-[#3B66DF] text-white text-xs font-extrabold px-3 py-1 rounded-lg cursor-pointer">Aceptar</button></div>` : ''}`;
                 const btnK = card.querySelector('.btn-save-k');
                 if (btnK) btnK.onclick = async () => {
                     const chosen = card.querySelector('.key-sel').value; s.key = chosen; openSetlistViewModal(dayNum);
@@ -789,7 +870,24 @@
         function renderLibraryList(q = '') {
             const box = document.getElementById('library-list-container'), query = q.trim().toLowerCase();
             const entries = Object.values(state.songLibrary || {}).filter(e => (e.category||'alabanza') === activeLibraryCategoryFilter).filter(e => !query || (e.title||'').toLowerCase().includes(query)).sort((a, b) => (a.title||'').localeCompare(b.title||'', 'es'));
-            box.innerHTML = entries.length ? entries.map(s => `<div class="bg-[#0E1015] border border-white/10 rounded-xl p-3 font-extrabold text-sm text-white">${s.title}</div>`).join('') : '<p class="text-xs text-[#9CA3AF] text-center py-6">Sin canciones guardadas.</p>';
+            box.innerHTML = entries.length ? entries.map(s => `<div class="bg-[#07090E] border border-white/10 rounded-xl p-3 font-extrabold text-sm text-white">${s.title}</div>`).join('') : '<p class="text-xs text-[#9CA3AF] text-center py-6">Sin canciones guardadas.</p>';
+        }
+
+        async function changeMonthBy(delta) {
+            let newMonth = state.month + delta;
+            let newYear = state.year;
+            if (newMonth > 11) { newMonth = 0; newYear += 1; }
+            else if (newMonth < 0) { newMonth = 11; newYear -= 1; }
+            state.month = newMonth;
+            state.year = newYear;
+            state.customTitle = MONTH_NAMES[state.month];
+            state.days = buildRotationForMonth(state.year, state.month);
+            document.getElementById('poster-title').textContent = state.customTitle;
+            document.getElementById('select-month').value = String(state.month);
+            document.getElementById('select-year').value = String(state.year);
+            renderCalendar();
+            updateResponsiveScale();
+            if (isAdminUnlocked) await CloudRelay.pushDirectorState(currentRoomId, state);
         }
 
         async function syncFromCloud() {
@@ -829,15 +927,21 @@
             try { const saved = JSON.parse(localStorage.getItem('turno_worship_state_v2') || 'null'); if (saved) state = { ...state, ...saved }; } catch (e) {}
             if (!state.days || Object.keys(state.days).length === 0) state.days = buildRotationForMonth(state.year, state.month);
 
-            document.querySelectorAll('#legend-bar .role-badge').forEach(b => {
-                const bg = state.roleColors?.[b.dataset.roleBadge] || '#2F80ED';
-                b.style.backgroundColor = bg; b.style.color = getContrastTextColor(bg);
+            document.querySelectorAll('#legend-bar .role-circle').forEach(b => {
+                const bg = ROLE_COLORS[b.dataset.roleBadge] || '#3B66DF';
+                b.style.backgroundColor = bg;
             });
 
             document.getElementById('poster-title').textContent = (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
+            document.getElementById('select-month').value = String(state.month);
+            document.getElementById('select-year').value = String(state.year);
+
             syncMusicianSelectors(); updateLibraryCounts(); renderCalendar(); updateResponsiveScale();
             syncFromCloud(); setInterval(syncFromCloud, 3000);
             window.addEventListener('resize', updateResponsiveScale);
+
+            document.getElementById('btn-prev-month').onclick = () => changeMonthBy(-1);
+            document.getElementById('btn-next-month').onclick = () => changeMonthBy(1);
 
             document.getElementById('btn-close-live-banner').onclick = () => document.getElementById('live-alert-banner').classList.add('hidden');
 
@@ -928,7 +1032,7 @@
                 const alertText = `Actualización lista para el ${dow} ${currentEditingDay} (${songs.length} canciones)`;
 
                 state.days[currentEditingDay] = {
-                    active: document.getElementById('input-active').checked, color: 'terracotta',
+                    active: document.getElementById('input-active').checked,
                     D: document.getElementById('input-D').value, K: document.getElementById('input-K').value,
                     B: document.getElementById('input-B').value, EG1: document.getElementById('input-EG1').value,
                     EG2: document.getElementById('input-EG2').value, AG: document.getElementById('input-AG').value,
