@@ -209,7 +209,7 @@
                         <span id="admin-lock-icon">🔒</span><span id="admin-mode-label">Modo Director</span>
                     </button>
                 </div>
-                <button type="button" id="btn-accept-menu" class="w-full bg-[#3B66DF] hover:bg-[#4F7DF3] text-white text-base font-extrabold py-4 rounded-2xl shadow-xl cursor-pointer">Aceptar</button>
+                <button type="button" id="btn-accept-menu" class="w-full bg-[#3B66DF] hover:bg-[#4F7DF3] text-white text-base font-extrabold py-4 rounded-2xl shadow-xl cursor-pointer transition-colors">Aceptar</button>
             </div>
         </div>
     </div>
@@ -351,7 +351,7 @@
                     <div>DOM</div><div>LUN</div><div>MAR</div><div>MIÉ</div><div>JUE</div><div>VIE</div><div>SÁB</div>
                 </div>
                 <div id="avail-calendar-grid" class="grid grid-cols-7 gap-2"></div>
-                <button type="button" id="btn-accept-avail" class="w-full bg-[#3B66DF] text-white text-base font-extrabold py-3.5 rounded-2xl cursor-pointer">Aceptar</button>
+                <button type="button" id="btn-accept-avail" class="w-full bg-[#3B66DF] text-white text-base font-extrabold py-3.5 rounded-2xl cursor-pointer transition-colors">Aceptar</button>
             </div>
         </div>
     </div>
@@ -455,7 +455,7 @@
             </div>
             <div id="library-list-container" class="p-4 space-y-2.5 overflow-y-auto flex-1"></div>
             <div class="p-4 border-t border-white/10">
-                <button type="button" id="btn-accept-library" class="w-full bg-[#3B66DF] text-white text-sm font-extrabold py-3 rounded-xl cursor-pointer">Aceptar</button>
+                <button type="button" id="btn-accept-library" class="w-full bg-[#3B66DF] text-white text-sm font-extrabold py-3 rounded-xl cursor-pointer transition-colors">Aceptar</button>
             </div>
         </div>
     </div>
@@ -476,13 +476,23 @@
         const DEFAULT_MUSICIANS = ["David","Anuhar","Alexis","Samuel","Matt","Lewis","Geovana","Cami","Miza","Ivan","Beth","Julio","Braulio","Liz"];
         const CHROMATIC_KEYS = ["Original","C","C# / Db","D","D# / Eb","E","F","F# / Gb","G","G# / Ab","A","A# / Bb","B"];
 
+        // Identificador único de este dispositivo para ignorar las notificaciones de acciones propias
+        const DEVICE_ACTOR_ID = (() => {
+            let id = localStorage.getItem('turno_worship_device_id_v1');
+            if (!id) {
+                id = 'dev_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now();
+                localStorage.setItem('turno_worship_device_id_v1', id);
+            }
+            return id;
+        })();
+
         const now = new Date();
         let state = {
             year: now.getFullYear(), month: now.getMonth(), customTitle: MONTH_NAMES[now.getMonth()],
             days: {}, roleColors: { ...ROLE_COLORS },
             musicians: [...DEFAULT_MUSICIANS],
             availability: {}, adminPin: '1234', songLibrary: {}, profilePhotos: {}, chatMessages: [],
-            lastAlertTs: 0, lastAlertMsg: '', lastAlertType: 'day', lastAlertDay: 0
+            lastAlertTs: 0, lastAlertMsg: '', lastAlertType: 'day', lastAlertDay: 0, lastAlertActor: ''
         };
 
         let isAdminUnlocked = false, currentEditingDay = null;
@@ -491,9 +501,54 @@
         let activeLibraryCategoryFilter = 'alabanza', lastSyncedHash = '';
         let seenAlertTs = Number(localStorage.getItem('turno_worship_seen_alert_ts') || '0');
         let lastSeenChatTs = Number(localStorage.getItem('turno_worship_seen_chat_ts') || '0');
-
-        // Estado del aviso central activo hasta que el usuario lo toque
         let pendingCenterAlert = null;
+
+        function getCurrentActorSignature() {
+            return `${DEVICE_ACTOR_ID}|${(selectedMusicianForAvail || '').trim().toLowerCase()}`;
+        }
+
+        function isOwnAction(actorSig, senderName) {
+            if (actorSig) {
+                const [devId, nameLower] = String(actorSig).split('|');
+                if (devId && devId === DEVICE_ACTOR_ID) return true;
+                if (nameLower && selectedMusicianForAvail && nameLower === selectedMusicianForAvail.trim().toLowerCase()) return true;
+            }
+            if (senderName && selectedMusicianForAvail && senderName.trim().toLowerCase() === selectedMusicianForAvail.trim().toLowerCase()) {
+                return true;
+            }
+            return false;
+        }
+
+        // Pone en verde la palabra "Aceptar" y regresa inmediatamente a la página principal
+        function confirmGreenAndReturnHome(btn, modalId) {
+            if (btn) {
+                const originalText = btn.textContent;
+                const originalClass = btn.className;
+                btn.textContent = '✓ Aceptar';
+                btn.className = originalClass
+                    .replace(/bg-\[#3B66DF\]/g, 'bg-emerald-500')
+                    .replace(/hover:bg-\[#4F7DF3\]/g, 'hover:bg-emerald-500');
+                btn.style.backgroundColor = '#10B981';
+                setTimeout(() => {
+                    const modal = document.getElementById(modalId);
+                    if (modal) {
+                        modal.classList.add('hidden');
+                        modal.classList.remove('flex');
+                    }
+                    updateResponsiveScale();
+                    btn.textContent = originalText;
+                    btn.className = originalClass;
+                    btn.style.backgroundColor = '';
+                }, 260);
+            } else {
+                const modal = document.getElementById(modalId);
+                if (modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
+                updateResponsiveScale();
+            }
+        }
 
         function playSoftChime() {
             try {
@@ -591,6 +646,7 @@
                     lastAlertMsg: st.lastAlertMsg || '',
                     lastAlertType: st.lastAlertType || 'day',
                     lastAlertDay: Number(st.lastAlertDay || 0),
+                    lastAlertActor: st.lastAlertActor || '',
                     updatedAt: Date.now()
                 };
                 const ok1 = await fbPut(`${b}/director`, payload);
@@ -608,13 +664,24 @@
             }
             async function pushSingerKeyUpdate(r, d, idx, k, alertMsg) {
                 const b = baseUrl(r);
+                const nowTs = Date.now();
+                const actorSig = getCurrentActorSignature();
+                state.lastAlertTs = nowTs;
+                state.lastAlertMsg = alertMsg || '';
+                state.lastAlertType = 'day';
+                state.lastAlertDay = Number(d);
+                state.lastAlertActor = actorSig;
+                seenAlertTs = nowTs;
+                localStorage.setItem('turno_worship_seen_alert_ts', String(seenAlertTs));
+
                 await fbPut(`${b}/director/days/${Number(d)}/songs/${Number(idx)}/key`, k);
                 await fbPatch(`${b}/director`, {
-                    lastAlertTs: Date.now(),
+                    lastAlertTs: nowTs,
                     lastAlertMsg: alertMsg || '',
                     lastAlertType: 'day',
                     lastAlertDay: Number(d),
-                    updatedAt: Date.now()
+                    lastAlertActor: actorSig,
+                    updatedAt: nowTs
                 });
             }
             async function pullFullRoomState(r) {
@@ -726,7 +793,7 @@
             const msgs = state.chatMessages || [];
             if (!msgs.length) { box.innerHTML = `<p class="text-xs text-[#9CA3AF] text-center py-10">Aún no hay mensajes. Escribe abajo o toca un botón rápido.</p>`; return; }
             box.innerHTML = msgs.map(m => {
-                const isMine = selectedMusicianForAvail && m.sender === selectedMusicianForAvail;
+                const isMine = isOwnAction(m.actor, m.sender);
                 const timeStr = m.ts ? new Date(m.ts).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }) : '';
                 return `<div class="flex flex-col ${isMine ? 'items-end' : 'items-start'}"><span class="text-[10px] font-bold text-[#9CA3AF] mb-0.5 px-1">${m.sender || 'Equipo'} • ${timeStr}</span><div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl text-xs font-semibold ${isMine ? 'bg-[#3B66DF] text-white' : 'bg-[#181D2A] text-white border border-white/10'}">${m.text}</div></div>`;
             }).join('');
@@ -737,7 +804,7 @@
             const clean = (text || '').trim();
             if (!clean) return;
             const sender = selectedMusicianForAvail || 'Director';
-            const msg = { sender, text: clean, ts: Date.now() };
+            const msg = { sender, actor: getCurrentActorSignature(), text: clean, ts: Date.now() };
             lastSeenChatTs = msg.ts;
             localStorage.setItem('turno_worship_seen_chat_ts', String(lastSeenChatTs));
             state.chatMessages.push(msg);
@@ -1114,7 +1181,7 @@
                 const card = document.createElement('div');
                 card.className = 'bg-[#07090E] border border-white/10 rounded-xl p-3 space-y-2';
                 const canPick = selectedMusicianForAvail && (!s.singer || s.singer.toLowerCase() === selectedMusicianForAvail.toLowerCase() || isAdminUnlocked);
-                card.innerHTML = `<div><div class="font-extrabold text-sm text-white">${idx + 1}. ${s.title}</div><div class="text-xs text-[#9CA3AF]">Canta: <strong class="text-white">${s.singer || 'Por definir'}</strong> • Tono: <strong class="text-emerald-400">${s.key || 'Pendiente'}</strong></div></div>${canPick ? `<div class="flex gap-2 pt-1"><select class="key-sel flex-1 bg-[#10131C] border border-white/15 rounded-lg px-2 py-1 text-xs font-bold text-white">${CHROMATIC_KEYS.map(k => `<option value="${k}" ${s.key===k?'selected':''}>Tono: ${k}</option>`).join('')}</select><button type="button" class="btn-save-k bg-[#3B66DF] text-white text-xs font-extrabold px-3 py-1 rounded-lg cursor-pointer">Aceptar</button></div>` : ''}`;
+                card.innerHTML = `<div><div class="font-extrabold text-sm text-white">${idx + 1}. ${s.title}</div><div class="text-xs text-[#9CA3AF]">Canta: <strong class="text-white">${s.singer || 'Por definir'}</strong> • Tono: <strong class="text-emerald-400">${s.key || 'Pendiente'}</strong></div></div>${canPick ? `<div class="flex gap-2 pt-1"><select class="key-sel flex-1 bg-[#10131C] border border-white/15 rounded-lg px-2 py-1 text-xs font-bold text-white">${CHROMATIC_KEYS.map(k => `<option value="${k}" ${s.key===k?'selected':''}>Tono: ${k}</option>`).join('')}</select><button type="button" class="btn-save-k bg-[#3B66DF] text-white text-xs font-extrabold px-3 py-1 rounded-lg cursor-pointer transition-colors">Aceptar</button></div>` : ''}`;
                 const btnK = card.querySelector('.btn-save-k');
                 if (btnK) btnK.onclick = async () => {
                     const chosen = card.querySelector('.key-sel').value;
@@ -1126,7 +1193,8 @@
                     if (!state.songLibrary[libK].history.some(h => h.singer === singerName && h.key === chosen)) {
                         state.songLibrary[libK].history.push({ singer: singerName, key: chosen });
                     }
-                    openSetlistViewModal(dayNum);
+                    // Pone la palabra "Aceptar" en verde y regresa solo a la página principal
+                    confirmGreenAndReturnHome(btnK, 'view-setlist-modal');
                     const msg = `${selectedMusicianForAvail} eligió tono ${chosen} para "${s.title}"`;
                     await CloudRelay.pushSingerKeyUpdate(currentRoomId, dayNum, idx, chosen, msg);
                     showToast(`✓ Tono ${chosen} confirmado`);
@@ -1185,13 +1253,19 @@
             document.getElementById('poster-title').textContent = (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
             syncMusicianSelectors(); updateLibraryCounts(); renderCalendar(); renderChatMessages(); updateResponsiveScale();
 
+            // Mostrar aviso central solo si fue realizado por otra persona (no por este usuario)
             if (remote.lastAlertTs && remote.lastAlertTs > seenAlertTs && remote.lastAlertMsg) {
-                showCenterLiveAlert({
-                    text: remote.lastAlertMsg,
-                    type: remote.lastAlertType || 'day',
-                    day: Number(remote.lastAlertDay || 0),
-                    alertTs: remote.lastAlertTs
-                });
+                if (isOwnAction(remote.lastAlertActor, '')) {
+                    seenAlertTs = remote.lastAlertTs;
+                    localStorage.setItem('turno_worship_seen_alert_ts', String(seenAlertTs));
+                } else {
+                    showCenterLiveAlert({
+                        text: remote.lastAlertMsg,
+                        type: remote.lastAlertType || 'day',
+                        day: Number(remote.lastAlertDay || 0),
+                        alertTs: remote.lastAlertTs
+                    });
+                }
             }
 
             const lastChat = remote.chatMessages?.[remote.chatMessages.length - 1];
@@ -1200,15 +1274,15 @@
                     lastSeenChatTs = lastChat.ts;
                     localStorage.setItem('turno_worship_seen_chat_ts', String(lastSeenChatTs));
                 } else if (lastChat.ts > lastSeenChatTs) {
-                    if (!selectedMusicianForAvail || lastChat.sender !== selectedMusicianForAvail) {
+                    if (isOwnAction(lastChat.actor, lastChat.sender)) {
+                        lastSeenChatTs = lastChat.ts;
+                        localStorage.setItem('turno_worship_seen_chat_ts', String(lastSeenChatTs));
+                    } else {
                         showCenterLiveAlert({
                             text: `${lastChat.sender}: ${lastChat.text}`,
                             type: 'chat',
                             chatTs: lastChat.ts
                         });
-                    } else {
-                        lastSeenChatTs = lastChat.ts;
-                        localStorage.setItem('turno_worship_seen_chat_ts', String(lastSeenChatTs));
                     }
                 }
             }
@@ -1237,7 +1311,6 @@
             document.getElementById('btn-prev-month').onclick = () => changeMonthBy(-1);
             document.getElementById('btn-next-month').onclick = () => changeMonthBy(1);
 
-            // Al tocar la etiqueta azul grande central, marca como vista y abre la ventana correspondiente
             document.getElementById('btn-open-center-alert').onclick = () => dismissAndOpenCenterAlert();
 
             document.getElementById('btn-open-team-chat').onclick = () => {
@@ -1256,7 +1329,7 @@
 
             document.getElementById('btn-toggle-menu').onclick = () => { document.getElementById('main-menu-screen').classList.remove('hidden'); document.getElementById('main-menu-screen').classList.add('flex'); };
             document.getElementById('btn-header-avatar').onclick = () => { document.getElementById('main-menu-screen').classList.remove('hidden'); document.getElementById('main-menu-screen').classList.add('flex'); };
-            document.getElementById('btn-accept-menu').onclick = () => { document.getElementById('main-menu-screen').classList.add('hidden'); updateResponsiveScale(); };
+            document.getElementById('btn-accept-menu').onclick = e => confirmGreenAndReturnHome(e.currentTarget, 'main-menu-screen');
 
             document.getElementById('menu-select-musician').onchange = e => { selectedMusicianForAvail = e.target.value; localStorage.setItem('turno_worship_saved_musician_v1', selectedMusicianForAvail); syncMusicianSelectors(); };
             document.getElementById('input-profile-photo').onchange = e => {
@@ -1284,12 +1357,14 @@
             };
 
             document.getElementById('btn-availability').onclick = () => { renderAvailabilityModal(); const am = document.getElementById('availability-modal'); am.classList.remove('hidden'); am.classList.add('flex'); };
-            ['btn-close-avail-modal', 'btn-accept-avail'].forEach(id => document.getElementById(id).onclick = () => document.getElementById('availability-modal').classList.add('hidden'));
+            document.getElementById('btn-close-avail-modal').onclick = () => document.getElementById('availability-modal').classList.add('hidden');
+            document.getElementById('btn-accept-avail').onclick = e => confirmGreenAndReturnHome(e.currentTarget, 'availability-modal');
             document.getElementById('select-musician-avail').onchange = e => { selectedMusicianForAvail = e.target.value; localStorage.setItem('turno_worship_saved_musician_v1', selectedMusicianForAvail); syncMusicianSelectors(); renderAvailabilityModal(); };
 
             document.getElementById('btn-library-alabanza').onclick = () => { activeLibraryCategoryFilter = 'alabanza'; document.getElementById('library-modal-title').textContent = '🔥 Alabanza (A–Z)'; renderLibraryList(''); const lm = document.getElementById('library-modal'); lm.classList.remove('hidden'); lm.classList.add('flex'); };
             document.getElementById('btn-library-adoracion').onclick = () => { activeLibraryCategoryFilter = 'adoracion'; document.getElementById('library-modal-title').textContent = 'Adoración (A–Z)'; renderLibraryList(''); const lm = document.getElementById('library-modal'); lm.classList.remove('hidden'); lm.classList.add('flex'); };
-            ['btn-close-library-modal', 'btn-accept-library'].forEach(id => document.getElementById(id).onclick = () => document.getElementById('library-modal').classList.add('hidden'));
+            document.getElementById('btn-close-library-modal').onclick = () => document.getElementById('library-modal').classList.add('hidden');
+            document.getElementById('btn-accept-library').onclick = e => confirmGreenAndReturnHome(e.currentTarget, 'library-modal');
             document.getElementById('input-search-library').oninput = e => renderLibraryList(e.target.value);
 
             document.getElementById('btn-share-team').onclick = () => { document.getElementById('input-room-code').value = currentRoomId; const tm = document.getElementById('team-modal'); tm.classList.remove('hidden'); tm.classList.add('flex'); };
@@ -1360,6 +1435,7 @@
                 state.lastAlertMsg = alertText;
                 state.lastAlertType = 'day';
                 state.lastAlertDay = editingDaySaved;
+                state.lastAlertActor = getCurrentActorSignature();
                 seenAlertTs = state.lastAlertTs;
                 localStorage.setItem('turno_worship_seen_alert_ts', String(seenAlertTs));
                 localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
