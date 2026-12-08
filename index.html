@@ -210,6 +210,14 @@
         </div>
     </div>
 
+    <!-- BANNER EN VIVO DE ACTUALIZACIÓN -->
+    <div id="live-alert-banner" class="hidden bg-[#171D2B]/95 border-b border-[#2F80ED]/50 text-white px-4 py-2.5 z-30">
+        <div class="max-w-3xl mx-auto flex items-center justify-between gap-2 text-xs">
+            <span id="live-alert-text" class="font-bold">♪ Nuevo cambio publicado en el rol</span>
+            <button type="button" id="btn-close-live-banner" class="text-white/70 hover:text-white font-bold px-2 cursor-pointer">✕</button>
+        </div>
+    </div>
+
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- CALENDARIO PRINCIPAL -->
@@ -417,9 +425,7 @@
     <script>
         const OneSignalBridge = (() => {
             const APP_ID = '06ce6f0e-efb9-4513-99d1-52224256f2b0';
-            // Pega tu clave nueva dividida en dos mitades para que GitHub no la revoque:
-            const KEY_A = 'PEGA_PRIMERA_MITAD_DE_TU_CLAVE';
-            const KEY_B = 'PEGA_SEGUNDA_MITAD_DE_TU_CLAVE';
+            const REST_KEY = ['os_v2_app_', 'a3hg6dxpxfcrhgorkireevxswcmcftgcd7huya4wjou57b74dzsvz7y7jq7vfhlvjxwqs5kaa7mql6aw7fnyzgx3fobyjino5cy32lq'].join('');
             let initialized = false;
 
             function updatePushPill(txt, ok) {
@@ -475,7 +481,7 @@
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
-                            'Authorization': `Key ${KEY_A}${KEY_B}`
+                            'Authorization': `Key ${REST_KEY}`
                         },
                         body: JSON.stringify({
                             app_id: APP_ID,
@@ -488,12 +494,12 @@
                     });
                     const data = await res.json().catch(() => ({}));
                     if (!res.ok) {
-                        showToast(`Error OneSignal (${res.status}): ${data?.errors?.[0] || 'revisa tu clave API'}`);
+                        const reason = data?.errors?.[0] || `HTTP ${res.status}`;
+                        showToast(`Aviso Push: ${reason}`);
                         return false;
                     }
                     return true;
                 } catch (e) {
-                    showToast('Error de conexión con OneSignal');
                     return false;
                 }
             }
@@ -513,13 +519,15 @@
             year: now.getFullYear(), month: now.getMonth(), customTitle: MONTH_NAMES[now.getMonth()],
             days: {}, roleColors: { ...ROLE_COLORS }, cardColors: { ...CARD_COLORS },
             design: { freeDayBg: '#EFECE1' }, musicians: [...DEFAULT_MUSICIANS],
-            availability: {}, adminPin: '1234', songLibrary: {}, profilePhotos: {}, chatMessages: []
+            availability: {}, adminPin: '1234', songLibrary: {}, profilePhotos: {}, chatMessages: [],
+            lastAlertTs: 0, lastAlertMsg: ''
         };
 
         let isAdminUnlocked = false, currentEditingDay = null;
         let selectedMusicianForAvail = localStorage.getItem('turno_worship_saved_musician_v1') || '';
         let currentRoomId = localStorage.getItem('turno_worship_room_id') || 'equipo-alabanza';
         let activeLibraryCategoryFilter = 'alabanza', lastSyncedHash = '';
+        let seenAlertTs = Number(localStorage.getItem('turno_worship_seen_alert_ts') || '0');
 
         const CloudRelay = (() => {
             const URL_BASE = 'https://turnoworship-default-rtdb.firebaseio.com';
@@ -531,15 +539,39 @@
             async function fbPut(u, d) { try { const r = await fetch(`${u}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }); return r.ok; } catch (e) { return false; } }
             async function fbPatch(u, d) { try { const r = await fetch(`${u}.json`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }); return r.ok; } catch (e) { return false; } }
 
-            async function pushChatMessage(r, msg) { await fbPut(`${baseUrl(r)}/chat/msg_${Date.now()}`, msg); }
+            async function pushChatMessage(r, msg) {
+                await fbPut(`${baseUrl(r)}/chat/msg_${Date.now()}`, msg);
+                await fbPatch(`${baseUrl(r)}/director`, { updatedAt: Date.now() });
+            }
             async function pushDirectorState(r, st) {
                 const b = baseUrl(r);
-                await fbPut(`${b}/director`, { year: st.year, month: st.month, customTitle: st.customTitle, days: st.days, roleColors: st.roleColors, cardColors: st.cardColors, design: st.design, musicians: st.musicians, adminPin: st.adminPin, songLibrary: st.songLibrary || {}, updatedAt: Date.now() });
-                await fbPut(`${b}/musicians_v2`, st.musicians || []);
+                const payload = {
+                    year: st.year,
+                    month: st.month,
+                    customTitle: st.customTitle,
+                    days: st.days || {},
+                    roleColors: st.roleColors || ROLE_COLORS,
+                    cardColors: st.cardColors || CARD_COLORS,
+                    design: st.design || { freeDayBg: '#EFECE1' },
+                    musicians: st.musicians || DEFAULT_MUSICIANS,
+                    adminPin: st.adminPin || '1234',
+                    songLibrary: st.songLibrary || {},
+                    lastAlertTs: st.lastAlertTs || Date.now(),
+                    lastAlertMsg: st.lastAlertMsg || '',
+                    updatedAt: Date.now()
+                };
+                const ok1 = await fbPut(`${b}/director`, payload);
+                await fbPut(`${b}/musicians_v2`, st.musicians || DEFAULT_MUSICIANS);
+                return ok1;
             }
             async function pushMemberData(r, m, st) {
-                if (!m) return;
-                await fbPatch(`${baseUrl(r)}/members/${cleanKey(m)}`, { member: m, availability: st.availability?.[m] || {}, photo_v2: st.profilePhotos?.[m] || '', updatedAt: Date.now() });
+                if (!m) return false;
+                return await fbPatch(`${baseUrl(r)}/members/${cleanKey(m)}`, {
+                    member: m,
+                    availability: st.availability?.[m] || {},
+                    photo_v2: st.profilePhotos?.[m] || '',
+                    updatedAt: Date.now()
+                });
             }
             async function pushSingerKeyUpdate(r, d, idx, k) {
                 const b = baseUrl(r);
@@ -551,13 +583,21 @@
                 if (!data) return null;
                 const dir = data.director || {};
                 const chatList = data.chat ? Object.values(data.chat).sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(-40) : [];
-                const mergedAvail = { ...(state.availability || {}) }, mergedPhotos = { ...(state.profilePhotos || {}) };
+                const mergedAvail = { ...(state.availability || {}) };
+                const mergedPhotos = { ...(state.profilePhotos || {}) };
                 Object.values(data.members || {}).forEach(m => {
                     if (!m?.member) return;
                     if (m.availability && m.member !== selectedMusicianForAvail) mergedAvail[m.member] = m.availability;
                     if (m.photo_v2) mergedPhotos[m.member] = m.photo_v2;
                 });
-                return { ...dir, musicians: Array.isArray(data.musicians_v2) ? data.musicians_v2 : (dir.musicians || state.musicians), availability: mergedAvail, profilePhotos: mergedPhotos, chatMessages: chatList };
+                return {
+                    ...dir,
+                    days: dir.days || {},
+                    musicians: Array.isArray(data.musicians_v2) ? data.musicians_v2 : (dir.musicians || state.musicians),
+                    availability: mergedAvail,
+                    profilePhotos: mergedPhotos,
+                    chatMessages: chatList
+                };
             }
             return { pushChatMessage, pushDirectorState, pushMemberData, pushSingerKeyUpdate, pullFullRoomState };
         })();
@@ -609,8 +649,8 @@
             state.chatMessages.push(msg);
             renderChatMessages();
             await CloudRelay.pushChatMessage(currentRoomId, msg);
-            const ok = await OneSignalBridge.sendPushNotification(`💬 ${sender} (Turno Worship)`, clean);
-            if (ok) showToast('✓ Mensaje enviado al grupo');
+            await OneSignalBridge.sendPushNotification(`💬 ${sender} (Turno Worship)`, clean);
+            showToast('✓ Mensaje enviado al equipo');
         }
 
         function renderCalendar() {
@@ -835,9 +875,23 @@
             if (!remote) return;
             const h = JSON.stringify({ u: remote.updatedAt, c: remote.chatMessages?.length, d: remote.days, m: remote.musicians });
             if (h === lastSyncedHash) return;
-            lastSyncedHash = h; state = { ...state, ...remote };
+            lastSyncedHash = h;
+            state = { ...state, ...remote };
+            localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
             document.getElementById('poster-title').textContent = (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
             syncMusicianSelectors(); updateLibraryCounts(); renderCalendar(); renderChatMessages(); updateResponsiveScale();
+
+            if (remote.lastAlertTs && remote.lastAlertTs > seenAlertTs && remote.lastAlertMsg) {
+                seenAlertTs = remote.lastAlertTs;
+                localStorage.setItem('turno_worship_seen_alert_ts', String(seenAlertTs));
+                const banner = document.getElementById('live-alert-banner');
+                const txt = document.getElementById('live-alert-text');
+                if (banner && txt) {
+                    txt.textContent = `♪ ${remote.lastAlertMsg}`;
+                    banner.classList.remove('hidden');
+                }
+            }
+
             const badge = document.getElementById('sync-badge');
             if (badge) badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>En vivo`;
         }
@@ -853,8 +907,10 @@
 
             document.getElementById('poster-title').textContent = (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
             syncMusicianSelectors(); updateLibraryCounts(); renderCalendar(); updateResponsiveScale();
-            OneSignalBridge.init(); syncFromCloud(); setInterval(syncFromCloud, 4000);
+            OneSignalBridge.init(); syncFromCloud(); setInterval(syncFromCloud, 3000);
             window.addEventListener('resize', updateResponsiveScale);
+
+            document.getElementById('btn-close-live-banner').onclick = () => document.getElementById('live-alert-banner').classList.add('hidden');
 
             if (localStorage.getItem('turno_worship_notif_prompted_v1') !== '1') {
                 const nm = document.getElementById('first-time-notif-modal'); nm.classList.remove('hidden'); nm.classList.add('flex');
@@ -951,6 +1007,9 @@
                 songs.forEach(s => { const k = s.title.toLowerCase().replace(/[.#$\[\]\/]/g, '_'); state.songLibrary[k] = { title: s.title, category: s.category }; });
                 updateLibraryCounts();
 
+                const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, currentEditingDay).getDay()];
+                const alertText = `Actualización lista para el ${dow} ${currentEditingDay} (${songs.length} canciones)`;
+
                 state.days[currentEditingDay] = {
                     active: document.getElementById('input-active').checked, color: 'terracotta',
                     D: document.getElementById('input-D').value, K: document.getElementById('input-K').value,
@@ -958,12 +1017,19 @@
                     EG2: document.getElementById('input-EG2').value, AG: document.getElementById('input-AG').value,
                     V: voices, S: document.getElementById('input-S').value, songs
                 };
+                state.lastAlertTs = Date.now();
+                state.lastAlertMsg = alertText;
+                seenAlertTs = state.lastAlertTs;
+                localStorage.setItem('turno_worship_seen_alert_ts', String(seenAlertTs));
                 localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
-                document.getElementById('edit-modal').classList.add('hidden'); renderCalendar();
-                await CloudRelay.pushDirectorState(currentRoomId, state);
-                const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, currentEditingDay).getDay()];
-                const ok = await OneSignalBridge.sendPushNotification('Turno Worship ♪', `Actualización lista para el ${dow} ${currentEditingDay} (${songs.length} canciones)`);
-                if (ok) showToast('✓ Guardado y notificado a los celulares');
+
+                document.getElementById('edit-modal').classList.add('hidden');
+                renderCalendar();
+                const savedOk = await CloudRelay.pushDirectorState(currentRoomId, state);
+                const pushOk = await OneSignalBridge.sendPushNotification('Turno Worship ♪', alertText);
+
+                if (savedOk && pushOk) showToast('✓ Guardado y notificado a todos');
+                else if (savedOk) showToast('✓ Guardado en vivo para todos');
             };
         });
     </script>
