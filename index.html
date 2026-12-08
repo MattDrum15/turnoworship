@@ -215,17 +215,17 @@
                     </div>
                 </div>
 
-                <!-- ¿Quién eres? + Foto -->
+                <!-- ¿Quién eres? + Foto más grande -->
                 <div class="bg-[#10131C] border border-white/[0.08] rounded-2xl p-4 space-y-3 shadow-lg">
                     <div class="flex items-center justify-between">
                         <label for="menu-select-musician" class="text-xs font-bold uppercase tracking-wider text-[#9CA3AF]">¿Quién eres?</label>
                         <span class="text-[11px] font-semibold text-emerald-400">✓ 1 nombre por celular</span>
                     </div>
-                    <div class="flex items-center gap-3">
-                        <label for="input-profile-photo" class="relative w-14 h-14 rounded-full bg-[#07090E] border-2 border-[#3B66DF]/70 flex items-center justify-center overflow-hidden shrink-0 cursor-pointer shadow-md">
+                    <div class="flex items-center gap-4">
+                        <label for="input-profile-photo" class="relative w-20 h-20 rounded-full bg-[#07090E] border-2 border-[#3B66DF]/80 flex items-center justify-center overflow-hidden shrink-0 cursor-pointer shadow-lg">
                             <img id="menu-profile-avatar-img" src="" alt="Foto" class="w-full h-full object-cover hidden">
-                            <span id="menu-profile-avatar-initials" class="text-base font-extrabold text-[#93C5FD]">TW</span>
-                            <span class="absolute inset-x-0 bottom-0 bg-black/75 text-[9px] font-bold text-white text-center py-0.5">Foto</span>
+                            <span id="menu-profile-avatar-initials" class="text-xl font-extrabold text-[#93C5FD]">TW</span>
+                            <span class="absolute inset-x-0 bottom-0 bg-black/75 text-[10px] font-bold text-white text-center py-0.5">Foto</span>
                         </label>
                         <input type="file" id="input-profile-photo" accept="image/*" class="hidden">
                         <div class="flex-1 min-w-0 space-y-1">
@@ -307,14 +307,14 @@
             <div id="scale-wrapper" class="origin-top">
                 <div id="poster-canvas" class="px-3 pt-1 pb-1.5 flex flex-col justify-between">
                     <div class="relative z-10 shrink-0">
-                        <!-- HEADER ESTILO PRO DEBAJO DE LA ISLA DINÁMICA (SIN FLECHAS) -->
+                        <!-- HEADER ESTILO PRO DEBAJO DE LA ISLA DINÁMICA (FOTO MÁS GRANDE) -->
                         <div class="flex items-center justify-between mb-2 pt-0 px-0.5">
-                            <button type="button" id="btn-header-avatar" class="relative w-[54px] h-[54px] rounded-full p-[2.5px] bg-gradient-to-tr from-[#3B82F6] via-[#8B5CF6] to-[#EC4899] shadow-xl cursor-pointer shrink-0">
+                            <button type="button" id="btn-header-avatar" class="relative w-[72px] h-[72px] rounded-full p-[3px] bg-gradient-to-tr from-[#3B82F6] via-[#8B5CF6] to-[#EC4899] shadow-xl cursor-pointer shrink-0">
                                 <div class="w-full h-full rounded-full bg-[#111520] flex items-center justify-center overflow-hidden">
                                     <img id="header-profile-avatar-img" src="" alt="Perfil" class="w-full h-full object-cover hidden">
-                                    <span id="header-profile-avatar-initials" class="text-base font-extrabold text-[#93C5FD]">TW</span>
+                                    <span id="header-profile-avatar-initials" class="text-xl font-extrabold text-[#93C5FD]">TW</span>
                                 </div>
-                                <span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-[#07090E]"></span>
+                                <span class="absolute bottom-0.5 right-0.5 w-4 h-4 rounded-full bg-emerald-400 border-2 border-[#07090E]"></span>
                             </button>
 
                             <div class="inline-flex items-center justify-center bg-[#121621]/95 border border-white/10 rounded-full px-7 py-2 shadow-lg">
@@ -546,7 +546,7 @@
             musicians: [...DEFAULT_MUSICIANS],
             availability: {}, adminPin: '1234', songLibrary: {}, profilePhotos: {},
             alertHistory: [],
-            lastAlertTs: 0, lastAlertMsg: '', lastAlertType: 'day', lastAlertDay: 0, lastAlertActor: '', lastAlertColor: 'blue', lastAlertTarget: ''
+            lastAlertTs: 0, lastAlertMsg: '', lastAlertType: 'day', lastAlertDay: 0, lastAlertActor: '', lastAlertColor: 'blue', lastAlertTarget: '', lastAlertMembers: []
         };
 
         let isAdminUnlocked = false, currentEditingDay = null;
@@ -587,11 +587,45 @@
             return false;
         }
 
-        function isAlertIntendedForCurrentUser(targetMember) {
-            const cleanTarget = (targetMember || '').trim().toLowerCase();
-            if (!cleanTarget) return true;
+        // Obtiene la lista normalizada de todas las personas mencionadas/asignadas en un día
+        function extractMentionedMembersForService(svc) {
+            if (!svc) return [];
+            const set = new Set();
+            const addName = raw => {
+                const clean = (raw || '').trim().toLowerCase();
+                if (clean) set.add(clean);
+            };
+            ['D', 'K', 'B', 'EG1', 'EG', 'EG2', 'AG', 'S'].forEach(rk => addName(svc[rk]));
+            (svc.V || '').split(',').forEach(v => addName(v));
+            if (Array.isArray(svc.songs)) {
+                svc.songs.forEach(s => addName(s?.singer));
+            }
+            return [...set];
+        }
+
+        function isAlertIntendedForCurrentUser(ev) {
             const myName = (selectedMusicianForAvail || '').trim().toLowerCase();
-            return !!myName && myName === cleanTarget;
+
+            // 1) Si tiene destinatario individual específico (ej. Pedir disponibilidad a una persona)
+            const cleanTarget = (ev?.targetMember || '').trim().toLowerCase();
+            if (cleanTarget) {
+                return !!myName && myName === cleanTarget;
+            }
+
+            // 2) Si es una notificación de actualización de servicio/día (no ensayo ni disponibilidad general),
+            //    solo le llega a las personas mencionadas/asignadas en ese día.
+            if ((ev?.type || 'day') === 'day' && ev?.color !== 'green') {
+                if (!myName) return false;
+                let allowedList = Array.isArray(ev?.mentionedMembers)
+                    ? ev.mentionedMembers.map(n => String(n).trim().toLowerCase()).filter(Boolean)
+                    : [];
+                if (allowedList.length === 0 && ev?.day && state.days?.[ev.day]) {
+                    allowedList = extractMentionedMembersForService(state.days[ev.day]);
+                }
+                return allowedList.includes(myName);
+            }
+
+            return true;
         }
 
         let sharedAudioCtx = null;
@@ -820,7 +854,8 @@
                 day: 0,
                 color: 'orange',
                 actor: actorSig,
-                targetMember: cleanTarget
+                targetMember: cleanTarget,
+                mentionedMembers: []
             };
             appendAlertToHistory(state, alertEntry);
             acknowledgedAlertIds.add(alertEntry.id);
@@ -833,6 +868,7 @@
             state.lastAlertColor = 'orange';
             state.lastAlertActor = actorSig;
             state.lastAlertTarget = cleanTarget;
+            state.lastAlertMembers = [];
             localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
 
             const ok = await CloudRelay.pushDirectorState(currentRoomId, state);
@@ -929,6 +965,7 @@
                     lastAlertActor: st.lastAlertActor || '',
                     lastAlertColor: st.lastAlertColor || 'blue',
                     lastAlertTarget: st.lastAlertTarget || '',
+                    lastAlertMembers: Array.isArray(st.lastAlertMembers) ? st.lastAlertMembers : [],
                     updatedAt: Date.now()
                 };
                 const ok1 = await fbPut(`${b}/director`, payload);
@@ -948,6 +985,7 @@
                 const b = baseUrl(r);
                 const nowTs = Date.now();
                 const actorSig = getCurrentActorSignature();
+                const mentioned = extractMentionedMembersForService(state.days?.[Number(d)]);
                 const alertEntry = {
                     id: `al_${nowTs}_${Math.random().toString(36).slice(2, 6)}`,
                     ts: nowTs,
@@ -956,7 +994,8 @@
                     day: Number(d),
                     color: 'blue',
                     actor: actorSig,
-                    targetMember: ''
+                    targetMember: '',
+                    mentionedMembers: mentioned
                 };
                 appendAlertToHistory(state, alertEntry);
                 acknowledgedAlertIds.add(alertEntry.id);
@@ -969,6 +1008,7 @@
                 state.lastAlertActor = actorSig;
                 state.lastAlertColor = 'blue';
                 state.lastAlertTarget = '';
+                state.lastAlertMembers = mentioned;
 
                 await fbPut(`${b}/director/days/${Number(d)}/songs/${Number(idx)}/key`, k);
                 await fbPatch(`${b}/director`, {
@@ -980,6 +1020,7 @@
                     lastAlertActor: actorSig,
                     lastAlertColor: 'blue',
                     lastAlertTarget: '',
+                    lastAlertMembers: mentioned,
                     updatedAt: nowTs
                 });
             }
@@ -998,6 +1039,7 @@
                     ...dir,
                     days: dir.days || {},
                     alertHistory: Array.isArray(dir.alertHistory) ? dir.alertHistory : [],
+                    lastAlertMembers: Array.isArray(dir.lastAlertMembers) ? dir.lastAlertMembers : [],
                     musicians: Array.isArray(data.musicians_v2) ? data.musicians_v2 : (dir.musicians || state.musicians),
                     availability: mergedAvail,
                     profilePhotos: mergedPhotos
@@ -1025,7 +1067,6 @@
             return res;
         }
 
-        // Cada último día del mes, al cambiar al nuevo mes calendario, reacomoda automáticamente las casillas sin asignar en todos los dispositivos
         async function ensureAutoMonthRollover(pushToCloud = false) {
             const realNow = new Date();
             const realYear = realNow.getFullYear();
@@ -1039,7 +1080,6 @@
             state.days = buildRotationForMonth(realYear, realMonth);
             lastSyncedHash = '';
 
-            // Limpiar notificaciones viejas del mes anterior para iniciar limpio
             pendingAlertsQueue = pendingAlertsQueue.filter(a => a.type === 'availability');
             saveAlertsPersistence();
 
@@ -1625,7 +1665,7 @@
             if (historyList.length > 0) {
                 historyList.forEach(ev => {
                     if (!ev || !ev.id) return;
-                    if (!isAlertIntendedForCurrentUser(ev.targetMember)) return;
+                    if (!isAlertIntendedForCurrentUser(ev)) return;
                     if (isOwnAction(ev.actor)) {
                         acknowledgedAlertIds.add(ev.id);
                         return;
@@ -1641,7 +1681,14 @@
                 saveAlertsPersistence();
             } else if (remote.lastAlertTs && remote.lastAlertMsg) {
                 const fallbackId = `al_${remote.lastAlertTs}`;
-                if (isAlertIntendedForCurrentUser(remote.lastAlertTarget)) {
+                const fallbackEv = {
+                    type: remote.lastAlertType || 'day',
+                    day: Number(remote.lastAlertDay || 0),
+                    color: remote.lastAlertColor || 'blue',
+                    targetMember: remote.lastAlertTarget || '',
+                    mentionedMembers: remote.lastAlertMembers || []
+                };
+                if (isAlertIntendedForCurrentUser(fallbackEv)) {
                     if (isOwnAction(remote.lastAlertActor)) {
                         acknowledgedAlertIds.add(fallbackId);
                         saveAlertsPersistence();
@@ -1649,9 +1696,9 @@
                         enqueueAlertIfNew({
                             id: fallbackId,
                             text: remote.lastAlertMsg,
-                            type: remote.lastAlertType || 'day',
-                            day: Number(remote.lastAlertDay || 0),
-                            color: remote.lastAlertColor || 'blue'
+                            type: fallbackEv.type,
+                            day: fallbackEv.day,
+                            color: fallbackEv.color
                         });
                     }
                 }
@@ -1671,7 +1718,6 @@
             const realYear = realNow.getFullYear();
             const realMonth = realNow.getMonth();
 
-            // Si en la nube todavía está guardado un mes anterior al actual, reiniciarlo al mes actual con casillas vacías
             if (remote.year !== realYear || remote.month !== realMonth) {
                 state = {
                     ...state,
@@ -1717,7 +1763,6 @@
                 b.style.backgroundColor = bg;
             });
 
-            // Acomoda automáticamente al mes real actual si ya terminó el mes anterior
             await ensureAutoMonthRollover(false);
 
             document.getElementById('poster-title').textContent = (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
@@ -1737,7 +1782,6 @@
 
             syncFromCloud();
             setInterval(syncFromCloud, 3000);
-            // Verifica cada 30 segundos si cambió el último día del mes para hacer el cambio automático
             setInterval(() => ensureAutoMonthRollover(true), 30000);
 
             window.addEventListener('resize', updateResponsiveScale);
@@ -1777,10 +1821,10 @@
                 reader.onload = ev => {
                     const img = new Image();
                     img.onload = async () => {
-                        const c = document.createElement('canvas'); c.width = 160; c.height = 160;
+                        const c = document.createElement('canvas'); c.width = 240; c.height = 240;
                         const ctx = c.getContext('2d'), min = Math.min(img.width, img.height);
-                        ctx.drawImage(img, (img.width-min)/2, (img.height-min)/2, min, min, 0, 0, 160, 160);
-                        state.profilePhotos[selectedMusicianForAvail] = c.toDataURL('image/jpeg', 0.8);
+                        ctx.drawImage(img, (img.width-min)/2, (img.height-min)/2, min, min, 0, 0, 240, 240);
+                        state.profilePhotos[selectedMusicianForAvail] = c.toDataURL('image/jpeg', 0.85);
                         syncMusicianSelectors(); await CloudRelay.pushMemberData(currentRoomId, selectedMusicianForAvail, state); showToast('✓ Foto actualizada');
                     };
                     img.src = ev.target.result;
@@ -1871,7 +1915,7 @@
                     ? `Día de ensayo el ${dow} ${editingDaySaved} a las ${rehearsalTimeVal}`
                     : `Actualización lista para el ${dow} ${editingDaySaved} (${songs.length} canciones)`;
 
-                state.days[editingDaySaved] = {
+                const dayData = {
                     active: isActiveChecked,
                     isRehearsal: isRehearsalChecked,
                     rehearsalTime: isRehearsalChecked ? rehearsalTimeVal : '',
@@ -1880,7 +1924,9 @@
                     EG2: document.getElementById('input-EG2').value, AG: document.getElementById('input-AG').value,
                     V: voices, S: document.getElementById('input-S').value, songs
                 };
+                state.days[editingDaySaved] = dayData;
 
+                const mentionedMembers = isRehearsalChecked ? [] : extractMentionedMembersForService(dayData);
                 const nowTs = Date.now();
                 const actorSig = getCurrentActorSignature();
                 const alertColor = isRehearsalChecked ? 'green' : 'blue';
@@ -1892,7 +1938,8 @@
                     day: editingDaySaved,
                     color: alertColor,
                     actor: actorSig,
-                    targetMember: ''
+                    targetMember: '',
+                    mentionedMembers
                 };
                 appendAlertToHistory(state, alertEntry);
                 acknowledgedAlertIds.add(alertEntry.id);
@@ -1905,6 +1952,7 @@
                 state.lastAlertColor = alertColor;
                 state.lastAlertActor = actorSig;
                 state.lastAlertTarget = '';
+                state.lastAlertMembers = mentionedMembers;
                 localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
 
                 document.getElementById('edit-modal').classList.add('hidden');
