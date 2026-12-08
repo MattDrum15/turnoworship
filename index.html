@@ -12,7 +12,6 @@
     <link id="dynamic-apple-icon" rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23132B4C'/%3E%3Cg fill='none' stroke='%23EFECE6' stroke-linecap='round'%3E%3Ccircle cx='262' cy='262' r='186' stroke-width='20'/%3E%3Ccircle cx='262' cy='262' r='160' stroke-width='10'/%3E%3C/g%3E%3Cg fill='%23EFECE6'%3E%3Ccircle cx='262' cy='68' r='11'/%3E%3Ccircle cx='399' cy='125' r='11'/%3E%3Ccircle cx='456' cy='262' r='11'/%3E%3Ccircle cx='399' cy='399' r='11'/%3E%3Ccircle cx='262' cy='456' r='11'/%3E%3Ccircle cx='125' cy='399' r='11'/%3E%3Ccircle cx='68' cy='262' r='11'/%3E%3C/g%3E%3Ccircle cx='262' cy='262' r='56' fill='%23EFECE6'/%3E%3Cg stroke='%23132B4C' stroke-width='26' stroke-linecap='round'%3E%3Cline x1='168' y1='64' x2='196' y2='456'/%3E%3Cline x1='208' y1='78' x2='112' y2='452'/%3E%3C/g%3E%3Cg stroke='%23EFECE6' stroke-width='13' stroke-linecap='round'%3E%3Cline x1='168' y1='64' x2='196' y2='456'/%3E%3Cline x1='208' y1='78' x2='112' y2='452'/%3E%3C/g%3E%3Cellipse cx='167' cy='54' rx='11' ry='16' transform='rotate(-4 167 54)' fill='%23EFECE6'/%3E%3Cellipse cx='211' cy='68' rx='11' ry='16' transform='rotate(14 211 68)' fill='%23EFECE6'/%3E%3Ctext x='262' y='266' fill='%23EF2B2D' font-family='Georgia, cursive' font-style='italic' font-weight='700' font-size='64' text-anchor='middle'%3ETurno%3C/text%3E%3Ctext x='262' y='292' fill='%23111827' font-family='Arial, sans-serif' font-weight='800' font-size='14' letter-spacing='3' text-anchor='middle'%3EWORSHIP%3C/text%3E%3C/svg%3E">
     <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23132B4C'/%3E%3Cg fill='none' stroke='%23EFECE6' stroke-linecap='round'%3E%3Ccircle cx='262' cy='262' r='186' stroke-width='20'/%3E%3Ccircle cx='262' cy='262' r='160' stroke-width='10'/%3E%3C/g%3E%3Ccircle cx='262' cy='262' r='56' fill='%23EFECE6'/%3E%3Cg stroke='%23EFECE6' stroke-width='13' stroke-linecap='round'%3E%3Cline x1='168' y1='64' x2='196' y2='456'/%3E%3Cline x1='208' y1='78' x2='112' y2='452'/%3E%3C/g%3E%3Ctext x='262' y='266' fill='%23EF2B2D' font-family='Georgia, cursive' font-style='italic' font-weight='700' font-size='64' text-anchor='middle'%3ETurno%3C/text%3E%3Ctext x='262' y='292' fill='%23111827' font-family='Arial, sans-serif' font-weight='800' font-size='14' letter-spacing='3' text-anchor='middle'%3EWORSHIP%3C/text%3E%3C/svg%3E">
     <script>
-        // Genera el ícono PNG 512x512 exacto del logo Turno Worship (baquetas + batería) para iOS/Android al instalar en Pantalla de Inicio
         (function applyCustomAppIcon() {
             try {
                 const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
@@ -94,9 +93,10 @@
             margin: 0;
             padding: 0;
             overflow: hidden;
-            height: 100vh;
-            height: 100dvh;
-            width: 100vw;
+            position: fixed;
+            inset: 0;
+            height: 100%;
+            width: 100%;
         }
         body {
             background-image:
@@ -110,7 +110,7 @@
         }
         #poster-canvas {
             width: 720px;
-            min-height: 1200px;
+            min-height: 1120px;
             background-color: transparent;
             position: relative;
             box-sizing: border-box;
@@ -253,11 +253,11 @@
                     <span class="text-[#93C5FD] font-bold text-lg">›</span>
                 </button>
 
-                <!-- Botón Director: Pedir disponibilidad a todo el grupo -->
-                <button id="btn-request-group-avail" type="button" class="admin-only hidden w-full flex items-center justify-between bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] hover:from-[#3B82F6] hover:to-[#2563EB] text-white p-4 rounded-2xl border border-[#93C5FD]/40 shadow-lg cursor-pointer">
+                <!-- Botón Director: Pedir disponibilidad a todo el grupo (Anaranjado) -->
+                <button id="btn-request-group-avail" type="button" class="admin-only hidden w-full flex items-center justify-between bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-400 hover:to-amber-500 text-white p-4 rounded-2xl border border-orange-200/40 shadow-lg cursor-pointer">
                     <div class="text-left">
                         <span class="block text-sm font-extrabold text-white">📣 Pedir Disponibilidad al Grupo</span>
-                        <span class="block text-xs text-blue-100">Envía el aviso "Marcar disponibilidad" a todos al abrir la app</span>
+                        <span class="block text-xs text-orange-100">Envía el aviso anaranjado "Marcar disponibilidad" a todos</span>
                     </div>
                     <span class="text-white font-bold text-lg">›</span>
                 </button>
@@ -300,36 +300,28 @@
         </div>
     </div>
 
-    <!-- NOTIFICACIÓN CENTRAL GRANDE (AZUL GENERAL / VERDE ENSAYO / ROJA TONO PENDIENTE) -->
-    <div id="center-live-alert" class="fixed inset-0 z-40 hidden items-center justify-center p-5 bg-black/55 backdrop-blur-[3px]">
-        <button type="button" id="btn-open-center-alert" class="w-full max-w-md text-left bg-gradient-to-br from-[#3B82F6] via-[#2563EB] to-[#1D4ED8] border-2 border-[#93C5FD]/60 rounded-3xl p-6 shadow-[0_24px_60px_rgba(37,99,235,0.65)] active:scale-[0.98] transition-transform cursor-pointer space-y-3">
-            <div class="flex items-center justify-between gap-2">
-                <span id="center-alert-badge" class="inline-flex items-center gap-2 bg-white/20 text-white text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
-                    <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
-                    Nuevo Aviso
+    <!-- PILA DE NOTIFICACIONES CENTRALES PERSISTENTES (UNA ENCIMA DE OTRA HASTA VERLAS) -->
+    <div id="center-live-alert" class="fixed inset-0 z-40 hidden flex-col items-center justify-center p-4 bg-black/60 backdrop-blur-[3px] overflow-y-auto">
+        <div class="w-full max-w-md my-auto space-y-3">
+            <div id="center-alerts-count-pill" class="hidden text-center">
+                <span class="inline-block bg-white/15 border border-white/25 text-white text-xs font-extrabold px-3.5 py-1 rounded-full">
+                    Tienes 2 avisos pendientes
                 </span>
-                <span class="text-white/90 text-xs font-bold">Toca para abrir ›</span>
             </div>
-            <p id="center-alert-text" class="text-white text-lg sm:text-xl font-extrabold leading-snug">
-                Actualización lista
-            </p>
-            <div class="pt-1 flex items-center justify-between text-xs font-bold text-white/90">
-                <span id="center-alert-subtitle">Presiona esta etiqueta para ver los detalles</span>
-                <span id="center-alert-cta" class="bg-white text-[#1D4ED8] font-extrabold px-3.5 py-1.5 rounded-xl shadow shrink-0">Ver ahora</span>
-            </div>
-        </button>
+            <div id="center-alerts-stack" class="space-y-3 max-h-[76vh] overflow-y-auto pr-0.5"></div>
+        </div>
     </div>
 
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- CALENDARIO PRINCIPAL -->
-    <main id="main-workspace" class="flex-1 flex items-start justify-center p-0 w-full h-full overflow-visible">
-        <div id="canvas-viewport" class="w-full h-full flex justify-center items-start overflow-visible">
-            <div id="scale-wrapper" class="origin-top">
-                <div id="poster-canvas" class="px-3.5 pt-2 pb-2.5 flex flex-col justify-between">
+    <main id="main-workspace" class="flex-1 flex items-center justify-center p-0 w-full h-full overflow-hidden">
+        <div id="canvas-viewport" class="w-full h-full flex justify-center items-center overflow-hidden">
+            <div id="scale-wrapper" class="origin-center">
+                <div id="poster-canvas" class="px-3.5 pt-1.5 pb-2 flex flex-col justify-between">
                     <div class="relative z-10">
                         <!-- HEADER ESTILO PRO -->
-                        <div class="flex items-center justify-between mb-3 pt-1 px-1">
+                        <div class="flex items-center justify-between mb-2.5 pt-0.5 px-1">
                             <button type="button" id="btn-header-avatar" class="relative w-[56px] h-[56px] rounded-full p-[2.5px] bg-gradient-to-tr from-[#3B82F6] via-[#8B5CF6] to-[#EC4899] shadow-xl cursor-pointer shrink-0">
                                 <div class="w-full h-full rounded-full bg-[#111520] flex items-center justify-center overflow-hidden">
                                     <img id="header-profile-avatar-img" src="" alt="Perfil" class="w-full h-full object-cover hidden">
@@ -354,7 +346,7 @@
                         </div>
 
                         <!-- LEYENDA EN CÁPSULAS INDIVIDUALES -->
-                        <div id="legend-bar" class="flex items-center justify-center flex-wrap gap-1.5 mb-3">
+                        <div id="legend-bar" class="flex items-center justify-center flex-wrap gap-1.5 mb-2.5">
                             <span class="legend-pill"><span class="role-circle" data-role-badge="D">D</span><span>Batería</span></span>
                             <span class="legend-pill"><span class="role-circle" data-role-badge="K">K</span><span>Piano</span></span>
                             <span class="legend-pill"><span class="role-circle" data-role-badge="B">B</span><span>Bajo</span></span>
@@ -366,7 +358,7 @@
                         </div>
 
                         <!-- ENCABEZADO DE DÍAS -->
-                        <div id="days-header" class="calendar-grid text-center text-[#9CA3AF] font-bold text-[14px] tracking-wider mb-2">
+                        <div id="days-header" class="calendar-grid text-center text-[#9CA3AF] font-bold text-[14px] tracking-wider mb-1.5">
                             <div class="text-white text-[15px] font-extrabold">DOMINGO</div>
                             <div class="self-center">L</div>
                             <div class="self-center">M</div>
@@ -377,7 +369,7 @@
                         </div>
                     </div>
 
-                    <div id="calendar-weeks" class="relative z-10 flex-1 flex flex-col gap-2"></div>
+                    <div id="calendar-weeks" class="relative z-10 flex-1 flex flex-col gap-1.5"></div>
                 </div>
             </div>
         </div>
@@ -433,7 +425,6 @@
                         <input type="checkbox" id="input-rehearsal" class="w-5 h-5 accent-emerald-500">
                     </label>
                 </div>
-                <!-- Hora del ensayo (visible cuando se marca Día de Ensayo) -->
                 <div id="rehearsal-time-wrapper" class="hidden bg-emerald-950/40 border border-emerald-500/40 rounded-xl p-3.5 flex items-center justify-between gap-3">
                     <label for="input-rehearsal-time" class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Hora del Ensayo:</label>
                     <input type="text" id="input-rehearsal-time" placeholder="Ej. 7:00 PM" value="7:00 PM" class="w-40 bg-[#07090E] border border-emerald-500/40 focus:border-emerald-400 rounded-xl px-3 py-2 text-sm font-extrabold text-white text-center">
@@ -484,7 +475,6 @@
                 <button id="btn-close-view-modal" type="button" class="w-8 h-8 rounded-lg bg-white/10 text-white cursor-pointer">✕</button>
             </div>
             <div class="p-5 space-y-4 overflow-y-auto flex-1">
-                <!-- Vista exclusiva cuando es Día de Ensayo -->
                 <div id="view-rehearsal-only-card" class="hidden bg-gradient-to-br from-emerald-500/25 via-emerald-600/20 to-emerald-900/30 border-2 border-emerald-400/60 rounded-2xl p-8 text-center space-y-3 shadow-xl">
                     <span class="inline-block bg-emerald-500 text-white text-xs font-black px-3.5 py-1 rounded-full uppercase tracking-widest">Aviso del Equipo</span>
                     <div class="text-3xl sm:text-4xl font-black text-white tracking-wide uppercase">DÍA DE ENSAYO</div>
@@ -493,7 +483,6 @@
                         <span id="view-rehearsal-time-text" class="text-2xl sm:text-3xl font-black text-emerald-200">7:00 PM</span>
                     </div>
                 </div>
-                <!-- Vista normal de Servicio (Equipo + Canciones) -->
                 <div id="view-normal-service-sections" class="space-y-4">
                     <div>
                         <span class="block text-xs font-bold uppercase text-[#9CA3AF] mb-2">Equipo del Día</span>
@@ -573,6 +562,7 @@
             days: {}, roleColors: { ...ROLE_COLORS },
             musicians: [...DEFAULT_MUSICIANS],
             availability: {}, adminPin: '1234', songLibrary: {}, profilePhotos: {},
+            alertHistory: [],
             lastAlertTs: 0, lastAlertMsg: '', lastAlertType: 'day', lastAlertDay: 0, lastAlertActor: '', lastAlertColor: 'blue'
         };
 
@@ -580,9 +570,29 @@
         let selectedMusicianForAvail = localStorage.getItem('turno_worship_saved_musician_v1') || '';
         let currentRoomId = localStorage.getItem('turno_worship_room_id') || 'equipo-alabanza';
         let activeLibraryCategoryFilter = 'alabanza', lastSyncedHash = '';
-        let seenAlertTs = Number(localStorage.getItem('turno_worship_seen_alert_ts') || '0');
-        let dismissedPendingKeyAlert = localStorage.getItem('turno_worship_dismissed_pending_key_v1') || '';
-        let pendingCenterAlert = null;
+
+        // Registro persistente de IDs de notificaciones ya abiertas por el usuario
+        let acknowledgedAlertIds = (() => {
+            try {
+                const arr = JSON.parse(localStorage.getItem('turno_worship_ack_alerts_v1') || '[]');
+                return new Set(Array.isArray(arr) ? arr : []);
+            } catch (e) { return new Set(); }
+        })();
+
+        // Lista persistente de notificaciones pendientes sin abrir en este dispositivo
+        let pendingAlertsQueue = (() => {
+            try {
+                const arr = JSON.parse(localStorage.getItem('turno_worship_pending_queue_v1') || '[]');
+                return Array.isArray(arr) ? arr : [];
+            } catch (e) { return []; }
+        })();
+
+        function saveAlertsPersistence() {
+            try {
+                localStorage.setItem('turno_worship_ack_alerts_v1', JSON.stringify([...acknowledgedAlertIds].slice(-120)));
+                localStorage.setItem('turno_worship_pending_queue_v1', JSON.stringify(pendingAlertsQueue));
+            } catch (e) {}
+        }
 
         function getCurrentActorSignature() {
             return `${DEVICE_ACTOR_ID}|${(selectedMusicianForAvail || '').trim().toLowerCase()}`;
@@ -594,6 +604,40 @@
             if (devId && devId === DEVICE_ACTOR_ID) return true;
             if (nameLower && selectedMusicianForAvail && nameLower === selectedMusicianForAvail.trim().toLowerCase()) return true;
             return false;
+        }
+
+        // AudioContext desbloqueado en iOS/Android para tocar sonido corto de un tono en cada aviso
+        let sharedAudioCtx = null;
+        function unlockAudioContext() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+                if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+            } catch (e) {}
+        }
+        document.addEventListener('touchstart', unlockAudioContext, { passive: true });
+        document.addEventListener('click', unlockAudioContext, { passive: true });
+
+        function playSingleToneBeep() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+                if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+
+                const osc = sharedAudioCtx.createOscillator();
+                const gain = sharedAudioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, sharedAudioCtx.currentTime); // Un solo tono corto limpio
+                gain.gain.setValueAtTime(0.0001, sharedAudioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.11, sharedAudioCtx.currentTime + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.0001, sharedAudioCtx.currentTime + 0.22);
+                osc.connect(gain);
+                gain.connect(sharedAudioCtx.destination);
+                osc.start();
+                osc.stop(sharedAudioCtx.currentTime + 0.23);
+            } catch (e) {}
         }
 
         function confirmGreenAndReturnHome(btn, modalId) {
@@ -626,106 +670,133 @@
             }
         }
 
-        function playSoftChime() {
-            try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!AudioCtx) return;
-                const ctx = new AudioCtx();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(880, ctx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(1174.66, ctx.currentTime + 0.14);
-                gain.gain.setValueAtTime(0.06, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start();
-                osc.stop(ctx.currentTime + 0.35);
-            } catch (e) {}
-        }
-
-        function applyCenterAlertTheme(color) {
-            const btn = document.getElementById('btn-open-center-alert');
-            const badge = document.getElementById('center-alert-badge');
-            const cta = document.getElementById('center-alert-cta');
-            if (!btn || !cta || !badge) return;
-
+        function getAlertCardTheme(color) {
             if (color === 'green') {
-                btn.className = 'w-full max-w-md text-left bg-gradient-to-br from-emerald-500 via-emerald-600 to-emerald-700 border-2 border-emerald-200/70 rounded-3xl p-6 shadow-[0_24px_60px_rgba(16,185,129,0.65)] active:scale-[0.98] transition-transform cursor-pointer space-y-3';
-                cta.className = 'bg-white text-emerald-700 font-extrabold px-3.5 py-1.5 rounded-xl shadow shrink-0';
-                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-white animate-ping"></span>Día de Ensayo`;
-            } else if (color === 'red') {
-                btn.className = 'w-full max-w-md text-left bg-gradient-to-br from-red-500 via-red-600 to-rose-700 border-2 border-red-200/75 rounded-3xl p-6 shadow-[0_24px_60px_rgba(239,68,68,0.7)] active:scale-[0.98] transition-transform cursor-pointer space-y-3';
-                cta.className = 'bg-white text-red-700 font-extrabold px-3.5 py-1.5 rounded-xl shadow shrink-0';
-                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-white animate-ping"></span>Tono Pendiente`;
-            } else {
-                btn.className = 'w-full max-w-md text-left bg-gradient-to-br from-[#3B82F6] via-[#2563EB] to-[#1D4ED8] border-2 border-[#93C5FD]/60 rounded-3xl p-6 shadow-[0_24px_60px_rgba(37,99,235,0.65)] active:scale-[0.98] transition-transform cursor-pointer space-y-3';
-                cta.className = 'bg-white text-[#1D4ED8] font-extrabold px-3.5 py-1.5 rounded-xl shadow shrink-0';
-                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-white animate-ping"></span>Nuevo Aviso`;
+                return {
+                    cardClass: 'w-full text-left bg-gradient-to-br from-emerald-500 via-emerald-600 to-emerald-700 border-2 border-emerald-200/75 rounded-3xl p-5 shadow-[0_18px_45px_rgba(16,185,129,0.55)] active:scale-[0.98] transition-transform cursor-pointer space-y-2.5',
+                    ctaClass: 'bg-white text-emerald-700 font-extrabold px-3.5 py-1.5 rounded-xl shadow shrink-0',
+                    badgeText: 'Día de Ensayo'
+                };
             }
+            if (color === 'orange') {
+                return {
+                    cardClass: 'w-full text-left bg-gradient-to-br from-orange-500 via-orange-600 to-amber-600 border-2 border-orange-200/80 rounded-3xl p-5 shadow-[0_18px_45px_rgba(249,115,22,0.6)] active:scale-[0.98] transition-transform cursor-pointer space-y-2.5',
+                    ctaClass: 'bg-white text-orange-700 font-extrabold px-3.5 py-1.5 rounded-xl shadow shrink-0',
+                    badgeText: 'Disponibilidad'
+                };
+            }
+            if (color === 'red') {
+                return {
+                    cardClass: 'w-full text-left bg-gradient-to-br from-red-500 via-red-600 to-rose-700 border-2 border-red-200/80 rounded-3xl p-5 shadow-[0_18px_45px_rgba(239,68,68,0.65)] active:scale-[0.98] transition-transform cursor-pointer space-y-2.5',
+                    ctaClass: 'bg-white text-red-700 font-extrabold px-3.5 py-1.5 rounded-xl shadow shrink-0',
+                    badgeText: 'Tono Pendiente'
+                };
+            }
+            return {
+                cardClass: 'w-full text-left bg-gradient-to-br from-[#3B82F6] via-[#2563EB] to-[#1D4ED8] border-2 border-[#93C5FD]/65 rounded-3xl p-5 shadow-[0_18px_45px_rgba(37,99,235,0.6)] active:scale-[0.98] transition-transform cursor-pointer space-y-2.5',
+                ctaClass: 'bg-white text-[#1D4ED8] font-extrabold px-3.5 py-1.5 rounded-xl shadow shrink-0',
+                badgeText: 'Nuevo Aviso'
+            };
         }
 
-        function showCenterLiveAlert({ text, type = 'day', day = 0, alertTs = 0, color = 'blue', pendingKeySig = '' }) {
-            pendingCenterAlert = { text, type, day, alertTs, color, pendingKeySig };
-            applyCenterAlertTheme(color);
+        // Renderiza toda la pila de notificaciones pendientes (una encima de otra) y solo quita la que el usuario toque en "Ver ahora"
+        function renderPendingAlertsStack() {
             const overlay = document.getElementById('center-live-alert');
-            const titleEl = document.getElementById('center-alert-text');
-            const subEl = document.getElementById('center-alert-subtitle');
-            if (titleEl) titleEl.textContent = text;
-            if (subEl) {
-                if (type === 'pending_key') {
-                    subEl.textContent = day ? `Toca para ir al repertorio del día ${day} y elegir tu tono` : 'Toca para ir al repertorio y elegir tu tono';
-                } else if (type === 'availability') {
-                    subEl.textContent = 'Toca para marcar los días que puedes tocar';
-                } else {
-                    subEl.textContent = day ? `Toca para ver los detalles del día ${day}` : 'Toca para ver los detalles';
-                }
-            }
-            if (overlay) {
-                overlay.classList.remove('hidden');
-                overlay.classList.add('flex');
-            }
-            playSoftChime();
-        }
+            const stack = document.getElementById('center-alerts-stack');
+            const countPill = document.getElementById('center-alerts-count-pill');
+            if (!overlay || !stack) return;
 
-        function dismissAndOpenCenterAlert() {
-            const overlay = document.getElementById('center-live-alert');
-            if (overlay) {
+            if (!pendingAlertsQueue.length) {
                 overlay.classList.add('hidden');
                 overlay.classList.remove('flex');
+                stack.innerHTML = '';
+                return;
             }
-            if (!pendingCenterAlert) return;
 
-            const { type, day, alertTs, pendingKeySig } = pendingCenterAlert;
-            if (alertTs && alertTs > seenAlertTs) {
-                seenAlertTs = alertTs;
-                localStorage.setItem('turno_worship_seen_alert_ts', String(seenAlertTs));
+            if (countPill) {
+                if (pendingAlertsQueue.length > 1) {
+                    countPill.classList.remove('hidden');
+                    countPill.querySelector('span').textContent = `Tienes ${pendingAlertsQueue.length} avisos pendientes por ver`;
+                } else {
+                    countPill.classList.add('hidden');
+                }
             }
-            if (pendingKeySig) {
-                dismissedPendingKeyAlert = pendingKeySig;
-                localStorage.setItem('turno_worship_dismissed_pending_key_v1', dismissedPendingKeyAlert);
-            }
-            pendingCenterAlert = null;
 
-            if (type === 'availability') {
+            stack.innerHTML = '';
+            pendingAlertsQueue.forEach(item => {
+                const theme = getAlertCardTheme(item.color);
+                const subText = item.type === 'pending_key'
+                    ? (item.day ? `Toca "Ver ahora" para ir al repertorio del día ${item.day} y elegir tu tono` : 'Toca "Ver ahora" para elegir tu tono')
+                    : item.type === 'availability'
+                        ? 'Toca "Ver ahora" para marcar los días que puedes tocar'
+                        : (item.day ? `Toca "Ver ahora" para ver los detalles del día ${item.day}` : 'Toca "Ver ahora" para abrir');
+
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = theme.cardClass;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center gap-2 bg-white/20 text-white text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
+                            <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+                            ${theme.badgeText}
+                        </span>
+                        <span class="text-white/90 text-xs font-bold">Pendiente</span>
+                    </div>
+                    <p class="text-white text-base sm:text-lg font-extrabold leading-snug">${item.text}</p>
+                    <div class="pt-0.5 flex items-center justify-between gap-2 text-xs font-bold text-white/90">
+                        <span class="truncate">${subText}</span>
+                        <span class="${theme.ctaClass}">Ver ahora</span>
+                    </div>
+                `;
+                card.onclick = () => openAndConsumeAlert(item.id);
+                stack.appendChild(card);
+            });
+
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+        }
+
+        function enqueueAlertIfNew(alertItem) {
+            if (!alertItem || !alertItem.id) return false;
+            if (acknowledgedAlertIds.has(alertItem.id)) return false;
+            if (pendingAlertsQueue.some(a => a.id === alertItem.id)) return false;
+
+            // La más reciente aparece arriba de la pila
+            pendingAlertsQueue.unshift(alertItem);
+            saveAlertsPersistence();
+            renderPendingAlertsStack();
+            playSingleToneBeep();
+            return true;
+        }
+
+        function openAndConsumeAlert(alertId) {
+            const idx = pendingAlertsQueue.findIndex(a => a.id === alertId);
+            if (idx === -1) return;
+            const [item] = pendingAlertsQueue.splice(idx, 1);
+            acknowledgedAlertIds.add(item.id);
+            saveAlertsPersistence();
+            renderPendingAlertsStack();
+
+            if (item.type === 'availability') {
                 renderAvailabilityModal();
                 const am = document.getElementById('availability-modal');
                 am.classList.remove('hidden');
                 am.classList.add('flex');
-            } else if (type === 'pending_key') {
-                if (day && (state.days?.[day]?.active || state.days?.[day]?.isRehearsal)) {
-                    openSetlistViewModal(Number(day));
+            } else if (item.type === 'pending_key') {
+                if (item.day && (state.days?.[item.day]?.active || state.days?.[item.day]?.isRehearsal)) {
+                    openSetlistViewModal(Number(item.day));
                 }
-            } else if (day && (state.days?.[day]?.active || state.days?.[day]?.isRehearsal)) {
-                if (isAdminUnlocked) openEditModal(Number(day));
-                else openSetlistViewModal(Number(day));
+            } else if (item.day && (state.days?.[item.day]?.active || state.days?.[item.day]?.isRehearsal)) {
+                if (isAdminUnlocked) openEditModal(Number(item.day));
+                else openSetlistViewModal(Number(item.day));
             }
         }
 
-        function findPendingSongForCurrentUser() {
+        // Busca todas las canciones asignadas a esta persona cuyo tono siga en Pendiente
+        function findAllPendingSongsForCurrentUser() {
             const myName = (selectedMusicianForAvail || '').trim().toLowerCase();
-            if (!myName) return null;
+            if (!myName) return [];
+            const results = [];
             const dayKeys = Object.keys(state.days || {}).map(Number).sort((a, b) => a - b);
             for (const d of dayKeys) {
                 const svc = state.days[d];
@@ -736,12 +807,20 @@
                     const singerLower = (s.singer || '').trim().toLowerCase();
                     const keyLower = (s.key || 'Pendiente').trim().toLowerCase();
                     if (singerLower === myName && (!s.key || keyLower === 'pendiente')) {
-                        const sig = `${state.year}-${state.month}-${d}-${idx}-${s.title}-${myName}`;
-                        return { day: d, idx, song: s, sig };
+                        const sig = `pk_${state.year}_${state.month}_${d}_${idx}_${normalizeSongKey(s.title)}_${myName}`;
+                        results.push({ day: d, idx, song: s, sig });
                     }
                 }
             }
-            return null;
+            return results;
+        }
+
+        function appendAlertToHistory(st, alertEntry) {
+            const list = Array.isArray(st.alertHistory) ? [...st.alertHistory] : [];
+            if (!list.some(x => x.id === alertEntry.id)) {
+                list.push(alertEntry);
+            }
+            st.alertHistory = list.slice(-25);
         }
 
         const CloudRelay = (() => {
@@ -765,6 +844,7 @@
                     musicians: st.musicians || DEFAULT_MUSICIANS,
                     adminPin: st.adminPin || '1234',
                     songLibrary: st.songLibrary || {},
+                    alertHistory: Array.isArray(st.alertHistory) ? st.alertHistory.slice(-25) : [],
                     lastAlertTs: st.lastAlertTs || Date.now(),
                     lastAlertMsg: st.lastAlertMsg || '',
                     lastAlertType: st.lastAlertType || 'day',
@@ -790,19 +870,31 @@
                 const b = baseUrl(r);
                 const nowTs = Date.now();
                 const actorSig = getCurrentActorSignature();
+                const alertEntry = {
+                    id: `al_${nowTs}_${Math.random().toString(36).slice(2, 6)}`,
+                    ts: nowTs,
+                    text: alertMsg || '',
+                    type: 'day',
+                    day: Number(d),
+                    color: 'blue',
+                    actor: actorSig
+                };
+                appendAlertToHistory(state, alertEntry);
+                acknowledgedAlertIds.add(alertEntry.id);
+                saveAlertsPersistence();
+
                 state.lastAlertTs = nowTs;
-                state.lastAlertMsg = alertMsg || '';
+                state.lastAlertMsg = alertEntry.text;
                 state.lastAlertType = 'day';
                 state.lastAlertDay = Number(d);
                 state.lastAlertActor = actorSig;
                 state.lastAlertColor = 'blue';
-                seenAlertTs = nowTs;
-                localStorage.setItem('turno_worship_seen_alert_ts', String(seenAlertTs));
 
                 await fbPut(`${b}/director/days/${Number(d)}/songs/${Number(idx)}/key`, k);
                 await fbPatch(`${b}/director`, {
+                    alertHistory: state.alertHistory,
                     lastAlertTs: nowTs,
-                    lastAlertMsg: alertMsg || '',
+                    lastAlertMsg: alertEntry.text,
                     lastAlertType: 'day',
                     lastAlertDay: Number(d),
                     lastAlertActor: actorSig,
@@ -824,6 +916,7 @@
                 return {
                     ...dir,
                     days: dir.days || {},
+                    alertHistory: Array.isArray(dir.alertHistory) ? dir.alertHistory : [],
                     musicians: Array.isArray(data.musicians_v2) ? data.musicians_v2 : (dir.musicians || state.musicians),
                     availability: mergedAvail,
                     profilePhotos: mergedPhotos
@@ -948,7 +1041,6 @@
                         cell.className = 'day-card-interactive free-day-glass rounded-xl py-2.5 px-0.5 flex flex-col items-center justify-start';
                         cell.innerHTML = `<span class="text-[13px] font-semibold text-[#6B7280] leading-none mt-0.5">${dayNum}</span>`;
                     } else if (isRehearsal) {
-                        // Día de Ensayo: siempre en VERDE para todos, con letras grandes "ENSAYO" y su hora
                         const rehTime = (svc.rehearsalTime || '').trim();
                         if (!isWideCol) {
                             cell.className = 'day-card-interactive rehearsal-card-green rounded-xl py-1.5 px-0.5 flex flex-col items-center justify-between overflow-hidden';
@@ -1023,18 +1115,32 @@
             }
         }
 
+        // Cálculo exacto usando el contenedor real visible para que nunca se corte abajo en iOS
         function updateResponsiveScale() {
-            const wrapper = document.getElementById('scale-wrapper'), poster = document.getElementById('poster-canvas');
-            if (!wrapper || !poster) return;
-            const fullW = document.documentElement.clientWidth || window.innerWidth;
-            const fullH = (document.documentElement.clientHeight || window.innerHeight) - 16;
-            poster.style.height = 'auto'; poster.style.width = '720px';
-            const naturalH = Math.max(980, poster.scrollHeight);
-            const scale = Math.min((fullW - 8) / 720, fullH / naturalH);
-            poster.style.width = `${Math.max(720, Math.round((fullW - 8) / scale))}px`;
-            poster.style.height = `${Math.round(fullH / scale)}px`;
-            wrapper.style.transformOrigin = 'top center';
-            wrapper.style.transform = `scale(${scale})`;
+            const wrapper = document.getElementById('scale-wrapper');
+            const poster = document.getElementById('poster-canvas');
+            const viewport = document.getElementById('canvas-viewport');
+            if (!wrapper || !poster || !viewport) return;
+
+            const rect = viewport.getBoundingClientRect();
+            const availW = Math.max(300, (rect.width || window.innerWidth) - 8);
+            const availH = Math.max(460, (rect.height || window.innerHeight) - 8);
+
+            poster.style.height = 'auto';
+            poster.style.width = '720px';
+            const naturalH = Math.max(960, poster.scrollHeight);
+
+            const scale = Math.min(availW / 720, availH / naturalH);
+            const scaledW = Math.floor(720 * scale);
+            const scaledH = Math.floor(naturalH * scale);
+
+            poster.style.width = '720px';
+            poster.style.height = `${naturalH}px`;
+            wrapper.style.width = `${scaledW}px`;
+            wrapper.style.height = `${scaledH}px`;
+            poster.style.transformOrigin = 'top left';
+            poster.style.transform = `scale(${scale})`;
+            wrapper.style.transform = 'none';
         }
 
         function syncMusicianSelectors() {
@@ -1323,7 +1429,6 @@
             const rehOnlyCard = document.getElementById('view-rehearsal-only-card');
             const normalSections = document.getElementById('view-normal-service-sections');
 
-            // Si es Día de Ensayo, muestra ÚNICAMENTE "DÍA DE ENSAYO" y la hora programada
             if (svc.isRehearsal) {
                 if (rehOnlyCard) rehOnlyCard.classList.remove('hidden');
                 if (normalSections) normalSections.classList.add('hidden');
@@ -1408,44 +1513,60 @@
         }
 
         function evaluateAlertsForCurrentUser(remote) {
-            const pendingSongInfo = findPendingSongForCurrentUser();
-            if (pendingSongInfo && pendingSongInfo.sig !== dismissedPendingKeyAlert) {
-                if (remote.lastAlertTs && remote.lastAlertTs > seenAlertTs) {
-                    seenAlertTs = remote.lastAlertTs;
-                    localStorage.setItem('turno_worship_seen_alert_ts', String(seenAlertTs));
-                }
-                const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, pendingSongInfo.day).getDay()];
-                showCenterLiveAlert({
-                    text: `Selecciona el tono de tu canción: "${pendingSongInfo.song.title}" (${dow} ${pendingSongInfo.day})`,
+            // 1) Canciones asignadas a esta persona con tono Pendiente -> tarjeta ROJA persistente en la pila
+            const pendingSongs = findAllPendingSongsForCurrentUser();
+            pendingSongs.forEach(item => {
+                const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, item.day).getDay()];
+                enqueueAlertIfNew({
+                    id: item.sig,
+                    text: `Selecciona el tono de tu canción: "${item.song.title}" (${dow} ${item.day})`,
                     type: 'pending_key',
-                    day: pendingSongInfo.day,
-                    color: 'red',
-                    pendingKeySig: pendingSongInfo.sig
+                    day: item.day,
+                    color: 'red'
                 });
-                return;
-            }
+            });
 
-            if (remote.lastAlertTs && remote.lastAlertTs > seenAlertTs && remote.lastAlertMsg) {
+            // 2) Historial de avisos generales del grupo (verde ensayo / naranja disponibilidad / azul cambios)
+            const historyList = Array.isArray(remote.alertHistory) ? remote.alertHistory : [];
+            if (historyList.length > 0) {
+                historyList.forEach(ev => {
+                    if (!ev || !ev.id) return;
+                    if (isOwnAction(ev.actor)) {
+                        acknowledgedAlertIds.add(ev.id);
+                        return;
+                    }
+                    enqueueAlertIfNew({
+                        id: ev.id,
+                        text: ev.text,
+                        type: ev.type || 'day',
+                        day: Number(ev.day || 0),
+                        color: ev.color || 'blue'
+                    });
+                });
+                saveAlertsPersistence();
+            } else if (remote.lastAlertTs && remote.lastAlertMsg) {
+                const fallbackId = `al_${remote.lastAlertTs}`;
                 if (isOwnAction(remote.lastAlertActor)) {
-                    seenAlertTs = remote.lastAlertTs;
-                    localStorage.setItem('turno_worship_seen_alert_ts', String(seenAlertTs));
+                    acknowledgedAlertIds.add(fallbackId);
+                    saveAlertsPersistence();
                 } else {
-                    const alertColor = remote.lastAlertColor === 'green' ? 'green' : 'blue';
-                    showCenterLiveAlert({
+                    enqueueAlertIfNew({
+                        id: fallbackId,
                         text: remote.lastAlertMsg,
                         type: remote.lastAlertType || 'day',
                         day: Number(remote.lastAlertDay || 0),
-                        alertTs: remote.lastAlertTs,
-                        color: alertColor
+                        color: remote.lastAlertColor || 'blue'
                     });
                 }
             }
+
+            renderPendingAlertsStack();
         }
 
         async function syncFromCloud() {
             const remote = await CloudRelay.pullFullRoomState(currentRoomId);
             if (!remote) return;
-            const h = JSON.stringify({ u: remote.updatedAt, d: remote.days, m: remote.musicians, a: remote.lastAlertTs });
+            const h = JSON.stringify({ u: remote.updatedAt, d: remote.days, m: remote.musicians, a: remote.lastAlertTs, h: remote.alertHistory?.length });
             if (h === lastSyncedHash) return;
             lastSyncedHash = h;
             state = { ...state, ...remote };
@@ -1471,14 +1592,31 @@
             document.getElementById('select-month').value = String(state.month);
             document.getElementById('select-year').value = String(state.year);
 
-            syncMusicianSelectors(); updateLibraryCounts(); renderCalendar(); updateResponsiveScale();
-            syncFromCloud(); setInterval(syncFromCloud, 3000);
+            syncMusicianSelectors();
+            updateLibraryCounts();
+            renderCalendar();
+            renderPendingAlertsStack();
+
+            // Recalcula escala en múltiples tiempos para garantizar encuadre completo en iOS PWA
+            updateResponsiveScale();
+            setTimeout(updateResponsiveScale, 80);
+            setTimeout(updateResponsiveScale, 300);
+            setTimeout(updateResponsiveScale, 800);
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(updateResponsiveScale);
+            }
+
+            syncFromCloud();
+            setInterval(syncFromCloud, 3000);
             window.addEventListener('resize', updateResponsiveScale);
+            window.addEventListener('orientationchange', () => setTimeout(updateResponsiveScale, 200));
+            window.addEventListener('pageshow', () => setTimeout(updateResponsiveScale, 100));
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) setTimeout(updateResponsiveScale, 100);
+            });
 
             document.getElementById('btn-prev-month').onclick = () => changeMonthBy(-1);
             document.getElementById('btn-next-month').onclick = () => changeMonthBy(1);
-
-            document.getElementById('btn-open-center-alert').onclick = () => dismissAndOpenCenterAlert();
 
             document.getElementById('btn-toggle-menu').onclick = () => { document.getElementById('main-menu-screen').classList.remove('hidden'); document.getElementById('main-menu-screen').classList.add('flex'); };
             document.getElementById('btn-header-avatar').onclick = () => { document.getElementById('main-menu-screen').classList.remove('hidden'); document.getElementById('main-menu-screen').classList.add('flex'); };
@@ -1514,22 +1652,35 @@
                 inp.value = ''; syncMusicianSelectors(); await CloudRelay.pushDirectorState(currentRoomId, state); showToast(`✓ ${name} agregado`);
             };
 
+            // Director: Enviar solicitud de marcar disponibilidad a todos en color ANARANJADO
             document.getElementById('btn-request-group-avail').onclick = async () => {
                 const nowTs = Date.now();
+                const actorSig = getCurrentActorSignature();
+                const alertEntry = {
+                    id: `al_${nowTs}_${Math.random().toString(36).slice(2, 6)}`,
+                    ts: nowTs,
+                    text: 'Marcar disponibilidad',
+                    type: 'availability',
+                    day: 0,
+                    color: 'orange',
+                    actor: actorSig
+                };
+                appendAlertToHistory(state, alertEntry);
+                acknowledgedAlertIds.add(alertEntry.id);
+                saveAlertsPersistence();
+
                 state.lastAlertTs = nowTs;
-                state.lastAlertMsg = 'Marcar disponibilidad';
+                state.lastAlertMsg = alertEntry.text;
                 state.lastAlertType = 'availability';
                 state.lastAlertDay = 0;
-                state.lastAlertColor = 'blue';
-                state.lastAlertActor = getCurrentActorSignature();
-                seenAlertTs = nowTs;
-                localStorage.setItem('turno_worship_seen_alert_ts', String(seenAlertTs));
+                state.lastAlertColor = 'orange';
+                state.lastAlertActor = actorSig;
                 localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
 
                 document.getElementById('main-menu-screen').classList.add('hidden');
                 updateResponsiveScale();
                 const ok = await CloudRelay.pushDirectorState(currentRoomId, state);
-                if (ok) showToast('✓ Aviso "Marcar disponibilidad" enviado a todos');
+                if (ok) showToast('✓ Aviso anaranjado "Marcar disponibilidad" enviado');
             };
 
             document.getElementById('btn-availability').onclick = () => { renderAvailabilityModal(); const am = document.getElementById('availability-modal'); am.classList.remove('hidden'); am.classList.add('flex'); };
@@ -1563,8 +1714,8 @@
                 } else showToast('PIN incorrecto');
             };
 
-            document.getElementById('select-month').onchange = async e => { state.month = Number(e.target.value); state.customTitle = MONTH_NAMES[state.month]; state.days = buildRotationForMonth(state.year, state.month); document.getElementById('poster-title').textContent = state.customTitle; renderCalendar(); await CloudRelay.pushDirectorState(currentRoomId, state); };
-            document.getElementById('select-year').onchange = async e => { state.year = Number(e.target.value); state.days = buildRotationForMonth(state.year, state.month); renderCalendar(); await CloudRelay.pushDirectorState(currentRoomId, state); };
+            document.getElementById('select-month').onchange = async e => { state.month = Number(e.target.value); state.customTitle = MONTH_NAMES[state.month]; state.days = buildRotationForMonth(state.year, state.month); document.getElementById('poster-title').textContent = state.customTitle; renderCalendar(); updateResponsiveScale(); await CloudRelay.pushDirectorState(currentRoomId, state); };
+            document.getElementById('select-year').onchange = async e => { state.year = Number(e.target.value); state.days = buildRotationForMonth(state.year, state.month); renderCalendar(); updateResponsiveScale(); await CloudRelay.pushDirectorState(currentRoomId, state); };
 
             document.getElementById('input-rehearsal').onchange = () => toggleRehearsalTimeVisibility();
             document.getElementById('btn-add-voice-row').onclick = () => addVoiceSelect('');
@@ -1615,18 +1766,34 @@
                     EG2: document.getElementById('input-EG2').value, AG: document.getElementById('input-AG').value,
                     V: voices, S: document.getElementById('input-S').value, songs
                 };
-                state.lastAlertTs = Date.now();
+
+                const nowTs = Date.now();
+                const actorSig = getCurrentActorSignature();
+                const alertColor = isRehearsalChecked ? 'green' : 'blue';
+                const alertEntry = {
+                    id: `al_${nowTs}_${Math.random().toString(36).slice(2, 6)}`,
+                    ts: nowTs,
+                    text: alertText,
+                    type: 'day',
+                    day: editingDaySaved,
+                    color: alertColor,
+                    actor: actorSig
+                };
+                appendAlertToHistory(state, alertEntry);
+                acknowledgedAlertIds.add(alertEntry.id);
+                saveAlertsPersistence();
+
+                state.lastAlertTs = nowTs;
                 state.lastAlertMsg = alertText;
                 state.lastAlertType = 'day';
                 state.lastAlertDay = editingDaySaved;
-                state.lastAlertColor = isRehearsalChecked ? 'green' : 'blue';
-                state.lastAlertActor = getCurrentActorSignature();
-                seenAlertTs = state.lastAlertTs;
-                localStorage.setItem('turno_worship_seen_alert_ts', String(seenAlertTs));
+                state.lastAlertColor = alertColor;
+                state.lastAlertActor = actorSig;
                 localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
 
                 document.getElementById('edit-modal').classList.add('hidden');
                 renderCalendar();
+                updateResponsiveScale();
                 evaluateAlertsForCurrentUser(state);
                 const savedOk = await CloudRelay.pushDirectorState(currentRoomId, state);
                 if (savedOk) showToast('✓ Guardado y publicado en vivo para todos');
