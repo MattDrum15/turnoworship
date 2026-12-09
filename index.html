@@ -311,6 +311,27 @@
         </div>
     </div>
 
+    <!-- PESTAÑA CREAR ROL DEL MES (MODO DIRECTOR: GENERA ROLES Y MANDA UNA SOLA NOTIFICACIÓN POR MES AL DAR ACEPTAR) -->
+    <div id="create-roster-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+        <div class="bg-[#10131C] border border-[#3B66DF]/45 rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+            <div class="bg-[#07090E] px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+                <div>
+                    <h3 id="create-roster-title" class="text-lg font-extrabold text-white">Crear Rol del Mes</h3>
+                    <p class="text-[11px] text-[#93C5FD]">Asigna todo el mes y al dar Aceptar se enviará una sola notificación al equipo</p>
+                </div>
+                <button id="btn-close-create-roster" type="button" class="w-9 h-9 rounded-xl bg-white/10 text-white cursor-pointer shrink-0">✕</button>
+            </div>
+
+            <div id="create-roster-days-container" class="p-4 space-y-4 overflow-y-auto flex-1"></div>
+
+            <div class="p-4 bg-[#07090E] border-t border-white/10 shrink-0">
+                <button type="button" id="btn-accept-create-roster" class="w-full bg-[#3B66DF] hover:bg-[#4F7DF3] text-white text-base font-extrabold py-4 rounded-2xl shadow-xl cursor-pointer transition-colors">
+                    Aceptar
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- MENÚ PRINCIPAL -->
     <div id="main-menu-screen" class="fixed inset-0 z-40 hidden flex-col bg-[#07090E] overflow-y-auto">
         <div class="max-w-lg mx-auto w-full flex-1 flex flex-col justify-between px-5 pb-6 pt-12 sm:p-6 gap-5">
@@ -365,6 +386,15 @@
                         <span class="block text-xs text-[#8E95A5]">Elige los jueves y domingos que puedes tocar</span>
                     </div>
                     <span class="text-[#93C5FD] font-bold text-lg">›</span>
+                </button>
+
+                <!-- Botón Director: Crear rol (abre pestaña para generar todo el rol del mes y manda 1 sola notificación al dar Aceptar) -->
+                <button id="btn-create-month-roster" type="button" class="admin-only hidden w-full flex items-center justify-between bg-gradient-to-r from-[#3B66DF] to-[#2563EB] hover:from-[#4F7DF3] hover:to-[#3B66DF] text-white p-4 rounded-2xl border border-[#93C5FD]/45 shadow-lg cursor-pointer">
+                    <div class="text-left">
+                        <span class="block text-sm font-extrabold text-white">✨ Crear rol</span>
+                        <span class="block text-xs text-blue-100">Genera el rol del mes y envía una sola notificación al aceptar</span>
+                    </div>
+                    <span class="text-white font-bold text-lg">›</span>
                 </button>
 
                 <!-- Botón Director: Copiar Rol del Mes para WhatsApp (solo días, nombres e instrumentos) -->
@@ -566,7 +596,7 @@
                 </div>
                 <div class="flex justify-end gap-2 pt-3 border-t border-white/10">
                     <button type="button" id="btn-cancel-modal" class="px-4 py-2 rounded-xl text-xs font-bold bg-white/10 text-white cursor-pointer">Cancelar</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-[#3B66DF] text-white cursor-pointer">Guardar y Notificar</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-[#3B66DF] text-white cursor-pointer">Guardar</button>
                 </div>
             </form>
         </div>
@@ -765,12 +795,33 @@
             return [...set];
         }
 
+        function extractAllMentionedMembersInMonth() {
+            const set = new Set();
+            Object.values(state.days || {}).forEach(svc => {
+                if (!svc || !svc.active || svc.isRehearsal) return;
+                extractMentionedMembersForService(svc).forEach(m => set.add(m));
+            });
+            return [...set];
+        }
+
         function isAlertIntendedForCurrentUser(ev) {
             const myName = (selectedMusicianForAvail || '').trim().toLowerCase();
 
             const cleanTarget = (ev?.targetMember || '').trim().toLowerCase();
             if (cleanTarget) {
                 return !!myName && myName === cleanTarget;
+            }
+
+            // Notificación mensual única cuando se crea el rol del mes
+            if (ev?.type === 'monthly_roster') {
+                if (!myName) return false;
+                let allowedList = Array.isArray(ev?.mentionedMembers)
+                    ? ev.mentionedMembers.map(n => String(n).trim().toLowerCase()).filter(Boolean)
+                    : [];
+                if (allowedList.length === 0) {
+                    allowedList = extractAllMentionedMembersInMonth();
+                }
+                return allowedList.length === 0 || allowedList.includes(myName);
             }
 
             if ((ev?.type || 'day') === 'day' && ev?.color !== 'green') {
@@ -1038,6 +1089,75 @@
             modal.classList.add('flex');
         }
 
+        // Pestaña "Crear rol" en Modo Director: permite asignar todos los domingos y jueves del mes y manda 1 sola notificación al darle Aceptar
+        function openCreateMonthRosterModal() {
+            const monthName = (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
+            document.getElementById('create-roster-title').textContent = `Crear Rol — ${monthName} ${state.year}`;
+            const container = document.getElementById('create-roster-days-container');
+            container.innerHTML = '';
+
+            const totalDays = new Date(state.year, state.month + 1, 0).getDate();
+            const musicians = state.musicians || DEFAULT_MUSICIANS;
+            const makeOptions = val => `<option value="">— Sin asignar —</option>` + musicians.map(m => `<option value="${m}" ${m === val ? 'selected' : ''}>${m}</option>`).join('');
+
+            for (let d = 1; d <= totalDays; d++) {
+                const dowIdx = new Date(state.year, state.month, d).getDay();
+                if (dowIdx !== 0 && dowIdx !== 4) continue;
+
+                const svc = state.days?.[d] || { active: true, D: '', K: '', B: '', EG1: '', EG2: '', AG: '', V: '', S: '', songs: [] };
+                const dowName = dowIdx === 0 ? 'DOMINGO' : 'JUEVES';
+                const dayStr = String(d).padStart(2, '0');
+                const key = `${state.year}-${state.month}-${d}`;
+                const yesList = musicians.filter(m => state.availability?.[m]?.[key] === 'yes');
+
+                const block = document.createElement('div');
+                block.className = 'roster-day-block bg-[#07090E] border border-white/10 rounded-2xl p-4 space-y-3';
+                block.dataset.day = String(d);
+                block.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="day-badge-pill text-sm px-3 py-1">${dayStr}</span>
+                            <span class="text-sm font-black text-white">${dowName}</span>
+                        </div>
+                        <span class="text-[11px] font-bold text-emerald-400 truncate max-w-[55%]">${yesList.length ? '✓ Disponibles: ' + yesList.join(', ') : 'Sin disponibilidad marcada'}</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div><label class="block text-[10.5px] font-bold text-[#9CA3AF] mb-1">D • Batería</label><select data-role="D" class="roster-role-sel w-full bg-[#10131C] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white">${makeOptions(svc.D || '')}</select></div>
+                        <div><label class="block text-[10.5px] font-bold text-[#9CA3AF] mb-1">K • Piano</label><select data-role="K" class="roster-role-sel w-full bg-[#10131C] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white">${makeOptions(svc.K || '')}</select></div>
+                        <div><label class="block text-[10.5px] font-bold text-[#9CA3AF] mb-1">B • Bajo</label><select data-role="B" class="roster-role-sel w-full bg-[#10131C] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white">${makeOptions(svc.B || '')}</select></div>
+                        <div><label class="block text-[10.5px] font-bold text-[#9CA3AF] mb-1">EG1 • Guit. Eléc. 1</label><select data-role="EG1" class="roster-role-sel w-full bg-[#10131C] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white">${makeOptions(svc.EG1 ?? svc.EG ?? '')}</select></div>
+                        <div><label class="block text-[10.5px] font-bold text-[#9CA3AF] mb-1">EG2 • Guit. Eléc. 2</label><select data-role="EG2" class="roster-role-sel w-full bg-[#10131C] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white">${makeOptions(svc.EG2 || '')}</select></div>
+                        <div><label class="block text-[10.5px] font-bold text-[#9CA3AF] mb-1">AG • Guit. Acústica</label><select data-role="AG" class="roster-role-sel w-full bg-[#10131C] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white">${makeOptions(svc.AG || '')}</select></div>
+                        <div><label class="block text-[10.5px] font-bold text-[#9CA3AF] mb-1">S • Sonido</label><select data-role="S" class="roster-role-sel w-full bg-[#10131C] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white">${makeOptions(svc.S || '')}</select></div>
+                        <div class="col-span-2 space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <label class="block text-[10.5px] font-bold text-[#9CA3AF]">V • Voces</label>
+                                <button type="button" class="btn-roster-add-voice bg-[#3B66DF]/20 text-[#93C5FD] text-[10.5px] font-extrabold px-2 py-0.5 rounded-lg cursor-pointer">+ Voz</button>
+                            </div>
+                            <div class="roster-voices-wrap grid grid-cols-2 gap-1.5"></div>
+                        </div>
+                    </div>
+                `;
+
+                const vWrap = block.querySelector('.roster-voices-wrap');
+                const addRosterVoice = (vVal = '') => {
+                    const sel = document.createElement('select');
+                    sel.className = 'roster-voice-sel bg-[#10131C] border border-white/15 rounded-xl px-2 py-1.5 text-xs text-white';
+                    sel.innerHTML = `<option value="">— Voz —</option>` + musicians.map(m => `<option value="${m}" ${m === vVal ? 'selected' : ''}>${m}</option>`).join('');
+                    vWrap.appendChild(sel);
+                };
+                const existingVoices = (svc.V || '').split(',').map(v => v.trim()).filter(Boolean);
+                (existingVoices.length ? existingVoices : ['', '']).forEach(v => addRosterVoice(v));
+                block.querySelector('.btn-roster-add-voice').onclick = () => addRosterVoice('');
+
+                container.appendChild(block);
+            }
+
+            const modal = document.getElementById('create-roster-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
         let sharedAudioCtx = null;
         function unlockAudioContext() {
             try {
@@ -1130,7 +1250,7 @@
             return {
                 cardClass: 'w-full text-left bg-gradient-to-br from-[#3B82F6] via-[#2563EB] to-[#1D4ED8] border-2 border-[#93C5FD]/65 rounded-3xl p-6 shadow-[0_18px_45px_rgba(37,99,235,0.6)] active:scale-[0.98] transition-transform cursor-pointer space-y-3',
                 ctaClass: 'bg-white text-[#1D4ED8] text-sm font-black px-4 py-2 rounded-xl shadow shrink-0',
-                badgeText: 'Nuevo Aviso'
+                badgeText: 'Rol del Mes'
             };
         }
 
@@ -1166,7 +1286,9 @@
                     ? (item.day ? `Toca "Ver ahora" para ir al repertorio del día ${item.day} y elegir tu tono` : 'Toca "Ver ahora" para elegir tu tono')
                     : item.type === 'availability'
                         ? 'Toca "Ver ahora" para marcar los días que puedes tocar'
-                        : (item.day ? `Toca "Ver ahora" para ver los detalles del día ${item.day}` : 'Toca "Ver ahora" para abrir');
+                        : item.type === 'monthly_roster'
+                            ? 'Toca "Ver ahora" para ver los días que te toca tocar este mes'
+                            : (item.day ? `Toca "Ver ahora" para ver los detalles del día ${item.day}` : 'Toca "Ver ahora" para abrir');
 
                 const card = document.createElement('button');
                 card.type = 'button';
@@ -1223,6 +1345,8 @@
                 const am = document.getElementById('availability-modal');
                 am.classList.remove('hidden');
                 am.classList.add('flex');
+            } else if (item.type === 'monthly_roster') {
+                openPersonalSummaryModal();
             } else if (item.type === 'pending_key') {
                 if (item.day && (state.days?.[item.day]?.active || state.days?.[item.day]?.isRehearsal)) {
                     openSetlistViewModal(Number(item.day));
@@ -1636,23 +1760,24 @@
             return entry.history.map(h => `${h.singer} (${h.key})`).join(' • ');
         }
 
+        // Lista vertical limpia hacia abajo: cada rol y cada persona en su propia línea sin amontonarse ni partirse
         function renderRoleItem(rk, val) {
             if (!val) return '';
             const bg = ROLE_COLORS[rk] || '#3B66DF';
             const avatarHtml = renderMemberMiniAvatarHtml(val);
-            return `<div class="flex items-center gap-1.5 min-w-0"><span class="role-circle" style="background-color:${bg};box-shadow:0 0 12px ${bg}88;">${rk}</span>${avatarHtml}<span class="text-[16.5px] font-extrabold text-white leading-tight break-words min-w-0 flex-1">${val}</span></div>`;
+            return `<div class="flex items-center gap-2 min-w-0"><span class="role-circle" style="background-color:${bg};box-shadow:0 0 12px ${bg}88;">${rk}</span>${avatarHtml}<span class="text-[17.5px] font-extrabold text-white leading-snug whitespace-nowrap">${val}</span></div>`;
         }
 
-        function renderVoicesRow(valV) {
+        function renderVoicesListVertical(valV) {
             if (!valV) return '';
             const names = valV.split(',').map(n => n.trim()).filter(Boolean);
-            const membersHtml = names.map(name => `
-                <span class="inline-flex items-center gap-1 max-w-full">
+            return names.map((name, idx) => `
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="role-circle" style="background-color:${ROLE_COLORS.V};box-shadow:0 0 12px ${ROLE_COLORS.V}88;${idx > 0 ? 'opacity:0.85;' : ''}">V</span>
                     ${renderMemberMiniAvatarHtml(name)}
-                    <span class="text-[16px] font-extrabold text-white leading-tight break-words">${name}</span>
-                </span>
-            `).join('<span class="text-white/45 font-bold mr-1">,</span>');
-            return `<div class="flex items-center gap-1.5 min-w-0"><span class="role-circle" style="background-color:${ROLE_COLORS.V};box-shadow:0 0 12px ${ROLE_COLORS.V}88;">V</span><div class="flex items-center flex-wrap gap-x-1 gap-y-1 min-w-0 flex-1">${membersHtml}</div></div>`;
+                    <span class="text-[17.5px] font-extrabold text-white leading-snug whitespace-nowrap">${name}</span>
+                </div>
+            `).join('');
         }
 
         function renderCalendar() {
@@ -1668,7 +1793,7 @@
 
             for (let w = 0; w < cells.length / 7; w++) {
                 const row = document.createElement('div');
-                row.className = 'calendar-grid flex-1';
+                row.className = 'calendar-grid flex-1 items-stretch';
                 for (let c = 0; c < 7; c++) {
                     const dayNum = cells[w * 7 + c];
                     const cell = document.createElement('div');
@@ -1722,15 +1847,18 @@
                         const valV = (svc.V || '').trim();
                         const valS = (svc.S || '').trim();
 
-                        const pair1 = (valD || valK) ? `<div class="grid grid-cols-2 gap-1.5">${renderRoleItem('D', valD)}${renderRoleItem('K', valK)}</div>` : '';
-                        const rightGuitar = valEG1 ? renderRoleItem('EG1', valEG1) : (valAG ? renderRoleItem('AG', valAG) : '');
-                        const pair2 = (valB || rightGuitar) ? `<div class="grid grid-cols-2 gap-1.5">${renderRoleItem('B', valB)}${rightGuitar}</div>` : '';
-                        const extraEG2 = valEG2 ? `<div>${renderRoleItem('EG2', valEG2)}</div>` : '';
-                        const extraAG = (valEG1 && valAG) ? `<div>${renderRoleItem('AG', valAG)}</div>` : '';
-                        const rowV = renderVoicesRow(valV);
-                        const rowS = valS ? `<div>${renderRoleItem('S', valS)}</div>` : '';
+                        const verticalRolesHtml = [
+                            renderRoleItem('D', valD),
+                            renderRoleItem('K', valK),
+                            renderRoleItem('B', valB),
+                            renderRoleItem('EG1', valEG1),
+                            renderRoleItem('EG2', valEG2),
+                            renderRoleItem('AG', valAG),
+                            renderVoicesListVertical(valV),
+                            renderRoleItem('S', valS)
+                        ].filter(Boolean).join('');
 
-                        cell.className = 'day-card-interactive service-card-glass rounded-2xl px-3 py-2.5 flex flex-col justify-between gap-1.5';
+                        cell.className = 'day-card-interactive service-card-glass rounded-2xl px-3 py-2.5 flex flex-col justify-start gap-2';
                         cell.innerHTML = `
                             <div class="flex items-center justify-between gap-1 mb-0.5">
                                 <span class="day-badge-pill">${dayStr}</span>
@@ -1739,13 +1867,8 @@
                                     ${songs.length ? `<span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white/[0.14] border border-white/15 text-white">♪${songs.length}</span>` : ''}
                                 </div>
                             </div>
-                            <div class="flex-1 flex flex-col justify-center gap-1.5">
-                                ${pair1}
-                                ${pair2}
-                                ${extraEG2}
-                                ${extraAG}
-                                ${rowV}
-                                ${rowS}
+                            <div class="flex flex-col gap-1.5">
+                                ${verticalRolesHtml}
                             </div>
                         `;
                     }
@@ -1763,7 +1886,6 @@
             }
         }
 
-        // Permite que los cuadros crezcan dinámicamente según los integrantes asignados y habilita scroll vertical con el dedo
         function updateResponsiveScale() {
             const wrapper = document.getElementById('scale-wrapper');
             const poster = document.getElementById('poster-canvas');
@@ -2581,6 +2703,74 @@
                 inp.value = ''; syncMusicianSelectors(); await CloudRelay.pushDirectorState(currentRoomId, state); showToast(`✓ ${name} agregado`);
             };
 
+            // Abrir pestaña "Crear rol" en Modo Director
+            document.getElementById('btn-create-month-roster').onclick = () => {
+                openCreateMonthRosterModal();
+            };
+            document.getElementById('btn-close-create-roster').onclick = () => {
+                document.getElementById('create-roster-modal').classList.add('hidden');
+            };
+            // Al darle Aceptar en "Crear rol": guarda todo el rol del mes, pone el botón en verde, cierra y envía 1 sola notificación por mes
+            document.getElementById('btn-accept-create-roster').onclick = async e => {
+                const acceptBtn = e.currentTarget;
+                document.querySelectorAll('#create-roster-days-container .roster-day-block').forEach(block => {
+                    const dayNum = Number(block.dataset.day);
+                    const prevDay = state.days?.[dayNum] || { active: true, isRehearsal: false, rehearsalTime: '', songs: [] };
+                    const updatedDay = {
+                        ...prevDay,
+                        active: true,
+                        isRehearsal: false
+                    };
+                    block.querySelectorAll('.roster-role-sel').forEach(sel => {
+                        updatedDay[sel.dataset.role] = sel.value;
+                    });
+                    const voices = [...block.querySelectorAll('.roster-voice-sel')]
+                        .map(s => s.value.trim())
+                        .filter(Boolean)
+                        .join(', ');
+                    updatedDay.V = voices;
+                    state.days[dayNum] = updatedDay;
+                });
+
+                const monthName = (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
+                const nowTs = Date.now();
+                const actorSig = getCurrentActorSignature();
+                const mentionedMembers = extractAllMentionedMembersInMonth();
+                const alertText = `Ya se hizo el rol de ${monthName}`;
+
+                const alertEntry = {
+                    id: `al_roster_${state.year}_${state.month}_${nowTs}`,
+                    ts: nowTs,
+                    text: alertText,
+                    type: 'monthly_roster',
+                    day: 0,
+                    color: 'blue',
+                    actor: actorSig,
+                    targetMember: '',
+                    mentionedMembers
+                };
+                appendAlertToHistory(state, alertEntry);
+                acknowledgedAlertIds.add(alertEntry.id);
+                saveAlertsPersistence();
+
+                state.lastAlertTs = nowTs;
+                state.lastAlertMsg = alertText;
+                state.lastAlertType = 'monthly_roster';
+                state.lastAlertDay = 0;
+                state.lastAlertColor = 'blue';
+                state.lastAlertActor = actorSig;
+                state.lastAlertTarget = '';
+                state.lastAlertMembers = mentionedMembers;
+                localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
+
+                renderCalendar();
+                updateResponsiveScale();
+                confirmGreenAndReturnHome(acceptBtn, 'create-roster-modal');
+
+                const savedOk = await CloudRelay.pushDirectorState(currentRoomId, state);
+                if (savedOk) showToast(`✓ Rol de ${monthName} creado y notificado al equipo`);
+            };
+
             document.getElementById('btn-copy-month-whatsapp').onclick = () => {
                 copyFullMonthRosterToWhatsApp();
             };
@@ -2628,6 +2818,7 @@
             ['btn-close-modal', 'btn-cancel-modal'].forEach(id => document.getElementById(id).onclick = () => document.getElementById('edit-modal').classList.add('hidden'));
             document.getElementById('btn-close-view-modal').onclick = () => document.getElementById('view-setlist-modal').classList.add('hidden');
 
+            // Guardar edición de un día individual: guarda los datos y evalúa tonos pendientes, sin spamear notificaciones de rol por cada día
             document.getElementById('edit-form').onsubmit = async e => {
                 e.preventDefault(); if (!currentEditingDay) return;
                 const editingDaySaved = Number(currentEditingDay);
@@ -2665,9 +2856,6 @@
                 const rehearsalTimeVal = (document.getElementById('input-rehearsal-time').value || '').trim() || '7:00 PM';
                 const isActiveChecked = document.getElementById('input-active').checked;
                 const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, editingDaySaved).getDay()];
-                const alertText = isRehearsalChecked
-                    ? `Día de ensayo el ${dow} ${editingDaySaved} a las ${rehearsalTimeVal}`
-                    : `Actualización lista para el ${dow} ${editingDaySaved} (${songs.length} canciones)`;
 
                 const dayData = {
                     active: isActiveChecked,
@@ -2680,33 +2868,36 @@
                 };
                 state.days[editingDaySaved] = dayData;
 
-                const mentionedMembers = isRehearsalChecked ? [] : extractMentionedMembersForService(dayData);
-                const nowTs = Date.now();
-                const actorSig = getCurrentActorSignature();
-                const alertColor = isRehearsalChecked ? 'green' : 'blue';
-                const alertEntry = {
-                    id: `al_${nowTs}_${Math.random().toString(36).slice(2, 6)}`,
-                    ts: nowTs,
-                    text: alertText,
-                    type: 'day',
-                    day: editingDaySaved,
-                    color: alertColor,
-                    actor: actorSig,
-                    targetMember: '',
-                    mentionedMembers
-                };
-                appendAlertToHistory(state, alertEntry);
-                acknowledgedAlertIds.add(alertEntry.id);
-                saveAlertsPersistence();
+                // Solo si se marca un Día de Ensayo envía su aviso verde; los cambios de rol de un día no mandan alerta repetida
+                if (isRehearsalChecked) {
+                    const nowTs = Date.now();
+                    const actorSig = getCurrentActorSignature();
+                    const alertText = `Día de ensayo el ${dow} ${editingDaySaved} a las ${rehearsalTimeVal}`;
+                    const alertEntry = {
+                        id: `al_${nowTs}_${Math.random().toString(36).slice(2, 6)}`,
+                        ts: nowTs,
+                        text: alertText,
+                        type: 'day',
+                        day: editingDaySaved,
+                        color: 'green',
+                        actor: actorSig,
+                        targetMember: '',
+                        mentionedMembers: []
+                    };
+                    appendAlertToHistory(state, alertEntry);
+                    acknowledgedAlertIds.add(alertEntry.id);
+                    saveAlertsPersistence();
 
-                state.lastAlertTs = nowTs;
-                state.lastAlertMsg = alertText;
-                state.lastAlertType = 'day';
-                state.lastAlertDay = editingDaySaved;
-                state.lastAlertColor = alertColor;
-                state.lastAlertActor = actorSig;
-                state.lastAlertTarget = '';
-                state.lastAlertMembers = mentionedMembers;
+                    state.lastAlertTs = nowTs;
+                    state.lastAlertMsg = alertText;
+                    state.lastAlertType = 'day';
+                    state.lastAlertDay = editingDaySaved;
+                    state.lastAlertColor = 'green';
+                    state.lastAlertActor = actorSig;
+                    state.lastAlertTarget = '';
+                    state.lastAlertMembers = [];
+                }
+
                 localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
 
                 document.getElementById('edit-modal').classList.add('hidden');
@@ -2714,7 +2905,7 @@
                 updateResponsiveScale();
                 evaluateAlertsForCurrentUser(state);
                 const savedOk = await CloudRelay.pushDirectorState(currentRoomId, state);
-                if (savedOk) showToast('✓ Guardado y publicado en vivo para todos');
+                if (savedOk) showToast('✓ Cambios guardados');
             };
         });
     </script>
