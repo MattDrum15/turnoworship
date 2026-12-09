@@ -91,6 +91,17 @@
             padding-bottom: 0px;
             box-sizing: border-box;
         }
+        #canvas-viewport {
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
+            overscroll-behavior-y: contain;
+            scrollbar-width: none;
+        }
+        #canvas-viewport::-webkit-scrollbar {
+            display: none;
+        }
         #poster-canvas {
             width: 720px;
             background-color: transparent;
@@ -414,11 +425,11 @@
 
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- CALENDARIO PRINCIPAL (SIN BARRA DE LEYENDA SUPERIOR PARA QUE LOS CUADROS SEAN MÁS GRANDES) -->
+    <!-- CALENDARIO PRINCIPAL CON SCROLL TÁCTIL HACIA ARRIBA Y ABAJO Y CUADROS DINÁMICOS -->
     <main id="main-workspace" class="flex-1 flex items-start justify-center p-0 w-full h-full overflow-hidden">
-        <div id="canvas-viewport" class="w-full h-full flex justify-center items-start overflow-hidden">
+        <div id="canvas-viewport" class="w-full h-full flex justify-center items-start">
             <div id="scale-wrapper" class="origin-top">
-                <div id="poster-canvas" class="px-2.5 pt-1 pb-2 flex flex-col justify-between">
+                <div id="poster-canvas" class="px-2.5 pt-1 pb-6 flex flex-col">
                     <div class="relative z-10 shrink-0">
                         <!-- HEADER SIMÉTRICO: FOTO IZQUIERDA (ABRE RESUMEN PERSONAL AMARILLO TRANSLÚCIDO) + MES CENTRADO + BOTÓN MENÚ -->
                         <div class="grid grid-cols-[1fr_auto_1fr] items-center mb-1.5 pt-0.5 px-4">
@@ -1752,6 +1763,7 @@
             }
         }
 
+        // Permite que los cuadros crezcan dinámicamente según los integrantes asignados y habilita scroll vertical con el dedo
         function updateResponsiveScale() {
             const wrapper = document.getElementById('scale-wrapper');
             const poster = document.getElementById('poster-canvas');
@@ -1763,14 +1775,17 @@
             const availH = Math.max(460, rect.height || window.innerHeight);
 
             const scale = availW / 720;
-            const targetPosterH = Math.max(960, Math.ceil(availH / scale));
+            const minPosterH = Math.ceil(availH / scale);
 
             poster.style.width = '720px';
-            poster.style.height = `${targetPosterH}px`;
-            poster.style.minHeight = `${targetPosterH}px`;
+            poster.style.height = 'auto';
+            poster.style.minHeight = `${minPosterH}px`;
+
+            const naturalPosterH = Math.max(minPosterH, poster.scrollHeight);
+            poster.style.height = `${naturalPosterH}px`;
 
             wrapper.style.width = `${Math.ceil(720 * scale)}px`;
-            wrapper.style.height = `${Math.ceil(targetPosterH * scale)}px`;
+            wrapper.style.height = `${Math.ceil(naturalPosterH * scale)}px`;
             poster.style.transformOrigin = 'top left';
             poster.style.transform = `scale(${scale})`;
             wrapper.style.transform = 'none';
@@ -1840,6 +1855,7 @@
                     localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
                     syncMusicianSelectors();
                     renderCalendar();
+                    updateResponsiveScale();
                     await CloudRelay.pushMemberData(currentRoomId, selectedMusicianForAvail, state);
                     showToast('✓ Foto guardada');
                 };
@@ -2053,7 +2069,6 @@
             updateHistoryPreview();
         }
 
-        // Copia todo el rol del mes (únicamente día, nombres e instrumentos/roles) para mandar por WhatsApp
         function copyFullMonthRosterToWhatsApp() {
             const monthName = (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
             const totalDays = new Date(state.year, state.month + 1, 0).getDate();
@@ -2510,6 +2525,7 @@
                 localStorage.setItem('turno_worship_saved_musician_v1', selectedMusicianForAvail);
                 syncMusicianSelectors();
                 renderCalendar();
+                updateResponsiveScale();
             };
             document.getElementById('welcome-input-photo').onchange = e => {
                 const file = e.target.files?.[0];
@@ -2550,6 +2566,7 @@
                 localStorage.setItem('turno_worship_saved_musician_v1', selectedMusicianForAvail);
                 syncMusicianSelectors();
                 renderCalendar();
+                updateResponsiveScale();
                 evaluateAlertsForCurrentUser(state);
             };
             document.getElementById('input-profile-photo').onchange = e => {
@@ -2589,7 +2606,7 @@
             document.getElementById('btn-copy-room-link').onclick = async () => { try { await navigator.clipboard.writeText(window.location.href.split('?')[0]); showToast('✓ Enlace copiado'); } catch (e) {} };
 
             document.getElementById('btn-admin-mode').onclick = () => {
-                if (isAdminUnlocked) { isAdminUnlocked = false; document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden')); document.getElementById('admin-lock-icon').textContent = '🔒'; document.getElementById('admin-mode-label').textContent = 'Modo Director'; renderCalendar(); return; }
+                if (isAdminUnlocked) { isAdminUnlocked = false; document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden')); document.getElementById('admin-lock-icon').textContent = '🔒'; document.getElementById('admin-mode-label').textContent = 'Modo Director'; renderCalendar(); updateResponsiveScale(); return; }
                 const pm = document.getElementById('admin-pin-modal'); pm.classList.remove('hidden'); pm.classList.add('flex');
             };
             document.getElementById('btn-close-pin-modal').onclick = () => document.getElementById('admin-pin-modal').classList.add('hidden');
@@ -2600,7 +2617,7 @@
                     document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('hidden'));
                     document.getElementById('admin-lock-icon').textContent = '🔓'; document.getElementById('admin-mode-label').textContent = 'Director Activo';
                     renderDirectorAvailabilityStatusList();
-                    renderCalendar(); showToast('🔓 Modo Director activado');
+                    renderCalendar(); updateResponsiveScale(); showToast('🔓 Modo Director activado');
                 } else showToast('PIN incorrecto');
             };
 
