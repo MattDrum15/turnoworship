@@ -108,19 +108,40 @@
             position: relative;
             box-sizing: border-box;
         }
+        /* Marco delgado de color translúcido que encierra cada semana (Jueves + Domingo) */
+        .week-group-frame {
+            border: 1.5px solid rgba(147, 197, 253, 0.36);
+            background: rgba(59, 130, 246, 0.045);
+            border-radius: 30px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: 0 0 24px rgba(59, 130, 246, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+        }
+        /* Renglones gruesos para Domingos y Jueves vigentes */
         .service-row-glass {
-            background: linear-gradient(165deg, rgba(28, 36, 58, 0.84) 0%, rgba(14, 18, 30, 0.92) 100%);
+            background: linear-gradient(165deg, rgba(28, 36, 58, 0.86) 0%, rgba(14, 18, 30, 0.94) 100%);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            border: 1.5px solid rgba(147, 197, 253, 0.24);
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(147, 197, 253, 0.2);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.14);
         }
+        /* Renglón grueso con letras grandes para Día de Ensayo */
         .rehearsal-row-green {
-            background: linear-gradient(165deg, rgba(16, 212, 146, 0.88) 0%, rgba(5, 150, 105, 0.94) 100%);
+            background: linear-gradient(165deg, rgba(16, 212, 146, 0.9) 0%, rgba(5, 150, 105, 0.95) 100%);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border: 1.5px solid rgba(167, 243, 208, 0.78);
-            box-shadow: 0 10px 28px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            border: 1.5px solid rgba(167, 243, 208, 0.8);
+            box-shadow: 0 12px 28px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        }
+        /* Renglón delgado automático cuando el día ya pasó */
+        .past-day-compact-row {
+            background: rgba(16, 20, 32, 0.62);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            opacity: 0.78;
         }
         .header-glass-pill {
             background: linear-gradient(180deg, rgba(26, 33, 52, 0.82) 0%, rgba(15, 20, 32, 0.88) 100%);
@@ -129,6 +150,7 @@
             border: 1px solid rgba(147, 197, 253, 0.22);
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.15);
         }
+        /* Carrusel horizontal dentro de cada renglón grueso */
         .row-avatars-scroller {
             display: flex;
             align-items: flex-start;
@@ -516,7 +538,7 @@
 
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- PÁGINA PRINCIPAL: SOLO JUEVES, DOMINGOS Y DÍAS DE ENSAYO AGREGADOS POR EL DIRECTOR -->
+    <!-- PÁGINA PRINCIPAL: SEMANAS ENMARCADAS DE JUEVES A DOMINGO + COLAPSO AUTOMÁTICO DE DÍAS PASADOS -->
     <main id="main-workspace" class="flex-1 flex items-start justify-center p-0 w-full h-full overflow-hidden">
         <div id="canvas-viewport" class="w-full h-full flex justify-center items-start">
             <div id="scale-wrapper" class="origin-top">
@@ -554,8 +576,8 @@
                         </div>
                     </div>
 
-                    <!-- RENGLONES DE JUEVES, DOMINGOS Y DÍAS DE ENSAYO AGREGADOS -->
-                    <div id="calendar-weeks" class="relative z-10 flex flex-col gap-3"></div>
+                    <!-- CONTENEDOR DE SEMANAS ENMARCADAS -->
+                    <div id="calendar-weeks" class="relative z-10 flex flex-col gap-3.5"></div>
                 </div>
             </div>
         </div>
@@ -1208,7 +1230,6 @@
             modal.classList.add('flex');
         }
 
-        // Modal en Modo Director para agregar o quitar días de ensayo en la página principal
         function openAddRehearsalModal() {
             const monthName = (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
             const totalDays = new Date(state.year, state.month + 1, 0).getDate();
@@ -1901,7 +1922,31 @@
             `;
         }
 
-        // Muestra ÚNICAMENTE Jueves, Domingos y los Días de Ensayo agregados por el Director (elimina lunes, martes, miércoles, viernes y sábados)
+        // Verifica si un día del calendario ya pasó respecto al día actual del dispositivo
+        function isCalendarDayInPast(year, month, dayNum) {
+            const today = new Date();
+            const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+            const targetStart = new Date(year, month, dayNum).getTime();
+            return targetStart < todayStart;
+        }
+
+        function getAssignedNamesSummaryForDay(svc) {
+            if (!svc) return '';
+            const list = [];
+            ['D', 'K', 'B', 'EG1', 'EG', 'EG2', 'AG'].forEach(rk => {
+                const v = (svc[rk] || '').trim();
+                if (v && !list.includes(v)) list.push(v);
+            });
+            (svc.V || '').split(',').map(v => v.trim()).filter(Boolean).forEach(v => {
+                if (!list.includes(v)) list.push(v);
+            });
+            const s = (svc.S || '').trim();
+            if (s && !list.includes(s)) list.push(s);
+            return list.join(', ');
+        }
+
+        // Muestra ÚNICAMENTE Jueves, Domingos y los Días de Ensayo agregados por el Director,
+        // encerrando cada semana (Jueves + Domingo) en un marco delgado translúcido y colapsando a delgado los días que ya pasaron.
         function renderCalendar() {
             const weeksContainer = document.getElementById('calendar-weeks');
             if (!weeksContainer) return;
@@ -1909,6 +1954,8 @@
 
             const totalDays = new Date(state.year, state.month + 1, 0).getDate();
 
+            // 1) Recopilar los días visibles del mes (Jueves, Domingos y días con Ensayo o Servicio activo)
+            const visibleDays = [];
             for (let d = 1; d <= totalDays; d++) {
                 const dowIdx = new Date(state.year, state.month, d).getDay();
                 const isThuOrSun = (dowIdx === 0 || dowIdx === 4);
@@ -1916,93 +1963,143 @@
                 const isRehearsal = !!(svc && svc.isRehearsal);
                 const isActiveService = !!(svc && svc.active && !isRehearsal);
 
-                // Omitir todos los días que no sean jueves ni domingos, salvo que el director haya agregado un ensayo (o servicio) en ese día
                 if (!isThuOrSun && !isRehearsal && !isActiveService) continue;
-
-                const dayStr = String(d).padStart(2, '0');
-                const dowFull = DAY_FULL_NAMES[dowIdx];
-                const rowCard = document.createElement('div');
-
-                if (isRehearsal) {
-                    const rehTime = (svc.rehearsalTime || '').trim();
-                    rowCard.className = 'day-card-interactive rehearsal-row-green rounded-3xl px-4 py-4 flex items-center justify-between gap-3';
-                    rowCard.innerHTML = `
-                        <div class="flex items-center gap-3">
-                            <span class="day-badge-pill" style="background:rgba(0,0,0,0.38);color:#FFFFFF;border-color:rgba(255,255,255,0.25);box-shadow:none;">${dayStr}</span>
-                            <div>
-                                <span class="block text-base font-black text-white tracking-wide">${dowFull} • DÍA DE ENSAYO</span>
-                                ${rehTime ? `<span class="block text-xs font-extrabold text-emerald-50">Hora: ${rehTime}</span>` : ''}
-                            </div>
-                        </div>
-                        <span class="bg-white text-emerald-800 text-xs font-black px-3.5 py-1.5 rounded-full uppercase tracking-wider shrink-0">ENSAYO</span>
-                    `;
-                } else {
-                    const songs = Array.isArray(svc?.songs) ? svc.songs : [];
-                    const hasNew = songs.some(s => s.isNew);
-
-                    const participantsHtmlList = [];
-                    if (svc) {
-                        const singleRoles = [
-                            ['D', (svc.D || '').trim()],
-                            ['K', (svc.K || '').trim()],
-                            ['B', (svc.B || '').trim()],
-                            ['EG1', (svc.EG1 ?? svc.EG ?? '').trim()],
-                            ['EG2', (svc.EG2 || '').trim()],
-                            ['AG', (svc.AG || '').trim()]
-                        ];
-                        singleRoles.forEach(([rk, name]) => {
-                            if (name) participantsHtmlList.push(renderBigParticipantCircle(rk, name));
-                        });
-
-                        const voices = (svc.V || '').split(',').map(v => v.trim()).filter(Boolean);
-                        voices.forEach(vName => {
-                            participantsHtmlList.push(renderBigParticipantCircle('V', vName, 'Voces'));
-                        });
-
-                        const soundName = (svc.S || '').trim();
-                        if (soundName) {
-                            participantsHtmlList.push(renderBigParticipantCircle('S', soundName));
-                        }
-                    }
-
-                    rowCard.className = 'day-card-interactive service-row-glass rounded-3xl px-4 py-4 flex flex-col gap-3';
-                    rowCard.innerHTML = `
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2.5">
-                                <span class="day-badge-pill">${dayStr}</span>
-                                <span class="text-lg font-black text-white tracking-wide">${dowFull}</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                ${hasNew ? '<span class="nueva-badge-pill">NUEVA</span>' : ''}
-                                ${songs.length ? `<span class="text-xs font-extrabold px-3 py-1 rounded-full bg-white/[0.14] border border-white/15 text-white">♪ ${songs.length}</span>` : ''}
-                                <span class="text-xs font-bold text-[#93C5FD]">Ver ›</span>
-                            </div>
-                        </div>
-                        ${participantsHtmlList.length
-                            ? `<div class="row-avatars-scroller">${participantsHtmlList.join('')}</div>`
-                            : `<div class="py-3 text-xs font-bold text-[#94A3B8]">Sin integrantes asignados aún</div>`
-                        }
-                    `;
-
-                    const scroller = rowCard.querySelector('.row-avatars-scroller');
-                    if (scroller) {
-                        scroller.addEventListener('click', ev => {
-                            ev.stopPropagation();
-                            playSingleToneBeep();
-                            if (isAdminUnlocked) openEditModal(d);
-                            else openSetlistViewModal(d);
-                        });
-                    }
-                }
-
-                rowCard.onclick = () => {
-                    playSingleToneBeep();
-                    if (isAdminUnlocked) openEditModal(d);
-                    else openSetlistViewModal(d);
-                };
-
-                weeksContainer.appendChild(rowCard);
+                visibleDays.push({ d, dowIdx, svc, isRehearsal, isActiveService });
             }
+
+            // 2) Agrupar en semanas de Jueves a Domingo (si empieza en domingo, el primer domingo queda en su grupo inicial y luego cada Jueves se agrupa con su Domingo)
+            const weekGroups = [];
+            let currentGroup = [];
+            visibleDays.forEach(item => {
+                if (item.dowIdx === 4 && currentGroup.length > 0) {
+                    weekGroups.push(currentGroup);
+                    currentGroup = [item];
+                } else {
+                    currentGroup.push(item);
+                }
+            });
+            if (currentGroup.length > 0) weekGroups.push(currentGroup);
+
+            // 3) Renderizar cada semana dentro de su marco delgado de color translúcido
+            weekGroups.forEach(group => {
+                const frame = document.createElement('div');
+                frame.className = 'week-group-frame';
+
+                group.forEach(({ d, dowIdx, svc, isRehearsal }) => {
+                    const dayStr = String(d).padStart(2, '0');
+                    const dowFull = DAY_FULL_NAMES[dowIdx];
+                    const isPast = isCalendarDayInPast(state.year, state.month, d);
+                    const rowCard = document.createElement('div');
+
+                    if (isRehearsal) {
+                        const rehTime = (svc.rehearsalTime || '').trim();
+                        if (isPast) {
+                            rowCard.className = 'day-card-interactive past-day-compact-row rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2';
+                            rowCard.innerHTML = `
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <span class="bg-emerald-500/30 text-emerald-200 text-xs font-black px-2.5 py-1 rounded-lg shrink-0">${dayStr}</span>
+                                    <span class="text-sm font-extrabold text-emerald-200 truncate">${dowFull} • ENSAYO (${rehTime || ''})</span>
+                                </div>
+                                <span class="text-[11px] font-bold text-[#9CA3AF] shrink-0">Pasado</span>
+                            `;
+                        } else {
+                            // Renglón grueso con letras grandes para el Día de Ensayo
+                            rowCard.className = 'day-card-interactive rehearsal-row-green rounded-3xl px-5 py-6 flex items-center justify-between gap-3';
+                            rowCard.innerHTML = `
+                                <div class="flex items-center gap-4 min-w-0">
+                                    <span class="day-badge-pill text-xl px-4 py-2" style="background:rgba(0,0,0,0.42);color:#FFFFFF;border-color:rgba(255,255,255,0.3);box-shadow:none;">${dayStr}</span>
+                                    <div class="min-w-0">
+                                        <span class="block text-sm font-black text-emerald-100 uppercase tracking-widest">${dowFull}</span>
+                                        <span class="block text-3xl font-black text-white tracking-wide leading-tight">DÍA DE ENSAYO</span>
+                                        ${rehTime ? `<span class="block text-lg font-extrabold text-emerald-50 mt-0.5">Hora: ${rehTime}</span>` : ''}
+                                    </div>
+                                </div>
+                                <span class="bg-white text-emerald-800 text-sm font-black px-4 py-2 rounded-full uppercase tracking-wider shadow shrink-0">ENSAYO</span>
+                            `;
+                        }
+                    } else if (isPast) {
+                        // Si ya pasó el jueves o domingo, el renglón se hace delgado automáticamente
+                        const summaryNames = getAssignedNamesSummaryForDay(svc);
+                        rowCard.className = 'day-card-interactive past-day-compact-row rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2';
+                        rowCard.innerHTML = `
+                            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                                <span class="bg-[#D6D6D6]/75 text-[#14171F] text-xs font-black px-2.5 py-1 rounded-lg shrink-0">${dayStr}</span>
+                                <span class="text-sm font-extrabold text-[#CBD5E1] shrink-0">${dowFull}</span>
+                                <span class="text-xs font-semibold text-[#94A3B8] truncate">${summaryNames ? '• ' + summaryNames : ''}</span>
+                            </div>
+                            <span class="text-[11px] font-bold text-[#94A3B8] shrink-0">Ver ›</span>
+                        `;
+                    } else {
+                        // Renglón grueso para los días vigentes / próximos
+                        const songs = Array.isArray(svc?.songs) ? svc.songs : [];
+                        const hasNew = songs.some(s => s.isNew);
+
+                        const participantsHtmlList = [];
+                        if (svc) {
+                            const singleRoles = [
+                                ['D', (svc.D || '').trim()],
+                                ['K', (svc.K || '').trim()],
+                                ['B', (svc.B || '').trim()],
+                                ['EG1', (svc.EG1 ?? svc.EG ?? '').trim()],
+                                ['EG2', (svc.EG2 || '').trim()],
+                                ['AG', (svc.AG || '').trim()]
+                            ];
+                            singleRoles.forEach(([rk, name]) => {
+                                if (name) participantsHtmlList.push(renderBigParticipantCircle(rk, name));
+                            });
+
+                            const voices = (svc.V || '').split(',').map(v => v.trim()).filter(Boolean);
+                            voices.forEach(vName => {
+                                participantsHtmlList.push(renderBigParticipantCircle('V', vName, 'Voces'));
+                            });
+
+                            const soundName = (svc.S || '').trim();
+                            if (soundName) {
+                                participantsHtmlList.push(renderBigParticipantCircle('S', soundName));
+                            }
+                        }
+
+                        rowCard.className = 'day-card-interactive service-row-glass rounded-2xl px-4 py-4 flex flex-col gap-3';
+                        rowCard.innerHTML = `
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="day-badge-pill">${dayStr}</span>
+                                    <span class="text-lg font-black text-white tracking-wide">${dowFull}</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    ${hasNew ? '<span class="nueva-badge-pill">NUEVA</span>' : ''}
+                                    ${songs.length ? `<span class="text-xs font-extrabold px-3 py-1 rounded-full bg-white/[0.14] border border-white/15 text-white">♪ ${songs.length}</span>` : ''}
+                                    <span class="text-xs font-bold text-[#93C5FD]">Ver ›</span>
+                                </div>
+                            </div>
+                            ${participantsHtmlList.length
+                                ? `<div class="row-avatars-scroller">${participantsHtmlList.join('')}</div>`
+                                : `<div class="py-3 text-xs font-bold text-[#94A3B8]">Sin integrantes asignados aún</div>`
+                            }
+                        `;
+
+                        const scroller = rowCard.querySelector('.row-avatars-scroller');
+                        if (scroller) {
+                            scroller.addEventListener('click', ev => {
+                                ev.stopPropagation();
+                                playSingleToneBeep();
+                                if (isAdminUnlocked) openEditModal(d);
+                                else openSetlistViewModal(d);
+                            });
+                        }
+                    }
+
+                    rowCard.onclick = () => {
+                        playSingleToneBeep();
+                        if (isAdminUnlocked) openEditModal(d);
+                        else openSetlistViewModal(d);
+                    };
+
+                    frame.appendChild(rowCard);
+                });
+
+                weeksContainer.appendChild(frame);
+            });
         }
 
         function updateResponsiveScale() {
@@ -2822,7 +2919,6 @@
                 inp.value = ''; syncMusicianSelectors(); await CloudRelay.pushDirectorState(currentRoomId, state); showToast(`✓ ${name} agregado`);
             };
 
-            // Abrir modal para agregar o quitar día de ensayo en Modo Director
             document.getElementById('btn-add-rehearsal-menu').onclick = () => {
                 openAddRehearsalModal();
             };
