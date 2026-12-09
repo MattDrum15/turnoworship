@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Turno Worship">
-    <meta name="theme-color" content="#07090E">
+    <meta name="theme-color" content="#080B10">
     <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
     <link id="dynamic-apple-icon" rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23D6D6D6'/%3E%3Crect x='59' y='118' width='394' height='54' rx='27' fill='%234B3B4D'/%3E%3Crect x='129' y='104' width='98' height='82' rx='18' fill='%23F6524C'/%3E%3Crect x='59' y='229' width='394' height='54' rx='27' fill='%234B3B4D'/%3E%3Crect x='217' y='215' width='98' height='82' rx='18' fill='%23F9C140'/%3E%3Crect x='59' y='340' width='394' height='54' rx='27' fill='%234B3B4D'/%3E%3Crect x='171' y='326' width='98' height='82' rx='18' fill='%235AD44E'/%3E%3C/svg%3E">
     <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23D6D6D6'/%3E%3Crect x='59' y='118' width='394' height='54' rx='27' fill='%234B3B4D'/%3E%3Crect x='129' y='104' width='98' height='82' rx='18' fill='%23F6524C'/%3E%3Crect x='59' y='229' width='394' height='54' rx='27' fill='%234B3B4D'/%3E%3Crect x='217' y='215' width='98' height='82' rx='18' fill='%23F9C140'/%3E%3Crect x='59' y='340' width='394' height='54' rx='27' fill='%234B3B4D'/%3E%3Crect x='171' y='326' width='98' height='82' rx='18' fill='%235AD44E'/%3E%3C/svg%3E">
@@ -68,7 +68,7 @@
     <style>
         html, body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #06080E;
+            background-color: #080B10;
             color: #F8FAFC;
             margin: 0;
             padding: 0;
@@ -79,12 +79,12 @@
             height: 100dvh;
             width: 100vw;
         }
+        /* Fondo moderno Carbón Grafito con acentos sutiles Esmeralda/Cian */
         body {
             background-image:
-                radial-gradient(circle at 18% 6%, rgba(59, 130, 246, 0.22) 0%, transparent 42%),
-                radial-gradient(circle at 82% 12%, rgba(139, 92, 246, 0.18) 0%, transparent 45%),
-                radial-gradient(circle at 50% 60%, rgba(37, 99, 235, 0.12) 0%, transparent 60%),
-                linear-gradient(180deg, #090D18 0%, #05070C 100%);
+                radial-gradient(circle at 15% 5%, rgba(20, 184, 166, 0.14) 0%, transparent 42%),
+                radial-gradient(circle at 85% 10%, rgba(14, 165, 233, 0.11) 0%, transparent 45%),
+                linear-gradient(180deg, #0B0F17 0%, #07090E 100%);
             background-size: cover;
             background-repeat: no-repeat;
             padding-top: env(safe-area-inset-top, 0px);
@@ -110,44 +110,40 @@
         }
         /* Marco delgado de color translúcido que encierra cada semana (Jueves + Domingo) */
         .week-group-frame {
-            border: 1.5px solid rgba(147, 197, 253, 0.36);
-            background: rgba(59, 130, 246, 0.045);
+            border: 1.5px solid rgba(148, 163, 184, 0.34);
+            background: rgba(148, 163, 184, 0.04);
             border-radius: 30px;
             padding: 10px;
             display: flex;
             flex-direction: column;
             gap: 10px;
-            box-shadow: 0 0 24px rgba(59, 130, 246, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
         }
-        /* Rectángulos interiores de los participantes pintados del mismo color blanco mate / hueso (#D6D6D6) del botón superior derecho */
+        /* Rectángulos interiores en blanco mate / hueso con mayor profundidad tridimensional */
         .service-row-glass {
-            background-color: #D6D6D6;
-            border: 1.5px solid rgba(255, 255, 255, 0.72);
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+            background: linear-gradient(180deg, #E5E5E3 0%, #D4D4D1 56%, #C2C2BE 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.85);
+            box-shadow:
+                0 14px 30px rgba(0, 0, 0, 0.62),
+                0 3px 0 rgba(15, 23, 42, 0.28),
+                inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+                inset 0 -5px 12px rgba(15, 23, 42, 0.15);
             color: #14171F;
         }
         /* Renglón grueso con letras grandes para Día de Ensayo */
         .rehearsal-row-green {
-            background: linear-gradient(165deg, rgba(16, 212, 146, 0.9) 0%, rgba(5, 150, 105, 0.95) 100%);
+            background: linear-gradient(165deg, rgba(16, 212, 146, 0.92) 0%, rgba(5, 150, 105, 0.96) 100%);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             border: 1.5px solid rgba(167, 243, 208, 0.8);
             box-shadow: 0 12px 28px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.32);
         }
-        /* Renglón delgado de color rojo traslúcido automático cuando el día ya pasó */
-        .past-day-compact-row {
-            background: linear-gradient(165deg, rgba(239, 68, 68, 0.24) 0%, rgba(185, 28, 28, 0.20) 100%);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(248, 113, 113, 0.45);
-            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.14), inset 0 1px 0 rgba(254, 202, 202, 0.16);
-        }
         .header-glass-pill {
-            background: linear-gradient(180deg, rgba(26, 33, 52, 0.82) 0%, rgba(15, 20, 32, 0.88) 100%);
+            background: linear-gradient(180deg, rgba(24, 30, 44, 0.86) 0%, rgba(13, 17, 26, 0.92) 100%);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(147, 197, 253, 0.22);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
         }
         /* Carrusel horizontal dentro de cada renglón grueso */
         .row-avatars-scroller {
@@ -168,7 +164,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            width: 112px;
+            width: 118px;
             flex-shrink: 0;
             text-align: center;
         }
@@ -180,7 +176,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
         }
         .participant-big-avatar-img {
             width: 100%;
@@ -548,7 +544,7 @@
 
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- PÁGINA PRINCIPAL: SEMANAS ENMARCADAS + RECTÁNGULOS BLANCO HUESO (#D6D6D6) + DÍAS PASADOS EN ROJO TRANSLÚCIDO -->
+    <!-- PÁGINA PRINCIPAL: SEMANAS ENMARCADAS + RECTÁNGULOS BLANCO HUESO (#D6D6D6) + DÍAS PASADOS ELIMINADOS -->
     <main id="main-workspace" class="flex-1 flex items-start justify-center p-0 w-full h-full overflow-hidden">
         <div id="canvas-viewport" class="w-full h-full flex justify-center items-start">
             <div id="scale-wrapper" class="origin-top">
@@ -1794,17 +1790,28 @@
             };
         }
 
+        // Cada primer día del mes (y al cambiar de mes), deja todo en blanco para que los integrantes marquen disponibilidad y el director cree el nuevo rol, conservando los nombres y fotos
         async function ensureAutoMonthRollover(pushToCloud = false) {
             const realNow = new Date();
             const realYear = realNow.getFullYear();
             const realMonth = realNow.getMonth();
+            const realDay = realNow.getDate();
 
-            if (state.year === realYear && state.month === realMonth) return false;
+            const monthChanged = (state.year !== realYear || state.month !== realMonth);
+            const firstOfMonthCycleKey = `${realYear}-${realMonth}-1`;
+            const alreadyResetFirstDay = localStorage.getItem('turno_worship_first_day_reset_v1') === firstOfMonthCycleKey;
+
+            if (!monthChanged && !(realDay === 1 && !alreadyResetFirstDay)) return false;
+
+            if (realDay === 1) {
+                localStorage.setItem('turno_worship_first_day_reset_v1', firstOfMonthCycleKey);
+            }
 
             state.year = realYear;
             state.month = realMonth;
             state.customTitle = MONTH_NAMES[realMonth];
             state.days = buildRotationForMonth(realYear, realMonth);
+            state.availability = {};
             lastSyncedHash = '';
 
             pendingAlertsQueue = pendingAlertsQueue.filter(a => a.type === 'availability');
@@ -1814,6 +1821,7 @@
             const titleEl = document.getElementById('poster-title');
             if (titleEl) titleEl.textContent = state.customTitle;
 
+            syncMusicianSelectors();
             renderCalendar();
             renderDirectorAvailabilityStatusList();
             renderPendingAlertsStack();
@@ -1926,7 +1934,7 @@
                     <div class="participant-big-avatar-ring" style="background: linear-gradient(135deg, ${ringColor}, #1E293B); box-shadow: 0 4px 14px ${ringColor}55;">
                         ${innerMedia}
                     </div>
-                    <span class="mt-2 text-[15.5px] font-black text-[#14171F] leading-tight whitespace-nowrap">${clean}</span>
+                    <span class="mt-2 text-[18px] font-black text-[#14171F] leading-tight whitespace-nowrap">${clean}</span>
                     <span class="mt-1 inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full text-white shadow-sm" style="background-color:${ringColor};">${roleLabel}</span>
                 </div>
             `;
@@ -1939,23 +1947,8 @@
             return targetStart < todayStart;
         }
 
-        function getAssignedNamesSummaryForDay(svc) {
-            if (!svc) return '';
-            const list = [];
-            ['D', 'K', 'B', 'EG1', 'EG', 'EG2', 'AG'].forEach(rk => {
-                const v = (svc[rk] || '').trim();
-                if (v && !list.includes(v)) list.push(v);
-            });
-            (svc.V || '').split(',').map(v => v.trim()).filter(Boolean).forEach(v => {
-                if (!list.includes(v)) list.push(v);
-            });
-            const s = (svc.S || '').trim();
-            if (s && !list.includes(s)) list.push(s);
-            return list.join(', ');
-        }
-
-        // Muestra ÚNICAMENTE Jueves, Domingos y los Días de Ensayo agregados por el Director,
-        // encerrando cada semana (Jueves + Domingo) en un marco delgado translúcido y colapsando a rojo translúcido delgado los días que ya pasaron.
+        // Muestra ÚNICAMENTE Jueves, Domingos y los Días de Ensayo que no han pasado,
+        // encerrando cada semana (Jueves + Domingo) en un marco delgado translúcido con rectángulos blanco hueso con profundidad.
         function renderCalendar() {
             const weeksContainer = document.getElementById('calendar-weeks');
             if (!weeksContainer) return;
@@ -1965,6 +1958,9 @@
 
             const visibleDays = [];
             for (let d = 1; d <= totalDays; d++) {
+                // Los días que ya pasaron se quitan y no aparecen en la página principal
+                if (isCalendarDayInPast(state.year, state.month, d)) continue;
+
                 const dowIdx = new Date(state.year, state.month, d).getDay();
                 const isThuOrSun = (dowIdx === 0 || dowIdx === 4);
                 const svc = state.days?.[d];
@@ -1994,48 +1990,23 @@
                 group.forEach(({ d, dowIdx, svc, isRehearsal }) => {
                     const dayStr = String(d).padStart(2, '0');
                     const dowFull = DAY_FULL_NAMES[dowIdx];
-                    const isPast = isCalendarDayInPast(state.year, state.month, d);
                     const rowCard = document.createElement('div');
 
                     if (isRehearsal) {
                         const rehTime = (svc.rehearsalTime || '').trim();
-                        if (isPast) {
-                            rowCard.className = 'day-card-interactive past-day-compact-row rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2';
-                            rowCard.innerHTML = `
-                                <div class="flex items-center gap-2.5 min-w-0">
-                                    <span class="bg-red-500/35 border border-red-300/40 text-red-100 text-xs font-black px-2.5 py-1 rounded-lg shrink-0">${dayStr}</span>
-                                    <span class="text-sm font-extrabold text-red-100 truncate">${dowFull} • ENSAYO (${rehTime || ''})</span>
-                                </div>
-                                <span class="text-[11px] font-bold text-red-200/80 shrink-0">Pasado</span>
-                            `;
-                        } else {
-                            rowCard.className = 'day-card-interactive rehearsal-row-green rounded-3xl px-5 py-6 flex items-center justify-between gap-3';
-                            rowCard.innerHTML = `
-                                <div class="flex items-center gap-4 min-w-0">
-                                    <span class="day-badge-pill text-xl px-4 py-2" style="background:rgba(0,0,0,0.42);color:#FFFFFF;border-color:rgba(255,255,255,0.3);box-shadow:none;">${dayStr}</span>
-                                    <div class="min-w-0">
-                                        <span class="block text-sm font-black text-emerald-100 uppercase tracking-widest">${dowFull}</span>
-                                        <span class="block text-3xl font-black text-white tracking-wide leading-tight">DÍA DE ENSAYO</span>
-                                        ${rehTime ? `<span class="block text-lg font-extrabold text-emerald-50 mt-0.5">Hora: ${rehTime}</span>` : ''}
-                                    </div>
-                                </div>
-                                <span class="bg-white text-emerald-800 text-sm font-black px-4 py-2 rounded-full uppercase tracking-wider shadow shrink-0">ENSAYO</span>
-                            `;
-                        }
-                    } else if (isPast) {
-                        // Si ya pasó el jueves o domingo: renglón delgado pintado de rojo traslúcido
-                        const summaryNames = getAssignedNamesSummaryForDay(svc);
-                        rowCard.className = 'day-card-interactive past-day-compact-row rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2';
+                        rowCard.className = 'day-card-interactive rehearsal-row-green rounded-3xl px-5 py-6 flex items-center justify-between gap-3';
                         rowCard.innerHTML = `
-                            <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                                <span class="bg-red-500/35 border border-red-300/40 text-red-100 text-xs font-black px-2.5 py-1 rounded-lg shrink-0">${dayStr}</span>
-                                <span class="text-sm font-extrabold text-red-100 shrink-0">${dowFull}</span>
-                                <span class="text-xs font-semibold text-red-200/85 truncate">${summaryNames ? '• ' + summaryNames : ''}</span>
+                            <div class="flex items-center gap-4 min-w-0">
+                                <span class="day-badge-pill text-xl px-4 py-2" style="background:rgba(0,0,0,0.42);color:#FFFFFF;border-color:rgba(255,255,255,0.3);box-shadow:none;">${dayStr}</span>
+                                <div class="min-w-0">
+                                    <span class="block text-sm font-black text-emerald-100 uppercase tracking-widest">${dowFull}</span>
+                                    <span class="block text-3xl font-black text-white tracking-wide leading-tight">DÍA DE ENSAYO</span>
+                                    ${rehTime ? `<span class="block text-lg font-extrabold text-emerald-50 mt-0.5">Hora: ${rehTime}</span>` : ''}
+                                </div>
                             </div>
-                            <span class="text-[11px] font-bold text-red-200/85 shrink-0">Ver ›</span>
+                            <span class="bg-white text-emerald-800 text-sm font-black px-4 py-2 rounded-full uppercase tracking-wider shadow shrink-0">ENSAYO</span>
                         `;
                     } else {
-                        // Rectángulo interior pintado de color blanco mate / hueso (#D6D6D6) como el ícono superior derecho
                         const songs = Array.isArray(svc?.songs) ? svc.songs : [];
                         const hasNew = songs.some(s => s.isNew);
 
@@ -2781,7 +2752,8 @@
                     year: realYear,
                     month: realMonth,
                     customTitle: MONTH_NAMES[realMonth],
-                    days: buildRotationForMonth(realYear, realMonth)
+                    days: buildRotationForMonth(realYear, realMonth),
+                    availability: {}
                 };
                 localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
                 document.getElementById('poster-title').textContent = state.customTitle;
