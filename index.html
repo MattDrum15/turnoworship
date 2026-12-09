@@ -108,7 +108,6 @@
             position: relative;
             box-sizing: border-box;
         }
-        /* Renglones gruesos para Domingos y Jueves */
         .service-row-glass {
             background: linear-gradient(165deg, rgba(28, 36, 58, 0.84) 0%, rgba(14, 18, 30, 0.92) 100%);
             backdrop-filter: blur(16px);
@@ -123,13 +122,6 @@
             border: 1.5px solid rgba(167, 243, 208, 0.78);
             box-shadow: 0 10px 28px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
         }
-        /* Renglones delgados para los demás días de la semana */
-        .free-row-glass {
-            background: rgba(18, 23, 36, 0.52);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.07);
-        }
         .header-glass-pill {
             background: linear-gradient(180deg, rgba(26, 33, 52, 0.82) 0%, rgba(15, 20, 32, 0.88) 100%);
             backdrop-filter: blur(14px);
@@ -137,7 +129,6 @@
             border: 1px solid rgba(147, 197, 253, 0.22);
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.15);
         }
-        /* Carrusel horizontal dentro de cada renglón grueso */
         .row-avatars-scroller {
             display: flex;
             align-items: flex-start;
@@ -340,7 +331,7 @@
         </div>
     </div>
 
-    <!-- PESTAÑA CREAR ROL DEL MES (MODO DIRECTOR: GENERA ROLES Y MANDA UNA SOLA NOTIFICACIÓN POR MES AL DAR ACEPTAR) -->
+    <!-- PESTAÑA CREAR ROL DEL MES (MODO DIRECTOR) -->
     <div id="create-roster-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
         <div class="bg-[#10131C] border border-[#3B66DF]/45 rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
             <div class="bg-[#07090E] px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
@@ -356,6 +347,38 @@
             <div class="p-4 bg-[#07090E] border-t border-white/10 shrink-0">
                 <button type="button" id="btn-accept-create-roster" class="w-full bg-[#3B66DF] hover:bg-[#4F7DF3] text-white text-base font-extrabold py-4 rounded-2xl shadow-xl cursor-pointer transition-colors">
                     Aceptar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL AGREGAR DÍA DE ENSAYO (MODO DIRECTOR) -->
+    <div id="add-rehearsal-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+        <div class="bg-[#10131C] border border-emerald-500/45 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="bg-[#07090E] px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+                <div>
+                    <h3 class="text-base font-extrabold text-white">🟢 Agregar Día de Ensayo</h3>
+                    <p class="text-[11px] text-emerald-300">Solo los días que agregues aquí aparecerán como ensayo en la página principal</p>
+                </div>
+                <button id="btn-close-add-rehearsal" type="button" class="w-8 h-8 rounded-lg bg-white/10 text-white cursor-pointer shrink-0">✕</button>
+            </div>
+            <div class="p-5 space-y-4 overflow-y-auto flex-1">
+                <div class="space-y-1.5">
+                    <label for="select-rehearsal-day" class="block text-xs font-extrabold uppercase tracking-wider text-[#9CA3AF]">Selecciona el día del mes</label>
+                    <select id="select-rehearsal-day" class="w-full bg-[#07090E] border border-white/15 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white"></select>
+                </div>
+                <div class="space-y-1.5">
+                    <label for="input-quick-rehearsal-time" class="block text-xs font-extrabold uppercase tracking-wider text-[#9CA3AF]">Hora del ensayo</label>
+                    <input type="text" id="input-quick-rehearsal-time" value="7:00 PM" placeholder="Ej. 7:00 PM" class="w-full bg-[#07090E] border border-white/15 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white">
+                </div>
+                <div id="active-rehearsals-list-wrapper" class="space-y-1.5 pt-2 border-t border-white/10">
+                    <span class="block text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">Ensayos agregados este mes:</span>
+                    <div id="active-rehearsals-list" class="space-y-1.5"></div>
+                </div>
+            </div>
+            <div class="p-4 bg-[#07090E] border-t border-white/10 shrink-0">
+                <button type="button" id="btn-save-quick-rehearsal" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold py-3.5 rounded-2xl shadow-lg cursor-pointer transition-colors">
+                    Agregar Ensayo y Notificar
                 </button>
             </div>
         </div>
@@ -426,11 +449,20 @@
                     <span class="text-white font-bold text-lg">›</span>
                 </button>
 
+                <!-- Botón Director: Agregar o quitar Día de Ensayo -->
+                <button id="btn-add-rehearsal-menu" type="button" class="admin-only hidden w-full flex items-center justify-between bg-emerald-600/25 hover:bg-emerald-600/35 text-white p-4 rounded-2xl border border-emerald-400/50 shadow-lg cursor-pointer">
+                    <div class="text-left">
+                        <span class="block text-sm font-extrabold text-emerald-200">🟢 Agregar Día de Ensayo</span>
+                        <span class="block text-xs text-emerald-100/80">Agrega o quita días de ensayo en la página principal</span>
+                    </div>
+                    <span class="text-emerald-300 font-bold text-lg">›</span>
+                </button>
+
                 <!-- Botón Director: Copiar Rol del Mes para WhatsApp -->
-                <button id="btn-copy-month-whatsapp" type="button" class="admin-only hidden w-full flex items-center justify-between bg-emerald-600/20 hover:bg-emerald-600/30 text-white p-4 rounded-2xl border border-emerald-400/45 shadow-lg cursor-pointer">
+                <button id="btn-copy-month-whatsapp" type="button" class="admin-only hidden w-full flex items-center justify-between bg-[#10131C] hover:bg-[#161B27] text-white p-4 rounded-2xl border border-emerald-400/35 shadow cursor-pointer">
                     <div class="text-left">
                         <span class="block text-sm font-extrabold text-emerald-200">📋 Copiar Rol del Mes (WhatsApp)</span>
-                        <span class="block text-xs text-emerald-100/75">Copia días, integrantes e instrumentos/roles del mes</span>
+                        <span class="block text-xs text-[#8E95A5]">Copia días, integrantes e instrumentos/roles del mes</span>
                     </div>
                     <span class="text-emerald-300 font-bold text-lg">›</span>
                 </button>
@@ -484,14 +516,14 @@
 
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- PÁGINA PRINCIPAL EN RENGLONES HORIZONTALES CON CÍRCULOS GRANDES DE PARTICIPANTES -->
+    <!-- PÁGINA PRINCIPAL: SOLO JUEVES, DOMINGOS Y DÍAS DE ENSAYO AGREGADOS POR EL DIRECTOR -->
     <main id="main-workspace" class="flex-1 flex items-start justify-center p-0 w-full h-full overflow-hidden">
         <div id="canvas-viewport" class="w-full h-full flex justify-center items-start">
             <div id="scale-wrapper" class="origin-top">
                 <div id="poster-canvas" class="px-3.5 pt-1 pb-8 flex flex-col">
                     <div class="relative z-10 shrink-0">
                         <!-- HEADER SIMÉTRICO: FOTO IZQUIERDA (ABRE RESUMEN PERSONAL AMARILLO TRANSLÚCIDO) + MES CENTRADO + BOTÓN MENÚ -->
-                        <div class="grid grid-cols-[1fr_auto_1fr] items-center mb-2.5 pt-0.5 px-3">
+                        <div class="grid grid-cols-[1fr_auto_1fr] items-center mb-3 pt-0.5 px-3">
                             <div class="flex items-center justify-start">
                                 <button type="button" id="btn-header-avatar" title="Ver mi resumen del mes" class="relative w-[104px] h-[104px] rounded-full p-[3.5px] bg-gradient-to-tr from-[#38BDF8] via-[#818CF8] to-[#F472B6] shadow-[0_10px_28px_rgba(99,102,241,0.5)] cursor-pointer shrink-0">
                                     <div class="w-full h-full rounded-full bg-[#111726] flex items-center justify-center overflow-hidden">
@@ -522,8 +554,8 @@
                         </div>
                     </div>
 
-                    <!-- RENGLONES DE TODOS LOS DÍAS DEL MES (GRUESOS PARA JUEVES Y DOMINGOS) -->
-                    <div id="calendar-weeks" class="relative z-10 flex flex-col gap-2.5"></div>
+                    <!-- RENGLONES DE JUEVES, DOMINGOS Y DÍAS DE ENSAYO AGREGADOS -->
+                    <div id="calendar-weeks" class="relative z-10 flex flex-col gap-3"></div>
                 </div>
             </div>
         </div>
@@ -1176,6 +1208,74 @@
             modal.classList.add('flex');
         }
 
+        // Modal en Modo Director para agregar o quitar días de ensayo en la página principal
+        function openAddRehearsalModal() {
+            const monthName = (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
+            const totalDays = new Date(state.year, state.month + 1, 0).getDate();
+            const sel = document.getElementById('select-rehearsal-day');
+            sel.innerHTML = '';
+
+            for (let d = 1; d <= totalDays; d++) {
+                const dowIdx = new Date(state.year, state.month, d).getDay();
+                const dowName = DAY_FULL_NAMES[dowIdx];
+                const dayStr = String(d).padStart(2, '0');
+                const opt = document.createElement('option');
+                opt.value = String(d);
+                opt.textContent = `${dowName} ${dayStr} de ${monthName}`;
+                sel.appendChild(opt);
+            }
+
+            renderActiveRehearsalsList();
+            const modal = document.getElementById('add-rehearsal-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function renderActiveRehearsalsList() {
+            const box = document.getElementById('active-rehearsals-list');
+            if (!box) return;
+            const totalDays = new Date(state.year, state.month + 1, 0).getDate();
+            const items = [];
+            for (let d = 1; d <= totalDays; d++) {
+                const svc = state.days?.[d];
+                if (svc && svc.isRehearsal) {
+                    const dowIdx = new Date(state.year, state.month, d).getDay();
+                    items.push({ day: d, dow: DAY_FULL_NAMES[dowIdx], time: (svc.rehearsalTime || '').trim() || '7:00 PM' });
+                }
+            }
+
+            if (!items.length) {
+                box.innerHTML = `<p class="text-xs text-[#9CA3AF] bg-[#07090E] border border-white/[0.06] rounded-xl px-3 py-2.5">Ningún ensayo agregado aún.</p>`;
+                return;
+            }
+
+            box.innerHTML = '';
+            items.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 bg-[#07090E] border border-emerald-500/35 rounded-xl px-3 py-2';
+                row.innerHTML = `
+                    <span class="text-xs font-extrabold text-emerald-200">${item.dow} ${String(item.day).padStart(2, '0')} • ${item.time}</span>
+                    <button type="button" class="bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-[11px] font-extrabold px-2.5 py-1 rounded-lg cursor-pointer">Quitar</button>
+                `;
+                row.querySelector('button').onclick = async () => {
+                    const dowIdx = new Date(state.year, state.month, item.day).getDay();
+                    const isThuOrSun = (dowIdx === 0 || dowIdx === 4);
+                    if (state.days[item.day]) {
+                        state.days[item.day].isRehearsal = false;
+                        state.days[item.day].rehearsalTime = '';
+                        state.days[item.day].active = isThuOrSun;
+                    }
+                    localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
+                    renderActiveRehearsalsList();
+                    renderCalendar();
+                    updateResponsiveScale();
+                    await CloudRelay.pushDirectorState(currentRoomId, state);
+                    showToast('✓ Día de ensayo quitado');
+                };
+                box.appendChild(row);
+            });
+        }
+
         let sharedAudioCtx = null;
         function unlockAudioContext() {
             try {
@@ -1778,7 +1878,6 @@
             return entry.history.map(h => `${h.singer} (${h.key})`).join(' • ');
         }
 
-        // Genera un círculo grande con la foto del participante y debajo su nombre y el instrumento/rol
         function renderBigParticipantCircle(roleCode, memberName, customRoleLabel = '') {
             const clean = (memberName || '').trim();
             if (!clean) return '';
@@ -1802,7 +1901,7 @@
             `;
         }
 
-        // Renderiza todos los días del mes en renglones verticales hacia abajo (renglones gruesos en Domingos y Jueves)
+        // Muestra ÚNICAMENTE Jueves, Domingos y los Días de Ensayo agregados por el Director (elimina lunes, martes, miércoles, viernes y sábados)
         function renderCalendar() {
             const weeksContainer = document.getElementById('calendar-weeks');
             if (!weeksContainer) return;
@@ -1812,13 +1911,16 @@
 
             for (let d = 1; d <= totalDays; d++) {
                 const dowIdx = new Date(state.year, state.month, d).getDay();
-                const isMajorDay = (dowIdx === 0 || dowIdx === 4); // Domingo o Jueves
+                const isThuOrSun = (dowIdx === 0 || dowIdx === 4);
                 const svc = state.days?.[d];
                 const isRehearsal = !!(svc && svc.isRehearsal);
-                const isActive = !!(svc && svc.active);
+                const isActiveService = !!(svc && svc.active && !isRehearsal);
+
+                // Omitir todos los días que no sean jueves ni domingos, salvo que el director haya agregado un ensayo (o servicio) en ese día
+                if (!isThuOrSun && !isRehearsal && !isActiveService) continue;
+
                 const dayStr = String(d).padStart(2, '0');
                 const dowFull = DAY_FULL_NAMES[dowIdx];
-
                 const rowCard = document.createElement('div');
 
                 if (isRehearsal) {
@@ -1834,8 +1936,7 @@
                         </div>
                         <span class="bg-white text-emerald-800 text-xs font-black px-3.5 py-1.5 rounded-full uppercase tracking-wider shrink-0">ENSAYO</span>
                     `;
-                } else if (isMajorDay || isActive) {
-                    // Renglón grueso para Domingos, Jueves o días con servicio activo
+                } else {
                     const songs = Array.isArray(svc?.songs) ? svc.songs : [];
                     const hasNew = songs.some(s => s.isNew);
 
@@ -1883,7 +1984,6 @@
                         }
                     `;
 
-                    // Evita que deslizar horizontalmente sobre los círculos abra accidentalmente el modal
                     const scroller = rowCard.querySelector('.row-avatars-scroller');
                     if (scroller) {
                         scroller.addEventListener('click', ev => {
@@ -1893,25 +1993,12 @@
                             else openSetlistViewModal(d);
                         });
                     }
-                } else {
-                    // Renglón delgado para los días entre semana sin servicio
-                    rowCard.className = 'day-card-interactive free-row-glass rounded-2xl px-4 py-2.5 flex items-center justify-between';
-                    rowCard.innerHTML = `
-                        <div class="flex items-center gap-3">
-                            <span class="w-8 text-center text-sm font-extrabold text-[#94A3B8]">${dayStr}</span>
-                            <span class="text-xs font-bold text-[#94A3B8] tracking-wider">${dowFull}</span>
-                        </div>
-                        <span class="text-[11px] font-semibold text-[#64748B]">Libre</span>
-                    `;
                 }
 
                 rowCard.onclick = () => {
-                    if (isMajorDay || isActive || isRehearsal) {
-                        playSingleToneBeep();
-                    }
+                    playSingleToneBeep();
                     if (isAdminUnlocked) openEditModal(d);
-                    else if (isActive || isRehearsal) openSetlistViewModal(d);
-                    else showToast(`Día ${d} — Sin servicio programado`);
+                    else openSetlistViewModal(d);
                 };
 
                 weeksContainer.appendChild(rowCard);
@@ -2733,6 +2820,66 @@
                 if (!name) return;
                 if (!state.musicians.includes(name)) state.musicians.push(name);
                 inp.value = ''; syncMusicianSelectors(); await CloudRelay.pushDirectorState(currentRoomId, state); showToast(`✓ ${name} agregado`);
+            };
+
+            // Abrir modal para agregar o quitar día de ensayo en Modo Director
+            document.getElementById('btn-add-rehearsal-menu').onclick = () => {
+                openAddRehearsalModal();
+            };
+            document.getElementById('btn-close-add-rehearsal').onclick = () => {
+                document.getElementById('add-rehearsal-modal').classList.add('hidden');
+            };
+            document.getElementById('btn-save-quick-rehearsal').onclick = async e => {
+                const saveBtn = e.currentTarget;
+                const dayNum = Number(document.getElementById('select-rehearsal-day').value);
+                const rehTime = (document.getElementById('input-quick-rehearsal-time').value || '').trim() || '7:00 PM';
+                if (!dayNum) return;
+
+                const prevDay = state.days?.[dayNum] || { active: true, D: '', K: '', B: '', EG1: '', EG2: '', AG: '', V: '', S: '', songs: [] };
+                state.days[dayNum] = {
+                    ...prevDay,
+                    active: true,
+                    isRehearsal: true,
+                    rehearsalTime: rehTime
+                };
+
+                const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, dayNum).getDay()];
+                const nowTs = Date.now();
+                const actorSig = getCurrentActorSignature();
+                const alertText = `Día de ensayo el ${dow} ${dayNum} a las ${rehTime}`;
+
+                const alertEntry = {
+                    id: `al_${nowTs}_${Math.random().toString(36).slice(2, 6)}`,
+                    ts: nowTs,
+                    text: alertText,
+                    type: 'day',
+                    day: dayNum,
+                    color: 'green',
+                    actor: actorSig,
+                    targetMember: '',
+                    mentionedMembers: []
+                };
+                appendAlertToHistory(state, alertEntry);
+                acknowledgedAlertIds.add(alertEntry.id);
+                saveAlertsPersistence();
+
+                state.lastAlertTs = nowTs;
+                state.lastAlertMsg = alertText;
+                state.lastAlertType = 'day';
+                state.lastAlertDay = dayNum;
+                state.lastAlertColor = 'green';
+                state.lastAlertActor = actorSig;
+                state.lastAlertTarget = '';
+                state.lastAlertMembers = [];
+                localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
+
+                renderCalendar();
+                updateResponsiveScale();
+                confirmGreenAndReturnHome(saveBtn, 'add-rehearsal-modal');
+                document.getElementById('main-menu-screen').classList.add('hidden');
+
+                const savedOk = await CloudRelay.pushDirectorState(currentRoomId, state);
+                if (savedOk) showToast(`✓ Ensayo agregado para el ${dow} ${dayNum}`);
             };
 
             document.getElementById('btn-create-month-roster').onclick = () => {
