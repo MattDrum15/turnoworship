@@ -128,22 +128,6 @@
             border: 1px solid rgba(147, 197, 253, 0.22);
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.15);
         }
-        .legend-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            background: rgba(22, 28, 44, 0.78);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 9999px;
-            padding: 5px 12px 5px 6px;
-            font-size: 13px;
-            font-weight: 800;
-            color: #F8FAFC;
-            white-space: nowrap;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-        }
         .role-circle {
             display: inline-flex;
             align-items: center;
@@ -161,8 +145,8 @@
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
         }
         .member-mini-avatar {
-            width: 25px;
-            height: 25px;
+            width: 26px;
+            height: 26px;
             border-radius: 9999px;
             object-fit: cover;
             flex-shrink: 0;
@@ -174,8 +158,8 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 25px;
-            height: 25px;
+            width: 26px;
+            height: 26px;
             border-radius: 9999px;
             flex-shrink: 0;
             font-size: 9.5px;
@@ -189,8 +173,8 @@
             background-color: #D6D6D6;
             color: #14171F;
             font-weight: 900;
-            font-size: 16.5px;
-            padding: 4px 13px;
+            font-size: 17px;
+            padding: 4px 14px;
             border-radius: 9px;
             letter-spacing: 0.02em;
             border: 1px solid rgba(255, 255, 255, 0.55);
@@ -372,6 +356,15 @@
                     <span class="text-[#93C5FD] font-bold text-lg">›</span>
                 </button>
 
+                <!-- Botón Director: Copiar Rol del Mes para WhatsApp (solo días, nombres e instrumentos) -->
+                <button id="btn-copy-month-whatsapp" type="button" class="admin-only hidden w-full flex items-center justify-between bg-emerald-600/20 hover:bg-emerald-600/30 text-white p-4 rounded-2xl border border-emerald-400/45 shadow-lg cursor-pointer">
+                    <div class="text-left">
+                        <span class="block text-sm font-extrabold text-emerald-200">📋 Copiar Rol del Mes (WhatsApp)</span>
+                        <span class="block text-xs text-emerald-100/75">Copia días, integrantes e instrumentos/roles del mes</span>
+                    </div>
+                    <span class="text-emerald-300 font-bold text-lg">›</span>
+                </button>
+
                 <!-- Panel Director: Estado de Disponibilidad del Mes + Envío Individual o a Todos -->
                 <div class="admin-only hidden bg-[#10131C] border border-orange-500/35 rounded-2xl p-4 space-y-3 shadow-lg">
                     <div class="flex items-center justify-between gap-2">
@@ -421,16 +414,16 @@
 
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- CALENDARIO PRINCIPAL -->
+    <!-- CALENDARIO PRINCIPAL (SIN BARRA DE LEYENDA SUPERIOR PARA QUE LOS CUADROS SEAN MÁS GRANDES) -->
     <main id="main-workspace" class="flex-1 flex items-start justify-center p-0 w-full h-full overflow-hidden">
         <div id="canvas-viewport" class="w-full h-full flex justify-center items-start overflow-hidden">
             <div id="scale-wrapper" class="origin-top">
                 <div id="poster-canvas" class="px-2.5 pt-1 pb-2 flex flex-col justify-between">
                     <div class="relative z-10 shrink-0">
                         <!-- HEADER SIMÉTRICO: FOTO IZQUIERDA (ABRE RESUMEN PERSONAL AMARILLO TRANSLÚCIDO) + MES CENTRADO + BOTÓN MENÚ -->
-                        <div class="grid grid-cols-[1fr_auto_1fr] items-center mb-2 pt-0.5 px-4">
+                        <div class="grid grid-cols-[1fr_auto_1fr] items-center mb-1.5 pt-0.5 px-4">
                             <div class="flex items-center justify-start">
-                                <button type="button" id="btn-header-avatar" title="Ver mi resumen del mes" class="relative w-[108px] h-[108px] rounded-full p-[3.5px] bg-gradient-to-tr from-[#38BDF8] via-[#818CF8] to-[#F472B6] shadow-[0_10px_28px_rgba(99,102,241,0.5)] cursor-pointer shrink-0">
+                                <button type="button" id="btn-header-avatar" title="Ver mi resumen del mes" class="relative w-[104px] h-[104px] rounded-full p-[3.5px] bg-gradient-to-tr from-[#38BDF8] via-[#818CF8] to-[#F472B6] shadow-[0_10px_28px_rgba(99,102,241,0.5)] cursor-pointer shrink-0">
                                     <div class="w-full h-full rounded-full bg-[#111726] flex items-center justify-center overflow-hidden">
                                         <img id="header-profile-avatar-img" src="" alt="Perfil" class="w-full h-full object-cover hidden">
                                         <span id="header-profile-avatar-initials" class="text-3xl font-black text-[#93C5FD]">TW</span>
@@ -458,20 +451,8 @@
                             </div>
                         </div>
 
-                        <!-- LEYENDA EN CÁPSULAS TRASLÚCIDAS BRILLANTES -->
-                        <div id="legend-bar" class="flex items-center justify-center flex-wrap gap-1.5 mb-2.5">
-                            <span class="legend-pill"><span class="role-circle" data-role-badge="D">D</span><span>Batería</span></span>
-                            <span class="legend-pill"><span class="role-circle" data-role-badge="K">K</span><span>Piano</span></span>
-                            <span class="legend-pill"><span class="role-circle" data-role-badge="B">B</span><span>Bajo</span></span>
-                            <span class="legend-pill"><span class="role-circle" data-role-badge="EG1">EG1</span><span>Guit. Eléc. 1</span></span>
-                            <span class="legend-pill"><span class="role-circle" data-role-badge="EG2">EG2</span><span>Guit. Eléc. 2</span></span>
-                            <span class="legend-pill"><span class="role-circle" data-role-badge="AG">AG</span><span>Guit. Acústica</span></span>
-                            <span class="legend-pill"><span class="role-circle" data-role-badge="V">V</span><span>Voces</span></span>
-                            <span class="legend-pill"><span class="role-circle" data-role-badge="S">S</span><span>Sonido</span></span>
-                        </div>
-
                         <!-- ENCABEZADO DE DÍAS -->
-                        <div id="days-header" class="calendar-grid text-center text-[#9CA3AF] font-extrabold text-[16px] tracking-wider mb-2">
+                        <div id="days-header" class="calendar-grid text-center text-[#9CA3AF] font-extrabold text-[16px] tracking-wider mb-1.5">
                             <div class="text-white text-[18px] font-black">DOMINGO</div>
                             <div class="self-center">L</div>
                             <div class="self-center">M</div>
@@ -1648,7 +1629,7 @@
             if (!val) return '';
             const bg = ROLE_COLORS[rk] || '#3B66DF';
             const avatarHtml = renderMemberMiniAvatarHtml(val);
-            return `<div class="flex items-center gap-1.5 min-w-0"><span class="role-circle" style="background-color:${bg};box-shadow:0 0 12px ${bg}88;">${rk}</span>${avatarHtml}<span class="text-[16.5px] font-extrabold text-white truncate">${val}</span></div>`;
+            return `<div class="flex items-center gap-1.5 min-w-0"><span class="role-circle" style="background-color:${bg};box-shadow:0 0 12px ${bg}88;">${rk}</span>${avatarHtml}<span class="text-[16.5px] font-extrabold text-white leading-tight break-words min-w-0 flex-1">${val}</span></div>`;
         }
 
         function renderVoicesRow(valV) {
@@ -1657,7 +1638,7 @@
             const membersHtml = names.map(name => `
                 <span class="inline-flex items-center gap-1 max-w-full">
                     ${renderMemberMiniAvatarHtml(name)}
-                    <span class="text-[15.5px] font-extrabold text-white leading-tight">${name}</span>
+                    <span class="text-[16px] font-extrabold text-white leading-tight break-words">${name}</span>
                 </span>
             `).join('<span class="text-white/45 font-bold mr-1">,</span>');
             return `<div class="flex items-center gap-1.5 min-w-0"><span class="role-circle" style="background-color:${ROLE_COLORS.V};box-shadow:0 0 12px ${ROLE_COLORS.V}88;">V</span><div class="flex items-center flex-wrap gap-x-1 gap-y-1 min-w-0 flex-1">${membersHtml}</div></div>`;
@@ -1758,7 +1739,6 @@
                         `;
                     }
                     cell.onclick = () => {
-                        // Todos los domingos (c === 0) y jueves (c === 4) emiten un sonido beep al darles clic
                         if (c === 0 || c === 4 || isActive || isRehearsal) {
                             playSingleToneBeep();
                         }
@@ -2073,6 +2053,56 @@
             updateHistoryPreview();
         }
 
+        // Copia todo el rol del mes (únicamente día, nombres e instrumentos/roles) para mandar por WhatsApp
+        function copyFullMonthRosterToWhatsApp() {
+            const monthName = (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
+            const totalDays = new Date(state.year, state.month + 1, 0).getDate();
+            const lines = [];
+            lines.push(`*ROL DE MÚSICOS — ${monthName} ${state.year}*`);
+            lines.push('');
+
+            let addedDays = 0;
+            for (let d = 1; d <= totalDays; d++) {
+                const svc = state.days?.[d];
+                if (!svc || !svc.active || svc.isRehearsal) continue;
+
+                const roles = [
+                    ['Batería', (svc.D || '').trim()],
+                    ['Piano', (svc.K || '').trim()],
+                    ['Bajo', (svc.B || '').trim()],
+                    ['Guit. Eléc. 1', (svc.EG1 ?? svc.EG ?? '').trim()],
+                    ['Guit. Eléc. 2', (svc.EG2 || '').trim()],
+                    ['Guit. Acústica', (svc.AG || '').trim()],
+                    ['Voces', (svc.V || '').trim()],
+                    ['Sonido', (svc.S || '').trim()]
+                ].filter(r => r[1]);
+
+                if (!roles.length) continue;
+                addedDays += 1;
+                const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, d).getDay()];
+                const dayStr = String(d).padStart(2, '0');
+                lines.push(`*${dow} ${dayStr} DE ${monthName}*`);
+                roles.forEach(([label, name]) => {
+                    lines.push(`• ${label}: ${name}`);
+                });
+                lines.push('');
+            }
+
+            if (addedDays === 0) {
+                showToast('Aún no hay asignaciones en este mes');
+                return;
+            }
+
+            const text = lines.join('\n').trim();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast('✓ Rol del mes copiado para WhatsApp'))
+                    .catch(() => fallbackCopyText(text));
+            } else {
+                fallbackCopyText(text);
+            }
+        }
+
         function copyCurrentServiceToWhatsApp() {
             if (!currentEditingDay) return;
             const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, currentEditingDay).getDay()];
@@ -2147,7 +2177,7 @@
             ta.select();
             try {
                 document.execCommand('copy');
-                showToast('✓ Lista copiada para WhatsApp');
+                showToast('✓ Copiado para WhatsApp');
             } catch (e) {
                 showToast('No se pudo copiar automáticamente');
             }
@@ -2439,12 +2469,6 @@
 
             if (!state.days || Object.keys(state.days).length === 0) state.days = buildRotationForMonth(state.year, state.month);
 
-            document.querySelectorAll('#legend-bar .role-circle').forEach(b => {
-                const bg = ROLE_COLORS[b.dataset.roleBadge] || '#3B66DF';
-                b.style.backgroundColor = bg;
-                b.style.boxShadow = `0 0 10px ${bg}88`;
-            });
-
             await ensureAutoMonthRollover(false);
 
             document.getElementById('poster-title').textContent = (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
@@ -2538,6 +2562,10 @@
                 if (!name) return;
                 if (!state.musicians.includes(name)) state.musicians.push(name);
                 inp.value = ''; syncMusicianSelectors(); await CloudRelay.pushDirectorState(currentRoomId, state); showToast(`✓ ${name} agregado`);
+            };
+
+            document.getElementById('btn-copy-month-whatsapp').onclick = () => {
+                copyFullMonthRosterToWhatsApp();
             };
 
             document.getElementById('btn-request-group-avail').onclick = async () => {
