@@ -108,29 +108,27 @@
             position: relative;
             box-sizing: border-box;
         }
-        .service-card-glass {
-            background: linear-gradient(165deg, rgba(26, 33, 52, 0.78) 0%, rgba(15, 19, 31, 0.86) 100%);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(147, 197, 253, 0.18);
-            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        /* Renglones gruesos para Domingos y Jueves */
+        .service-row-glass {
+            background: linear-gradient(165deg, rgba(28, 36, 58, 0.84) 0%, rgba(14, 18, 30, 0.92) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1.5px solid rgba(147, 197, 253, 0.24);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.16);
         }
-        .rehearsal-card-green {
-            background: linear-gradient(180deg, rgba(16, 212, 146, 0.88) 0%, rgba(5, 150, 105, 0.94) 100%);
+        .rehearsal-row-green {
+            background: linear-gradient(165deg, rgba(16, 212, 146, 0.88) 0%, rgba(5, 150, 105, 0.94) 100%);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border: 1.5px solid rgba(167, 243, 208, 0.75);
-            box-shadow: 0 10px 28px rgba(16, 185, 129, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            border: 1.5px solid rgba(167, 243, 208, 0.78);
+            box-shadow: 0 10px 28px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
         }
-        .free-day-glass {
-            background: rgba(18, 23, 36, 0.58);
+        /* Renglones delgados para los demás días de la semana */
+        .free-row-glass {
+            background: rgba(18, 23, 36, 0.52);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        .empty-slot-glass {
-            background: rgba(14, 18, 28, 0.36);
-            border: 1px solid rgba(255, 255, 255, 0.045);
+            border: 1px solid rgba(255, 255, 255, 0.07);
         }
         .header-glass-pill {
             background: linear-gradient(180deg, rgba(26, 33, 52, 0.82) 0%, rgba(15, 20, 32, 0.88) 100%);
@@ -139,21 +137,57 @@
             border: 1px solid rgba(147, 197, 253, 0.22);
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.15);
         }
-        .role-circle {
-            display: inline-flex;
+        /* Carrusel horizontal dentro de cada renglón grueso */
+        .row-avatars-scroller {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-x pan-y;
+            scrollbar-width: none;
+            padding: 4px 4px 6px 4px;
+        }
+        .row-avatars-scroller::-webkit-scrollbar {
+            display: none;
+        }
+        .participant-circle-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 112px;
+            flex-shrink: 0;
+            text-align: center;
+        }
+        .participant-big-avatar-ring {
+            width: 88px;
+            height: 88px;
+            border-radius: 9999px;
+            padding: 3px;
+            display: flex;
             align-items: center;
             justify-content: center;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+        }
+        .participant-big-avatar-img {
+            width: 100%;
+            height: 100%;
             border-radius: 9999px;
-            min-width: 28px;
-            height: 28px;
-            padding: 0 5px;
+            object-fit: cover;
+            background-color: #111726;
+        }
+        .participant-big-avatar-initials {
+            width: 100%;
+            height: 100%;
+            border-radius: 9999px;
+            background: linear-gradient(165deg, #1E2942 0%, #111726 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
             font-weight: 900;
-            font-size: 11.5px;
-            line-height: 1;
-            color: #FFFFFF;
-            flex-shrink: 0;
-            border: 1px solid rgba(255, 255, 255, 0.28);
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+            color: #E2E8F0;
         }
         .member-mini-avatar {
             width: 26px;
@@ -184,10 +218,10 @@
             background-color: #D6D6D6;
             color: #14171F;
             font-weight: 900;
-            font-size: 17px;
-            padding: 4px 14px;
-            border-radius: 9px;
-            letter-spacing: 0.02em;
+            font-size: 18px;
+            padding: 5px 15px;
+            border-radius: 10px;
+            letter-spacing: 0.03em;
             border: 1px solid rgba(255, 255, 255, 0.55);
             box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.65);
         }
@@ -210,17 +244,12 @@
             background: linear-gradient(90deg, #38BDF8 0%, #818CF8 50%, #F472B6 100%);
             color: #FFFFFF;
             font-weight: 900;
-            font-size: 11.5px;
-            padding: 3.5px 11px;
+            font-size: 12px;
+            padding: 4px 12px;
             border-radius: 9999px;
             letter-spacing: 0.04em;
             border: 1px solid rgba(255, 255, 255, 0.3);
             box-shadow: 0 3px 12px rgba(129, 140, 248, 0.5);
-        }
-        .calendar-grid {
-            display: grid;
-            grid-template-columns: 2.55fr 0.40fr 0.40fr 0.40fr 2.35fr 0.40fr 0.40fr;
-            gap: 6px;
         }
         .day-card-interactive {
             cursor: pointer;
@@ -228,7 +257,7 @@
             -webkit-tap-highlight-color: transparent;
             user-select: none;
         }
-        .day-card-interactive:active { transform: scale(0.97); }
+        .day-card-interactive:active { transform: scale(0.985); }
     </style>
 </head>
 <body class="flex flex-col">
@@ -272,7 +301,7 @@
                         <label for="welcome-input-photo" class="inline-flex items-center justify-center w-full bg-[#161B27] hover:bg-[#1E2536] border border-white/15 text-white text-xs font-extrabold py-2.5 px-3 rounded-xl cursor-pointer">
                             📷 Elegir foto de galería
                         </label>
-                        <p class="text-[11px] text-[#8E95A5] leading-snug">Tu foto aparecerá en tu perfil y junto a tu nombre en el calendario.</p>
+                        <p class="text-[11px] text-[#8E95A5] leading-snug">Tu foto aparecerá en tu perfil y en los renglones de cada servicio.</p>
                     </div>
                 </div>
             </div>
@@ -388,7 +417,7 @@
                     <span class="text-[#93C5FD] font-bold text-lg">›</span>
                 </button>
 
-                <!-- Botón Director: Crear rol (abre pestaña para generar todo el rol del mes y manda 1 sola notificación al dar Aceptar) -->
+                <!-- Botón Director: Crear rol -->
                 <button id="btn-create-month-roster" type="button" class="admin-only hidden w-full flex items-center justify-between bg-gradient-to-r from-[#3B66DF] to-[#2563EB] hover:from-[#4F7DF3] hover:to-[#3B66DF] text-white p-4 rounded-2xl border border-[#93C5FD]/45 shadow-lg cursor-pointer">
                     <div class="text-left">
                         <span class="block text-sm font-extrabold text-white">✨ Crear rol</span>
@@ -397,7 +426,7 @@
                     <span class="text-white font-bold text-lg">›</span>
                 </button>
 
-                <!-- Botón Director: Copiar Rol del Mes para WhatsApp (solo días, nombres e instrumentos) -->
+                <!-- Botón Director: Copiar Rol del Mes para WhatsApp -->
                 <button id="btn-copy-month-whatsapp" type="button" class="admin-only hidden w-full flex items-center justify-between bg-emerald-600/20 hover:bg-emerald-600/30 text-white p-4 rounded-2xl border border-emerald-400/45 shadow-lg cursor-pointer">
                     <div class="text-left">
                         <span class="block text-sm font-extrabold text-emerald-200">📋 Copiar Rol del Mes (WhatsApp)</span>
@@ -455,14 +484,14 @@
 
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- CALENDARIO PRINCIPAL CON SCROLL TÁCTIL HACIA ARRIBA Y ABAJO Y CUADROS DINÁMICOS -->
+    <!-- PÁGINA PRINCIPAL EN RENGLONES HORIZONTALES CON CÍRCULOS GRANDES DE PARTICIPANTES -->
     <main id="main-workspace" class="flex-1 flex items-start justify-center p-0 w-full h-full overflow-hidden">
         <div id="canvas-viewport" class="w-full h-full flex justify-center items-start">
             <div id="scale-wrapper" class="origin-top">
-                <div id="poster-canvas" class="px-2.5 pt-1 pb-6 flex flex-col">
+                <div id="poster-canvas" class="px-3.5 pt-1 pb-8 flex flex-col">
                     <div class="relative z-10 shrink-0">
                         <!-- HEADER SIMÉTRICO: FOTO IZQUIERDA (ABRE RESUMEN PERSONAL AMARILLO TRANSLÚCIDO) + MES CENTRADO + BOTÓN MENÚ -->
-                        <div class="grid grid-cols-[1fr_auto_1fr] items-center mb-1.5 pt-0.5 px-4">
+                        <div class="grid grid-cols-[1fr_auto_1fr] items-center mb-2.5 pt-0.5 px-3">
                             <div class="flex items-center justify-start">
                                 <button type="button" id="btn-header-avatar" title="Ver mi resumen del mes" class="relative w-[104px] h-[104px] rounded-full p-[3.5px] bg-gradient-to-tr from-[#38BDF8] via-[#818CF8] to-[#F472B6] shadow-[0_10px_28px_rgba(99,102,241,0.5)] cursor-pointer shrink-0">
                                     <div class="w-full h-full rounded-full bg-[#111726] flex items-center justify-center overflow-hidden">
@@ -491,20 +520,10 @@
                                 </button>
                             </div>
                         </div>
-
-                        <!-- ENCABEZADO DE DÍAS -->
-                        <div id="days-header" class="calendar-grid text-center text-[#9CA3AF] font-extrabold text-[16px] tracking-wider mb-1.5">
-                            <div class="text-white text-[18px] font-black">DOMINGO</div>
-                            <div class="self-center">L</div>
-                            <div class="self-center">M</div>
-                            <div class="self-center">M</div>
-                            <div class="text-white text-[18px] font-black">JUEVES</div>
-                            <div class="self-center">V</div>
-                            <div class="self-center">S</div>
-                        </div>
                     </div>
 
-                    <div id="calendar-weeks" class="relative z-10 flex-1 flex flex-col gap-2"></div>
+                    <!-- RENGLONES DE TODOS LOS DÍAS DEL MES (GRUESOS PARA JUEVES Y DOMINGOS) -->
+                    <div id="calendar-weeks" class="relative z-10 flex flex-col gap-2.5"></div>
                 </div>
             </div>
         </div>
@@ -669,6 +688,7 @@
     <script>
         const MONTH_NAMES = ["ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO","JULIO","AGOSTO","SEPTIEMBRE","OCTUBRE","NOVIEMBRE","DICIEMBRE"];
         const DAY_SHORT_NAMES = ["DOM","LUN","MAR","MIÉ","JUE","VIE","SÁB"];
+        const DAY_FULL_NAMES = ["DOMINGO","LUNES","MARTES","MIÉRCOLES","JUEVES","VIERNES","SÁBADO"];
         const ROLE_LABELS_FULL = {
             D: 'Batería',
             K: 'Piano',
@@ -812,7 +832,6 @@
                 return !!myName && myName === cleanTarget;
             }
 
-            // Notificación mensual única cuando se crea el rol del mes
             if (ev?.type === 'monthly_roster') {
                 if (!myName) return false;
                 let allowedList = Array.isArray(ev?.mentionedMembers)
@@ -1089,7 +1108,6 @@
             modal.classList.add('flex');
         }
 
-        // Pestaña "Crear rol" en Modo Director: permite asignar todos los domingos y jueves del mes y manda 1 sola notificación al darle Aceptar
         function openCreateMonthRosterModal() {
             const monthName = (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
             document.getElementById('create-roster-title').textContent = `Crear Rol — ${monthName} ${state.year}`;
@@ -1760,129 +1778,143 @@
             return entry.history.map(h => `${h.singer} (${h.key})`).join(' • ');
         }
 
-        // Lista vertical limpia hacia abajo: cada rol y cada persona en su propia línea sin amontonarse ni partirse
-        function renderRoleItem(rk, val) {
-            if (!val) return '';
-            const bg = ROLE_COLORS[rk] || '#3B66DF';
-            const avatarHtml = renderMemberMiniAvatarHtml(val);
-            return `<div class="flex items-center gap-2 min-w-0"><span class="role-circle" style="background-color:${bg};box-shadow:0 0 12px ${bg}88;">${rk}</span>${avatarHtml}<span class="text-[17.5px] font-extrabold text-white leading-snug whitespace-nowrap">${val}</span></div>`;
-        }
+        // Genera un círculo grande con la foto del participante y debajo su nombre y el instrumento/rol
+        function renderBigParticipantCircle(roleCode, memberName, customRoleLabel = '') {
+            const clean = (memberName || '').trim();
+            if (!clean) return '';
+            const ringColor = ROLE_COLORS[roleCode] || '#3B66DF';
+            const roleLabel = customRoleLabel || ROLE_LABELS_FULL[roleCode] || roleCode;
+            const photo = getMemberPhotoUrl(clean);
+            const initials = clean.slice(0, 2).toUpperCase();
 
-        function renderVoicesListVertical(valV) {
-            if (!valV) return '';
-            const names = valV.split(',').map(n => n.trim()).filter(Boolean);
-            return names.map((name, idx) => `
-                <div class="flex items-center gap-2 min-w-0">
-                    <span class="role-circle" style="background-color:${ROLE_COLORS.V};box-shadow:0 0 12px ${ROLE_COLORS.V}88;${idx > 0 ? 'opacity:0.85;' : ''}">V</span>
-                    ${renderMemberMiniAvatarHtml(name)}
-                    <span class="text-[17.5px] font-extrabold text-white leading-snug whitespace-nowrap">${name}</span>
+            const innerMedia = photo
+                ? `<img src="${photo}" alt="${clean}" class="participant-big-avatar-img">`
+                : `<span class="participant-big-avatar-initials">${initials}</span>`;
+
+            return `
+                <div class="participant-circle-card">
+                    <div class="participant-big-avatar-ring" style="background: linear-gradient(135deg, ${ringColor}, #93C5FD); box-shadow: 0 4px 16px ${ringColor}66;">
+                        ${innerMedia}
+                    </div>
+                    <span class="mt-2 text-[15px] font-black text-white leading-tight whitespace-nowrap">${clean}</span>
+                    <span class="mt-1 inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full text-white" style="background-color:${ringColor};">${roleLabel}</span>
                 </div>
-            `).join('');
+            `;
         }
 
+        // Renderiza todos los días del mes en renglones verticales hacia abajo (renglones gruesos en Domingos y Jueves)
         function renderCalendar() {
             const weeksContainer = document.getElementById('calendar-weeks');
             if (!weeksContainer) return;
             weeksContainer.innerHTML = '';
+
             const totalDays = new Date(state.year, state.month + 1, 0).getDate();
-            const firstDow = new Date(state.year, state.month, 1).getDay();
-            const cells = [];
-            for (let i = 0; i < firstDow; i++) cells.push(null);
-            for (let d = 1; d <= totalDays; d++) cells.push(d);
-            while (cells.length % 7 !== 0) cells.push(null);
 
-            for (let w = 0; w < cells.length / 7; w++) {
-                const row = document.createElement('div');
-                row.className = 'calendar-grid flex-1 items-stretch';
-                for (let c = 0; c < 7; c++) {
-                    const dayNum = cells[w * 7 + c];
-                    const cell = document.createElement('div');
-                    if (dayNum === null) {
-                        cell.className = 'empty-slot-glass rounded-2xl';
-                        row.appendChild(cell);
-                        continue;
-                    }
-                    const svc = state.days?.[dayNum];
-                    const isRehearsal = !!(svc && svc.isRehearsal);
-                    const isActive = !!(svc && svc.active);
-                    const isWideCol = (c === 0 || c === 4);
+            for (let d = 1; d <= totalDays; d++) {
+                const dowIdx = new Date(state.year, state.month, d).getDay();
+                const isMajorDay = (dowIdx === 0 || dowIdx === 4); // Domingo o Jueves
+                const svc = state.days?.[d];
+                const isRehearsal = !!(svc && svc.isRehearsal);
+                const isActive = !!(svc && svc.active);
+                const dayStr = String(d).padStart(2, '0');
+                const dowFull = DAY_FULL_NAMES[dowIdx];
 
-                    if (!isActive && !isRehearsal) {
-                        cell.className = 'day-card-interactive free-day-glass rounded-xl py-2.5 px-0.5 flex flex-col items-center justify-start';
-                        cell.innerHTML = `<span class="text-[15.5px] font-bold text-[#94A3B8] leading-none mt-0.5">${dayNum}</span>`;
-                    } else if (isRehearsal) {
-                        const rehTime = (svc.rehearsalTime || '').trim();
-                        if (!isWideCol) {
-                            cell.className = 'day-card-interactive rehearsal-card-green rounded-xl py-2 px-0.5 flex flex-col items-center justify-between overflow-hidden';
-                            cell.innerHTML = `
-                                <span class="text-[13.5px] font-black text-white leading-none bg-black/30 px-1.5 py-0.5 rounded">${dayNum}</span>
-                                <span class="text-[14px] font-black text-white uppercase tracking-wider leading-none text-center my-auto" style="writing-mode: vertical-rl; transform: rotate(180deg);">ENSAYO</span>
-                                ${rehTime ? `<span class="text-[10px] font-extrabold text-emerald-50 leading-tight text-center">${rehTime}</span>` : ''}
-                            `;
-                        } else {
-                            const dayStr = String(dayNum).padStart(2, '0');
-                            cell.className = 'day-card-interactive rehearsal-card-green rounded-2xl px-3 py-2.5 flex flex-col justify-between';
-                            cell.innerHTML = `
-                                <div class="flex items-center justify-between gap-1">
-                                    <span class="day-badge-pill" style="background:rgba(0,0,0,0.38);color:#FFFFFF;border-color:rgba(255,255,255,0.25);box-shadow:none;">${dayStr}</span>
-                                    ${rehTime ? `<span class="bg-white/25 text-white text-sm font-black px-3 py-0.5 rounded-full">${rehTime}</span>` : ''}
-                                </div>
-                                <div class="flex-1 flex flex-col items-center justify-center text-center py-2">
-                                    <span class="text-white font-black text-3xl tracking-[0.12em] uppercase leading-none drop-shadow">ENSAYO</span>
-                                    ${rehTime ? `<span class="text-emerald-50 font-extrabold text-base mt-1.5">${rehTime}</span>` : ''}
-                                </div>
-                            `;
+                const rowCard = document.createElement('div');
+
+                if (isRehearsal) {
+                    const rehTime = (svc.rehearsalTime || '').trim();
+                    rowCard.className = 'day-card-interactive rehearsal-row-green rounded-3xl px-4 py-4 flex items-center justify-between gap-3';
+                    rowCard.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <span class="day-badge-pill" style="background:rgba(0,0,0,0.38);color:#FFFFFF;border-color:rgba(255,255,255,0.25);box-shadow:none;">${dayStr}</span>
+                            <div>
+                                <span class="block text-base font-black text-white tracking-wide">${dowFull} • DÍA DE ENSAYO</span>
+                                ${rehTime ? `<span class="block text-xs font-extrabold text-emerald-50">Hora: ${rehTime}</span>` : ''}
+                            </div>
+                        </div>
+                        <span class="bg-white text-emerald-800 text-xs font-black px-3.5 py-1.5 rounded-full uppercase tracking-wider shrink-0">ENSAYO</span>
+                    `;
+                } else if (isMajorDay || isActive) {
+                    // Renglón grueso para Domingos, Jueves o días con servicio activo
+                    const songs = Array.isArray(svc?.songs) ? svc.songs : [];
+                    const hasNew = songs.some(s => s.isNew);
+
+                    const participantsHtmlList = [];
+                    if (svc) {
+                        const singleRoles = [
+                            ['D', (svc.D || '').trim()],
+                            ['K', (svc.K || '').trim()],
+                            ['B', (svc.B || '').trim()],
+                            ['EG1', (svc.EG1 ?? svc.EG ?? '').trim()],
+                            ['EG2', (svc.EG2 || '').trim()],
+                            ['AG', (svc.AG || '').trim()]
+                        ];
+                        singleRoles.forEach(([rk, name]) => {
+                            if (name) participantsHtmlList.push(renderBigParticipantCircle(rk, name));
+                        });
+
+                        const voices = (svc.V || '').split(',').map(v => v.trim()).filter(Boolean);
+                        voices.forEach(vName => {
+                            participantsHtmlList.push(renderBigParticipantCircle('V', vName, 'Voces'));
+                        });
+
+                        const soundName = (svc.S || '').trim();
+                        if (soundName) {
+                            participantsHtmlList.push(renderBigParticipantCircle('S', soundName));
                         }
-                    } else {
-                        const songs = Array.isArray(svc.songs) ? svc.songs : [];
-                        const hasNew = songs.some(s => s.isNew);
-                        const dayStr = String(dayNum).padStart(2, '0');
+                    }
 
-                        const valD = (svc.D || '').trim();
-                        const valK = (svc.K || '').trim();
-                        const valB = (svc.B || '').trim();
-                        const valEG1 = (svc.EG1 ?? svc.EG ?? '').trim();
-                        const valEG2 = (svc.EG2 || '').trim();
-                        const valAG = (svc.AG || '').trim();
-                        const valV = (svc.V || '').trim();
-                        const valS = (svc.S || '').trim();
-
-                        const verticalRolesHtml = [
-                            renderRoleItem('D', valD),
-                            renderRoleItem('K', valK),
-                            renderRoleItem('B', valB),
-                            renderRoleItem('EG1', valEG1),
-                            renderRoleItem('EG2', valEG2),
-                            renderRoleItem('AG', valAG),
-                            renderVoicesListVertical(valV),
-                            renderRoleItem('S', valS)
-                        ].filter(Boolean).join('');
-
-                        cell.className = 'day-card-interactive service-card-glass rounded-2xl px-3 py-2.5 flex flex-col justify-start gap-2';
-                        cell.innerHTML = `
-                            <div class="flex items-center justify-between gap-1 mb-0.5">
+                    rowCard.className = 'day-card-interactive service-row-glass rounded-3xl px-4 py-4 flex flex-col gap-3';
+                    rowCard.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
                                 <span class="day-badge-pill">${dayStr}</span>
-                                <div class="flex items-center gap-1.5">
-                                    ${hasNew ? '<span class="nueva-badge-pill">NUEVA</span>' : ''}
-                                    ${songs.length ? `<span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white/[0.14] border border-white/15 text-white">♪${songs.length}</span>` : ''}
-                                </div>
+                                <span class="text-lg font-black text-white tracking-wide">${dowFull}</span>
                             </div>
-                            <div class="flex flex-col gap-1.5">
-                                ${verticalRolesHtml}
+                            <div class="flex items-center gap-2">
+                                ${hasNew ? '<span class="nueva-badge-pill">NUEVA</span>' : ''}
+                                ${songs.length ? `<span class="text-xs font-extrabold px-3 py-1 rounded-full bg-white/[0.14] border border-white/15 text-white">♪ ${songs.length}</span>` : ''}
+                                <span class="text-xs font-bold text-[#93C5FD]">Ver ›</span>
                             </div>
-                        `;
-                    }
-                    cell.onclick = () => {
-                        if (c === 0 || c === 4 || isActive || isRehearsal) {
-                            playSingleToneBeep();
+                        </div>
+                        ${participantsHtmlList.length
+                            ? `<div class="row-avatars-scroller">${participantsHtmlList.join('')}</div>`
+                            : `<div class="py-3 text-xs font-bold text-[#94A3B8]">Sin integrantes asignados aún</div>`
                         }
-                        if (isAdminUnlocked) openEditModal(dayNum);
-                        else if (isActive || isRehearsal) openSetlistViewModal(dayNum);
-                        else showToast(`Día ${dayNum} — Sin servicio programado`);
-                    };
-                    row.appendChild(cell);
+                    `;
+
+                    // Evita que deslizar horizontalmente sobre los círculos abra accidentalmente el modal
+                    const scroller = rowCard.querySelector('.row-avatars-scroller');
+                    if (scroller) {
+                        scroller.addEventListener('click', ev => {
+                            ev.stopPropagation();
+                            playSingleToneBeep();
+                            if (isAdminUnlocked) openEditModal(d);
+                            else openSetlistViewModal(d);
+                        });
+                    }
+                } else {
+                    // Renglón delgado para los días entre semana sin servicio
+                    rowCard.className = 'day-card-interactive free-row-glass rounded-2xl px-4 py-2.5 flex items-center justify-between';
+                    rowCard.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 text-center text-sm font-extrabold text-[#94A3B8]">${dayStr}</span>
+                            <span class="text-xs font-bold text-[#94A3B8] tracking-wider">${dowFull}</span>
+                        </div>
+                        <span class="text-[11px] font-semibold text-[#64748B]">Libre</span>
+                    `;
                 }
-                weeksContainer.appendChild(row);
+
+                rowCard.onclick = () => {
+                    if (isMajorDay || isActive || isRehearsal) {
+                        playSingleToneBeep();
+                    }
+                    if (isAdminUnlocked) openEditModal(d);
+                    else if (isActive || isRehearsal) openSetlistViewModal(d);
+                    else showToast(`Día ${d} — Sin servicio programado`);
+                };
+
+                weeksContainer.appendChild(rowCard);
             }
         }
 
@@ -2703,14 +2735,12 @@
                 inp.value = ''; syncMusicianSelectors(); await CloudRelay.pushDirectorState(currentRoomId, state); showToast(`✓ ${name} agregado`);
             };
 
-            // Abrir pestaña "Crear rol" en Modo Director
             document.getElementById('btn-create-month-roster').onclick = () => {
                 openCreateMonthRosterModal();
             };
             document.getElementById('btn-close-create-roster').onclick = () => {
                 document.getElementById('create-roster-modal').classList.add('hidden');
             };
-            // Al darle Aceptar en "Crear rol": guarda todo el rol del mes, pone el botón en verde, cierra y envía 1 sola notificación por mes
             document.getElementById('btn-accept-create-roster').onclick = async e => {
                 const acceptBtn = e.currentTarget;
                 document.querySelectorAll('#create-roster-days-container .roster-day-block').forEach(block => {
@@ -2818,7 +2848,6 @@
             ['btn-close-modal', 'btn-cancel-modal'].forEach(id => document.getElementById(id).onclick = () => document.getElementById('edit-modal').classList.add('hidden'));
             document.getElementById('btn-close-view-modal').onclick = () => document.getElementById('view-setlist-modal').classList.add('hidden');
 
-            // Guardar edición de un día individual: guarda los datos y evalúa tonos pendientes, sin spamear notificaciones de rol por cada día
             document.getElementById('edit-form').onsubmit = async e => {
                 e.preventDefault(); if (!currentEditingDay) return;
                 const editingDaySaved = Number(currentEditingDay);
@@ -2868,7 +2897,6 @@
                 };
                 state.days[editingDaySaved] = dayData;
 
-                // Solo si se marca un Día de Ensayo envía su aviso verde; los cambios de rol de un día no mandan alerta repetida
                 if (isRehearsalChecked) {
                     const nowTs = Date.now();
                     const actorSig = getCurrentActorSignature();
