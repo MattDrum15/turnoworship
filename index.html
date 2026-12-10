@@ -79,7 +79,6 @@
             height: 100dvh;
             width: 100vw;
         }
-        /* Fondo moderno Carbón Grafito con acentos sutiles Esmeralda/Cian */
         body {
             background-image:
                 radial-gradient(circle at 15% 5%, rgba(20, 184, 166, 0.14) 0%, transparent 42%),
@@ -108,7 +107,6 @@
             position: relative;
             box-sizing: border-box;
         }
-        /* Marco delgado de color translúcido que encierra cada semana (Jueves + Domingo) */
         .week-group-frame {
             border: 1.5px solid rgba(148, 163, 184, 0.34);
             background: rgba(148, 163, 184, 0.04);
@@ -119,7 +117,6 @@
             gap: 10px;
             box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
         }
-        /* Rectángulos interiores en blanco mate / hueso con mayor profundidad tridimensional */
         .service-row-glass {
             background: linear-gradient(180deg, #E5E5E3 0%, #D4D4D1 56%, #C2C2BE 100%);
             border: 1.5px solid rgba(255, 255, 255, 0.85);
@@ -130,7 +127,6 @@
                 inset 0 -5px 12px rgba(15, 23, 42, 0.15);
             color: #14171F;
         }
-        /* Renglón grueso con letras grandes para Día de Ensayo */
         .rehearsal-row-green {
             background: linear-gradient(165deg, rgba(16, 212, 146, 0.92) 0%, rgba(5, 150, 105, 0.96) 100%);
             backdrop-filter: blur(12px);
@@ -145,17 +141,20 @@
             border: 1px solid rgba(148, 163, 184, 0.24);
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
         }
-        /* Carrusel horizontal dentro de cada renglón grueso */
+        /* Deslizamiento horizontal suave con un dedo hacia izquierda y derecha en cada renglón */
         .row-avatars-scroller {
             display: flex;
             align-items: flex-start;
             gap: 16px;
-            overflow-x: auto;
+            overflow-x: scroll;
             overflow-y: hidden;
             -webkit-overflow-scrolling: touch;
-            touch-action: pan-x pan-y;
+            touch-action: pan-x;
+            overscroll-behavior-x: contain;
+            scroll-snap-type: x proximity;
             scrollbar-width: none;
-            padding: 4px 4px 6px 4px;
+            padding: 4px 6px 8px 6px;
+            width: 100%;
         }
         .row-avatars-scroller::-webkit-scrollbar {
             display: none;
@@ -167,6 +166,7 @@
             width: 118px;
             flex-shrink: 0;
             text-align: center;
+            scroll-snap-align: start;
         }
         .participant-big-avatar-ring {
             width: 88px;
@@ -332,7 +332,7 @@
         </div>
     </div>
 
-    <!-- PESTAÑA DE RESUMEN PERSONAL DEL MES (AMARILLO TRANSLÚCIDO AL DAR CLIC EN LA FOTO DEL USUARIO) -->
+    <!-- PESTAÑA DE RESUMEN PERSONAL DEL MES (AMARILLO TRANSLÚCIDO: SOLO DOS LISTAS LADO A LADO) -->
     <div id="personal-summary-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
         <div class="summary-yellow-glass rounded-3xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
             <div class="summary-yellow-header px-5 py-4 flex items-center justify-between gap-3 shrink-0">
@@ -351,7 +351,7 @@
                 <button id="btn-close-summary-modal" type="button" class="w-9 h-9 rounded-xl bg-amber-300/20 hover:bg-amber-300/30 border border-amber-200/35 text-amber-100 font-bold cursor-pointer shrink-0">✕</button>
             </div>
 
-            <div id="personal-summary-body" class="p-5 space-y-4 overflow-y-auto flex-1"></div>
+            <div id="personal-summary-body" class="p-5 overflow-y-auto flex-1"></div>
 
             <div class="p-4 bg-amber-500/15 border-t border-amber-200/25 shrink-0">
                 <button type="button" id="btn-accept-summary" class="w-full bg-amber-400 hover:bg-amber-300 text-[#1A160B] text-sm font-black py-3.5 rounded-2xl shadow-lg cursor-pointer transition-colors">Aceptar</button>
@@ -917,6 +917,7 @@
             return true;
         }
 
+        // Pestaña al tocar la foto: únicamente dos listas lado a lado ("días que participarás" y "días que descansarás")
         function openPersonalSummaryModal() {
             const myName = (selectedMusicianForAvail || '').trim();
             if (!myName) {
@@ -930,7 +931,7 @@
             const monthName = (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
 
             document.getElementById('summary-user-name').textContent = myName;
-            document.getElementById('summary-month-subtitle').textContent = `RESUMEN DE ${monthName} ${state.year}`;
+            document.getElementById('summary-month-subtitle').textContent = `${monthName} ${state.year}`;
 
             const photo = getMemberPhotoUrl(myName);
             const imgEl = document.getElementById('summary-avatar-img');
@@ -945,213 +946,71 @@
                 iniEl.classList.remove('hidden');
             }
 
-            const playingDays = [];
-            const notPlayingServiceDays = [];
-            const mySongsList = [];
-            const pendingKeySongs = [];
-            const rehearsalDays = [];
+            const participateDays = [];
+            const restDays = [];
 
             const totalDays = new Date(state.year, state.month + 1, 0).getDate();
             for (let d = 1; d <= totalDays; d++) {
                 const svc = state.days?.[d];
-                if (!svc) continue;
+                if (!svc || !svc.active || svc.isRehearsal) continue;
                 const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, d).getDay()];
-
-                if (svc.isRehearsal) {
-                    rehearsalDays.push({ day: d, dow, time: (svc.rehearsalTime || '').trim() || 'Por confirmar' });
-                    continue;
-                }
-                if (!svc.active) continue;
 
                 const myRoles = [];
                 ['D', 'K', 'B', 'EG1', 'EG2', 'AG', 'S'].forEach(rk => {
                     const val = rk === 'EG1' ? (svc.EG1 ?? svc.EG ?? '') : (svc[rk] || '');
                     if (val.trim().toLowerCase() === myLower) {
-                        myRoles.push({ code: rk, label: ROLE_LABELS_FULL[rk] || rk });
+                        myRoles.push(ROLE_LABELS_FULL[rk] || rk);
                     }
                 });
                 const voicesArr = (svc.V || '').split(',').map(v => v.trim()).filter(Boolean);
                 if (voicesArr.some(v => v.toLowerCase() === myLower)) {
-                    myRoles.push({ code: 'V', label: 'Voces' });
+                    myRoles.push('Voces');
                 }
 
                 const daySongs = Array.isArray(svc.songs) ? svc.songs : [];
-                const mySongsThisDay = [];
-                daySongs.forEach((s, idx) => {
-                    if ((s.singer || '').trim().toLowerCase() === myLower) {
-                        const keyVal = (s.key || 'Pendiente').trim();
-                        const isPendingKey = !s.key || keyVal.toLowerCase() === 'pendiente';
-                        const songEntry = {
-                            day: d,
-                            dow,
-                            idx,
-                            title: s.title,
-                            key: keyVal,
-                            isPendingKey,
-                            url: normalizeMediaUrl(s.url)
-                        };
-                        mySongsThisDay.push(songEntry);
-                        mySongsList.push(songEntry);
-                        if (isPendingKey) pendingKeySongs.push(songEntry);
-                    }
-                });
+                const singsThisDay = daySongs.some(s => (s.singer || '').trim().toLowerCase() === myLower);
+                if (singsThisDay && !myRoles.includes('Voces')) {
+                    myRoles.push('Canto');
+                }
 
-                if (myRoles.length > 0 || mySongsThisDay.length > 0) {
-                    playingDays.push({ day: d, dow, roles: myRoles, songs: mySongsThisDay });
+                if (myRoles.length > 0) {
+                    participateDays.push({ day: d, dow, detail: myRoles.join(', ') });
                 } else {
-                    notPlayingServiceDays.push({ day: d, dow });
+                    restDays.push({ day: d, dow });
                 }
             }
 
-            const prefix = `${state.year}-${state.month}-`;
-            const availObj = state.availability?.[myName] || {};
-            const markedUnavailableDays = Object.keys(availObj)
-                .filter(k => k.startsWith(prefix) && availObj[k] === 'no')
-                .map(k => Number(k.split('-')[2]))
-                .sort((a, b) => a - b)
-                .map(d => ({
-                    day: d,
-                    dow: DAY_SHORT_NAMES[new Date(state.year, state.month, d).getDay()]
-                }));
-
             const body = document.getElementById('personal-summary-body');
-            const sections = [];
-
-            sections.push(`
-                <div class="grid grid-cols-3 gap-2">
-                    <div class="summary-yellow-card rounded-2xl p-3 text-center">
-                        <span class="block text-xl font-black text-amber-300">${playingDays.length}</span>
-                        <span class="block text-[10.5px] font-bold text-amber-100/85 uppercase">Días que tocas</span>
-                    </div>
-                    <div class="summary-yellow-card rounded-2xl p-3 text-center">
-                        <span class="block text-xl font-black text-yellow-200">${mySongsList.length}</span>
-                        <span class="block text-[10.5px] font-bold text-amber-100/85 uppercase">Canciones</span>
-                    </div>
-                    <div class="summary-yellow-card rounded-2xl p-3 text-center">
-                        <span class="block text-xl font-black ${pendingKeySongs.length ? 'text-red-300' : 'text-white'}">${pendingKeySongs.length}</span>
-                        <span class="block text-[10.5px] font-bold text-amber-100/85 uppercase">Pendientes</span>
-                    </div>
-                </div>
-            `);
-
-            if (pendingKeySongs.length > 0) {
-                sections.push(`
-                    <div class="bg-red-950/55 border border-red-400/55 rounded-2xl p-3.5 space-y-2">
-                        <span class="block text-xs font-extrabold uppercase tracking-wider text-red-200">⚠️ Pendientes por elegir tono (${pendingKeySongs.length})</span>
-                        <div class="space-y-1.5">
-                            ${pendingKeySongs.map(ps => `
-                                <button type="button" data-open-day="${ps.day}" class="btn-summary-open-day w-full flex items-center justify-between gap-2 bg-black/45 hover:bg-black/60 border border-red-400/40 rounded-xl px-3 py-2 text-left cursor-pointer">
-                                    <div class="min-w-0">
-                                        <span class="block text-xs font-extrabold text-white truncate">${ps.title}</span>
-                                        <span class="block text-[10.5px] text-red-200">${ps.dow} ${ps.day} • Tono pendiente</span>
-                                    </div>
-                                    <span class="bg-red-500 text-white text-[10.5px] font-extrabold px-2.5 py-1 rounded-lg shrink-0">Elegir tono</span>
+            body.innerHTML = `
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="summary-yellow-card rounded-2xl p-3.5 space-y-2.5">
+                        <div class="text-xs font-black uppercase tracking-wider text-amber-200 border-b border-amber-200/20 pb-2">
+                            días que participarás
+                        </div>
+                        <div class="space-y-2">
+                            ${participateDays.length ? participateDays.map(item => `
+                                <button type="button" data-open-day="${item.day}" class="btn-summary-open-day w-full text-left bg-black/35 hover:bg-black/50 border border-amber-200/25 rounded-xl px-3 py-2 cursor-pointer transition-colors">
+                                    <div class="text-xs font-black text-white">${item.dow} ${String(item.day).padStart(2, '0')}</div>
+                                    <div class="text-[11px] font-bold text-amber-200 leading-snug mt-0.5">${item.detail}</div>
                                 </button>
-                            `).join('')}
+                            `).join('') : '<p class="text-xs text-amber-100/75 py-2">Sin días asignados</p>'}
                         </div>
                     </div>
-                `);
-            }
 
-            sections.push(`
-                <div class="space-y-2">
-                    <span class="block text-xs font-extrabold uppercase tracking-wider text-amber-200">✓ Días que SÍ vas a tocar (${playingDays.length})</span>
-                    ${playingDays.length ? playingDays.map(item => {
-                        const rolesPills = item.roles.map(r => {
-                            const bg = ROLE_COLORS[r.code] || '#3B66DF';
-                            return `<span class="inline-flex items-center gap-1.5 bg-black/40 border border-amber-200/25 px-2.5 py-1 rounded-full text-xs font-extrabold text-white"><span class="w-4 h-4 rounded-full inline-flex items-center justify-center text-[9px] font-black text-white" style="background:${bg};">${r.code}</span>${r.label}</span>`;
-                        }).join('');
-
-                        const songsHtml = item.songs.length ? `
-                            <div class="pt-2 mt-2 border-t border-amber-200/20 space-y-1.5">
-                                <span class="block text-[10.5px] font-bold uppercase text-amber-200">Cantas ese día:</span>
-                                ${item.songs.map(sg => {
-                                    const info = sg.url ? getMediaPlatformInfo(sg.url) : null;
-                                    return `
-                                        <div class="flex items-center justify-between gap-2 text-xs bg-black/35 px-2.5 py-1.5 rounded-lg">
-                                            <span class="font-bold text-white truncate">♪ ${sg.title}</span>
-                                            <div class="flex items-center gap-1.5 shrink-0">
-                                                <span class="font-extrabold ${sg.isPendingKey ? 'text-red-300' : 'text-emerald-300'}">Tono: ${sg.key}</span>
-                                                ${info ? `<a href="${sg.url}" target="_blank" rel="noopener noreferrer" class="border ${info.badgeClass} text-[10px] font-extrabold px-2 py-0.5 rounded">${info.icon}</a>` : ''}
-                                            </div>
-                                        </div>
-                                    `;
-                                }).join('')}
-                            </div>
-                        ` : '';
-
-                        return `
-                            <div class="summary-yellow-card rounded-2xl p-3.5 space-y-2">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-sm font-black text-white">${item.dow} ${String(item.day).padStart(2, '0')} de ${monthName}</span>
-                                    <button type="button" data-open-day="${item.day}" class="btn-summary-open-day text-[11px] font-extrabold text-amber-200 hover:underline cursor-pointer">Ver día ›</button>
-                                </div>
-                                <div class="flex flex-wrap gap-1.5">
-                                    ${rolesPills || '<span class="text-xs font-bold text-amber-100">Participación vocal / canción asignada</span>'}
-                                </div>
-                                ${songsHtml}
-                            </div>
-                        `;
-                    }).join('') : '<p class="text-xs text-amber-100/80 summary-yellow-card rounded-xl p-3">Aún no tienes servicios asignados este mes.</p>'}
-                </div>
-            `);
-
-            sections.push(`
-                <div class="space-y-2">
-                    <span class="block text-xs font-extrabold uppercase tracking-wider text-amber-200">🎤 Canciones que cantas en el mes (${mySongsList.length})</span>
-                    ${mySongsList.length ? `
-                        <div class="summary-yellow-card rounded-2xl divide-y divide-amber-200/15">
-                            ${mySongsList.map(sg => `
-                                <div class="p-3 flex items-center justify-between gap-2">
-                                    <div class="min-w-0">
-                                        <div class="text-xs font-extrabold text-white truncate">${sg.title}</div>
-                                        <div class="text-[11px] text-amber-100/80">${sg.dow} ${sg.day} • Tono: <strong class="${sg.isPendingKey ? 'text-red-300' : 'text-emerald-300'}">${sg.key}</strong></div>
-                                    </div>
-                                    <button type="button" data-open-day="${sg.day}" class="btn-summary-open-day bg-black/40 border border-amber-200/25 text-amber-100 text-[11px] font-bold px-2.5 py-1 rounded-lg cursor-pointer shrink-0">Abrir</button>
-                                </div>
-                            `).join('')}
+                    <div class="summary-yellow-card rounded-2xl p-3.5 space-y-2.5">
+                        <div class="text-xs font-black uppercase tracking-wider text-amber-200 border-b border-amber-200/20 pb-2">
+                            días que descansarás
                         </div>
-                    ` : '<p class="text-xs text-amber-100/80 summary-yellow-card rounded-xl p-3">No tienes canciones asignadas como cantante este mes.</p>'}
-                </div>
-            `);
-
-            if (rehearsalDays.length > 0) {
-                sections.push(`
-                    <div class="space-y-2">
-                        <span class="block text-xs font-extrabold uppercase tracking-wider text-emerald-300">🟢 Ensayos del mes (${rehearsalDays.length})</span>
-                        <div class="flex flex-wrap gap-1.5">
-                            ${rehearsalDays.map(r => `<span class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-extrabold px-3 py-1.5 rounded-xl">${r.dow} ${r.day} • ${r.time}</span>`).join('')}
+                        <div class="space-y-2">
+                            ${restDays.length ? restDays.map(item => `
+                                <button type="button" data-open-day="${item.day}" class="btn-summary-open-day w-full text-left bg-black/25 hover:bg-black/40 border border-amber-200/15 rounded-xl px-3 py-2 cursor-pointer transition-colors">
+                                    <div class="text-xs font-extrabold text-amber-100">${item.dow} ${String(item.day).padStart(2, '0')}</div>
+                                </button>
+                            `).join('') : '<p class="text-xs text-amber-100/75 py-2">Sin días de descanso</p>'}
                         </div>
                     </div>
-                `);
-            }
-
-            sections.push(`
-                <div class="space-y-2">
-                    <span class="block text-xs font-extrabold uppercase tracking-wider text-amber-100/85">✕ Días que NO vas a tocar</span>
-                    <div class="summary-yellow-card rounded-2xl p-3.5 space-y-2 text-xs">
-                        <div>
-                            <span class="font-bold text-amber-100/85 block mb-1">Servicios del mes sin asignar para ti:</span>
-                            <div class="flex flex-wrap gap-1.5">
-                                ${notPlayingServiceDays.length
-                                    ? notPlayingServiceDays.map(d => `<span class="bg-black/35 border border-amber-200/20 text-white font-bold px-2.5 py-1 rounded-lg">${d.dow} ${d.day}</span>`).join('')
-                                    : '<span class="text-amber-100/60">Ninguno</span>'
-                                }
-                            </div>
-                        </div>
-                        ${markedUnavailableDays.length ? `
-                            <div class="pt-2 border-t border-amber-200/15">
-                                <span class="font-bold text-rose-300 block mb-1">Días que marcaste como No disponible:</span>
-                                <div class="flex flex-wrap gap-1.5">
-                                    ${markedUnavailableDays.map(d => `<span class="bg-rose-500/25 border border-rose-400/40 text-rose-200 font-bold px-2.5 py-1 rounded-lg">${d.dow} ${d.day}</span>`).join('')}
-                                </div>
-                            </div>
-                        ` : ''}
-                    </div>
                 </div>
-            `);
-
-            body.innerHTML = sections.join('');
+            `;
 
             body.querySelectorAll('.btn-summary-open-day').forEach(btn => {
                 btn.onclick = () => {
@@ -1790,7 +1649,6 @@
             };
         }
 
-        // Cada primer día del mes (y al cambiar de mes), deja todo en blanco para que los integrantes marquen disponibilidad y el director cree el nuevo rol, conservando los nombres y fotos
         async function ensureAutoMonthRollover(pushToCloud = false) {
             const realNow = new Date();
             const realYear = realNow.getFullYear();
@@ -1947,8 +1805,6 @@
             return targetStart < todayStart;
         }
 
-        // Muestra ÚNICAMENTE Jueves, Domingos y los Días de Ensayo que no han pasado,
-        // encerrando cada semana (Jueves + Domingo) en un marco delgado translúcido con rectángulos blanco hueso con profundidad.
         function renderCalendar() {
             const weeksContainer = document.getElementById('calendar-weeks');
             if (!weeksContainer) return;
@@ -1958,7 +1814,6 @@
 
             const visibleDays = [];
             for (let d = 1; d <= totalDays; d++) {
-                // Los días que ya pasaron se quitan y no aparecen en la página principal
                 if (isCalendarDayInPast(state.year, state.month, d)) continue;
 
                 const dowIdx = new Date(state.year, state.month, d).getDay();
@@ -2056,8 +1911,34 @@
 
                         const scroller = rowCard.querySelector('.row-avatars-scroller');
                         if (scroller) {
+                            let touchMovedHorizontally = false;
+                            let startX = 0;
+                            let startY = 0;
+
+                            scroller.addEventListener('touchstart', ev => {
+                                if (!ev.touches || !ev.touches.length) return;
+                                touchMovedHorizontally = false;
+                                startX = ev.touches[0].clientX;
+                                startY = ev.touches[0].clientY;
+                                ev.stopPropagation();
+                            }, { passive: true });
+
+                            scroller.addEventListener('touchmove', ev => {
+                                if (!ev.touches || !ev.touches.length) return;
+                                const dx = Math.abs(ev.touches[0].clientX - startX);
+                                const dy = Math.abs(ev.touches[0].clientY - startY);
+                                if (dx > 8 && dx > dy) {
+                                    touchMovedHorizontally = true;
+                                }
+                                ev.stopPropagation();
+                            }, { passive: true });
+
                             scroller.addEventListener('click', ev => {
                                 ev.stopPropagation();
+                                if (touchMovedHorizontally) {
+                                    touchMovedHorizontally = false;
+                                    return;
+                                }
                                 playSingleToneBeep();
                                 if (isAdminUnlocked) openEditModal(d);
                                 else openSetlistViewModal(d);
