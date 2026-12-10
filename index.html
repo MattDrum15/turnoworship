@@ -95,8 +95,9 @@
             overflow-x: hidden;
             -webkit-overflow-scrolling: touch;
             touch-action: pan-y;
-            overscroll-behavior-y: contain;
+            overscroll-behavior-y: auto;
             scrollbar-width: none;
+            will-change: scroll-position;
         }
         #canvas-viewport::-webkit-scrollbar {
             display: none;
@@ -110,14 +111,14 @@
         .week-group-frame {
             border: 1.5px solid rgba(148, 163, 184, 0.34);
             background: rgba(148, 163, 184, 0.04);
-            border-radius: 30px;
-            padding: 9px;
+            border-radius: 26px;
+            padding: 6px;
             display: flex;
             flex-direction: column;
-            gap: 9px;
+            gap: 6px;
             box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
         }
-        /* Rectángulo del día ajustado casi a los bordes de las fotografías */
+        /* Rectángulo del día pegado casi al ras de las fotografías */
         .service-row-glass {
             background: linear-gradient(180deg, #E5E5E3 0%, #D4D4D1 56%, #C2C2BE 100%);
             border: 1.5px solid rgba(255, 255, 255, 0.85);
@@ -142,7 +143,7 @@
             border: 1px solid rgba(148, 163, 184, 0.24);
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
         }
-        /* Un solo renglón horizontal extensible y deslizable con un dedo */
+        /* Desplazamiento nativo fluido horizontal y vertical */
         .row-avatars-scroller {
             position: relative;
             z-index: 20;
@@ -150,21 +151,18 @@
             flex-direction: row;
             flex-wrap: nowrap;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             overflow-x: auto;
             overflow-y: hidden;
             -webkit-overflow-scrolling: touch;
-            touch-action: pan-x;
+            touch-action: pan-x pan-y;
             overscroll-behavior-x: contain;
             scrollbar-width: none;
-            padding: 0 2px;
+            padding: 0;
             width: 100%;
             max-width: 100%;
             box-sizing: border-box;
-            cursor: grab;
-        }
-        .row-avatars-scroller:active {
-            cursor: grabbing;
+            will-change: scroll-position;
         }
         .row-avatars-scroller::-webkit-scrollbar {
             display: none;
@@ -181,7 +179,7 @@
             position: relative;
             width: 156px;
             height: 156px;
-            border-radius: 20px;
+            border-radius: 18px;
             padding: 3px;
             display: flex;
             align-items: center;
@@ -193,7 +191,7 @@
             position: relative;
             width: 100%;
             height: 100%;
-            border-radius: 17px;
+            border-radius: 15px;
             overflow: hidden;
             background: linear-gradient(165deg, #1E2942 0%, #111726 100%);
             display: flex;
@@ -289,12 +287,12 @@
             background-color: #182032;
             color: #F8FAFC;
             font-weight: 900;
-            font-size: 17px;
-            padding: 4px 13px;
-            border-radius: 9px;
+            font-size: 16.5px;
+            padding: 3.5px 12px;
+            border-radius: 8px;
             letter-spacing: 0.03em;
             border: 1px solid rgba(255, 255, 255, 0.2);
-            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
         }
         .summary-yellow-glass {
             background: linear-gradient(165deg, rgba(250, 204, 21, 0.24) 0%, rgba(217, 119, 6, 0.20) 55%, rgba(28, 25, 16, 0.88) 100%);
@@ -315,8 +313,8 @@
             background: linear-gradient(90deg, #38BDF8 0%, #818CF8 50%, #F472B6 100%);
             color: #FFFFFF;
             font-weight: 900;
-            font-size: 12px;
-            padding: 4px 12px;
+            font-size: 11.5px;
+            padding: 3px 10px;
             border-radius: 9999px;
             letter-spacing: 0.04em;
             border: 1px solid rgba(255, 255, 255, 0.3);
@@ -596,7 +594,7 @@
 
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- PÁGINA PRINCIPAL: SEMANAS ENMARCADAS + UN SOLO RENGLÓN DE CUADRADOS GRANDES + DÍAS PASADOS ELIMINADOS -->
+    <!-- PÁGINA PRINCIPAL: SEMANAS ENMARCADAS + CUADROS AL RAS + DESPLAZAMIENTO FLUIDO -->
     <main id="main-workspace" class="flex-1 flex items-start justify-center p-0 w-full h-full overflow-hidden">
         <div id="canvas-viewport" class="w-full h-full flex justify-center items-start">
             <div id="scale-wrapper" class="origin-top">
@@ -635,7 +633,7 @@
                     </div>
 
                     <!-- CONTENEDOR DE SEMANAS ENMARCADAS -->
-                    <div id="calendar-weeks" class="relative z-10 flex flex-col gap-3.5"></div>
+                    <div id="calendar-weeks" class="relative z-10 flex flex-col gap-3"></div>
                 </div>
             </div>
         </div>
@@ -1826,7 +1824,6 @@
             return entry.history.map(h => `${h.singer} (${h.key})`).join(' • ');
         }
 
-        // Agrupa los roles por persona para que cada integrante aparezca una sola vez con todos sus códigos de instrumento/voz juntos en su foto
         function collectDayParticipantsMerged(svc) {
             if (!svc) return [];
             const order = [];
@@ -1872,7 +1869,6 @@
             return order;
         }
 
-        // Cuadrado grande con foto del participante, nombre y todos los códigos/símbolos de lo que hará juntos adentro de la foto
         function renderBigParticipantSquareMerged(person) {
             const clean = (person?.name || '').trim();
             const roles = Array.isArray(person?.roles) && person.roles.length ? person.roles : ['♪'];
@@ -1915,69 +1911,34 @@
             return targetStart < todayStart;
         }
 
+        // Deja el desplazamiento táctil nativo sin interferencias para un movimiento fluido horizontal y vertical
         function attachHorizontalCarouselBehavior(scroller, dayNum) {
             if (!scroller) return;
 
-            let isPointerDown = false;
-            let hasDragged = false;
             let startX = 0;
-            let startScrollLeft = 0;
+            let startY = 0;
+            let moved = false;
 
             scroller.addEventListener('touchstart', ev => {
                 if (!ev.touches || !ev.touches.length) return;
-                hasDragged = false;
+                moved = false;
                 startX = ev.touches[0].clientX;
-                startScrollLeft = scroller.scrollLeft;
-                ev.stopPropagation();
+                startY = ev.touches[0].clientY;
             }, { passive: true });
 
             scroller.addEventListener('touchmove', ev => {
                 if (!ev.touches || !ev.touches.length) return;
-                const dx = ev.touches[0].clientX - startX;
-                if (Math.abs(dx) > 6) {
-                    hasDragged = true;
-                    scroller.scrollLeft = startScrollLeft - dx;
+                const dx = Math.abs(ev.touches[0].clientX - startX);
+                const dy = Math.abs(ev.touches[0].clientY - startY);
+                if (dx > 8 || dy > 8) {
+                    moved = true;
                 }
-                ev.stopPropagation();
             }, { passive: true });
-
-            scroller.addEventListener('touchend', ev => {
-                ev.stopPropagation();
-                setTimeout(() => {
-                    hasDragged = false;
-                }, 80);
-            }, { passive: true });
-
-            scroller.addEventListener('mousedown', ev => {
-                if (ev.button !== 0) return;
-                isPointerDown = true;
-                hasDragged = false;
-                startX = ev.pageX;
-                startScrollLeft = scroller.scrollLeft;
-                ev.stopPropagation();
-            });
-
-            window.addEventListener('mousemove', ev => {
-                if (!isPointerDown) return;
-                const dx = ev.pageX - startX;
-                if (Math.abs(dx) > 6) {
-                    hasDragged = true;
-                }
-                scroller.scrollLeft = startScrollLeft - dx;
-            });
-
-            window.addEventListener('mouseup', () => {
-                if (!isPointerDown) return;
-                isPointerDown = false;
-                setTimeout(() => {
-                    hasDragged = false;
-                }, 60);
-            });
 
             scroller.addEventListener('click', ev => {
                 ev.stopPropagation();
-                if (hasDragged) {
-                    hasDragged = false;
+                if (moved) {
+                    moved = false;
                     return;
                 }
                 playSingleToneBeep();
@@ -2030,17 +1991,17 @@
 
                     if (isRehearsal) {
                         const rehTime = (svc.rehearsalTime || '').trim();
-                        rowCard.className = 'day-card-interactive rehearsal-row-green rounded-3xl px-5 py-6 flex items-center justify-between gap-3';
+                        rowCard.className = 'day-card-interactive rehearsal-row-green rounded-2xl px-4 py-4 flex items-center justify-between gap-3';
                         rowCard.innerHTML = `
-                            <div class="flex items-center gap-4 min-w-0">
-                                <span class="day-badge-pill text-xl px-4 py-2" style="background:rgba(0,0,0,0.42);color:#FFFFFF;border-color:rgba(255,255,255,0.3);box-shadow:none;">${dayStr}</span>
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <span class="day-badge-pill text-lg px-3.5 py-1.5" style="background:rgba(0,0,0,0.42);color:#FFFFFF;border-color:rgba(255,255,255,0.3);box-shadow:none;">${dayStr}</span>
                                 <div class="min-w-0">
-                                    <span class="block text-sm font-black text-emerald-100 uppercase tracking-widest">${dowFull}</span>
-                                    <span class="block text-3xl font-black text-white tracking-wide leading-tight">DÍA DE ENSAYO</span>
-                                    ${rehTime ? `<span class="block text-lg font-extrabold text-emerald-50 mt-0.5">Hora: ${rehTime}</span>` : ''}
+                                    <span class="block text-xs font-black text-emerald-100 uppercase tracking-widest">${dowFull}</span>
+                                    <span class="block text-2xl font-black text-white tracking-wide leading-tight">DÍA DE ENSAYO</span>
+                                    ${rehTime ? `<span class="block text-base font-extrabold text-emerald-50 mt-0.5">Hora: ${rehTime}</span>` : ''}
                                 </div>
                             </div>
-                            <span class="bg-white text-emerald-800 text-sm font-black px-4 py-2 rounded-full uppercase tracking-wider shadow shrink-0">ENSAYO</span>
+                            <span class="bg-white text-emerald-800 text-xs font-black px-3.5 py-1.5 rounded-full uppercase tracking-wider shadow shrink-0">ENSAYO</span>
                         `;
                     } else {
                         const songs = Array.isArray(svc?.songs) ? svc.songs : [];
@@ -2050,16 +2011,16 @@
 
                         const rowContentHtml = mergedParticipants.length
                             ? `<div class="row-avatars-scroller">${squaresHtml}</div>`
-                            : `<div class="py-2 text-xs font-bold text-[#4B5563]">Sin integrantes asignados aún</div>`;
+                            : `<div class="py-1.5 text-xs font-bold text-[#4B5563]">Sin integrantes asignados aún</div>`;
 
-                        rowCard.className = 'day-card-interactive service-row-glass rounded-2xl px-3 py-2.5 flex flex-col gap-2';
+                        rowCard.className = 'day-card-interactive service-row-glass rounded-xl px-2.5 py-2 flex flex-col gap-1.5';
                         rowCard.innerHTML = `
-                            <div class="flex items-center justify-between gap-2 px-0.5">
+                            <div class="flex items-center justify-between gap-2">
                                 <div class="flex items-center gap-2">
                                     <span class="day-badge-pill-dark">${dayStr}</span>
                                     <span class="text-base font-black text-[#14171F] tracking-wide">${dowFull}</span>
                                 </div>
-                                <div class="flex items-center gap-2">
+                                <div class="flex items-center gap-1.5">
                                     ${hasNew ? '<span class="nueva-badge-pill">NUEVA</span>' : ''}
                                     ${songs.length ? `<span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[#182032] text-white shadow-sm">♪ ${songs.length}</span>` : ''}
                                     <span class="text-xs font-extrabold text-[#1E3A8A]">Ver ›</span>
