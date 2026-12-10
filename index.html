@@ -141,11 +141,11 @@
             border: 1px solid rgba(148, 163, 184, 0.24);
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
         }
-        /* Dos hileras horizontales (arriba y abajo) de cuadrados grandes por cada día */
+        /* Dos hileras horizontales (arriba y abajo) de cuadrados muy grandes por cada día */
         .day-two-rows-wrapper {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 14px;
             width: 100%;
         }
         .row-avatars-scroller {
@@ -178,27 +178,27 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            width: 112px;
+            width: 156px;
             flex-shrink: 0;
             text-align: center;
         }
         .participant-big-square-box {
             position: relative;
-            width: 104px;
-            height: 104px;
-            border-radius: 18px;
-            padding: 3px;
+            width: 156px;
+            height: 156px;
+            border-radius: 22px;
+            padding: 3.5px;
             display: flex;
             align-items: center;
             justify-content: center;
             overflow: hidden;
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.34);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38);
         }
         .participant-big-square-inner {
             position: relative;
             width: 100%;
             height: 100%;
-            border-radius: 15px;
+            border-radius: 18px;
             overflow: hidden;
             background: linear-gradient(165deg, #1E2942 0%, #111726 100%);
             display: flex;
@@ -211,26 +211,48 @@
             object-fit: cover;
         }
         .participant-big-square-initials {
-            font-size: 28px;
+            font-size: 40px;
             font-weight: 900;
             color: #F8FAFC;
-            margin-bottom: 14px;
+            margin-bottom: 18px;
         }
-        /* Nombre del participante en la parte inferior adentro de la foto */
-        .participant-inside-name-overlay {
+        /* Nombre e inicial del instrumento juntos adentro de la parte inferior de la fotografía */
+        .participant-inside-bottom-bar {
             position: absolute;
             inset-x: 0;
             bottom: 0;
-            background: linear-gradient(180deg, rgba(10, 14, 23, 0.25) 0%, rgba(10, 14, 23, 0.88) 45%, rgba(10, 14, 23, 0.96) 100%);
-            padding: 6px 4px 4px 4px;
-            font-size: 13px;
+            background: linear-gradient(180deg, rgba(10, 14, 23, 0.22) 0%, rgba(10, 14, 23, 0.88) 42%, rgba(10, 14, 23, 0.97) 100%);
+            padding: 8px 6px 6px 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            box-sizing: border-box;
+        }
+        .participant-inside-name {
+            font-size: 14.5px;
             font-weight: 900;
             color: #FFFFFF;
             line-height: 1.1;
-            text-align: center;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            min-width: 0;
+        }
+        .participant-inside-role-code {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 18px;
+            padding: 0 5px;
+            border-radius: 6px;
+            font-size: 10.5px;
+            font-weight: 900;
+            color: #FFFFFF;
+            line-height: 1;
+            flex-shrink: 0;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
         }
         .member-mini-avatar {
             width: 26px;
@@ -1809,12 +1831,11 @@
             return entry.history.map(h => `${h.singer} (${h.key})`).join(' • ');
         }
 
-        // Cuadrado grande con foto del participante y nombre en la parte inferior adentro de la foto
-        function renderBigParticipantSquare(roleCode, memberName, customRoleLabel = '') {
+        // Cuadrado grande con foto del participante, nombre e inicial del instrumento a un lado adentro de la foto
+        function renderBigParticipantSquare(roleCode, memberName) {
             const clean = (memberName || '').trim();
             if (!clean) return '';
             const ringColor = ROLE_COLORS[roleCode] || '#3B66DF';
-            const roleLabel = customRoleLabel || ROLE_LABELS_FULL[roleCode] || roleCode;
             const photo = getMemberPhotoUrl(clean);
             const initials = clean.slice(0, 2).toUpperCase();
 
@@ -1824,13 +1845,15 @@
 
             return `
                 <div class="participant-square-card">
-                    <div class="participant-big-square-box" style="background: linear-gradient(135deg, ${ringColor}, #1E293B); box-shadow: 0 5px 15px ${ringColor}66;">
+                    <div class="participant-big-square-box" style="background: linear-gradient(135deg, ${ringColor}, #1E293B); box-shadow: 0 6px 18px ${ringColor}66;">
                         <div class="participant-big-square-inner">
                             ${innerMedia}
-                            <span class="participant-inside-name-overlay">${clean}</span>
+                            <div class="participant-inside-bottom-bar">
+                                <span class="participant-inside-name">${clean}</span>
+                                <span class="participant-inside-role-code" style="background-color:${ringColor};">${roleCode}</span>
+                            </div>
                         </div>
                     </div>
-                    <span class="mt-1.5 inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full text-white shadow-sm" style="background-color:${ringColor};">${roleLabel}</span>
                 </div>
             `;
         }
@@ -1989,7 +2012,7 @@
 
                             const voices = (svc.V || '').split(',').map(v => v.trim()).filter(Boolean);
                             voices.forEach(vName => {
-                                allSquares.push(renderBigParticipantSquare('V', vName, 'Voces'));
+                                allSquares.push(renderBigParticipantSquare('V', vName));
                             });
 
                             const soundName = (svc.S || '').trim();
@@ -1998,7 +2021,6 @@
                             }
                         }
 
-                        // Dividir en dos hileras: hilera de arriba y hilera de abajo
                         const topRowSquares = [];
                         const bottomRowSquares = [];
                         allSquares.forEach((sqHtml, idx) => {
