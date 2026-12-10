@@ -141,7 +141,13 @@
             border: 1px solid rgba(148, 163, 184, 0.24);
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
         }
-        /* Carrusel horizontal libre hacia izquierda y derecha en cada renglón de participantes */
+        /* Dos hileras horizontales (arriba y abajo) de cuadrados grandes por cada día */
+        .day-two-rows-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
         .row-avatars-scroller {
             position: relative;
             z-index: 20;
@@ -149,14 +155,14 @@
             flex-direction: row;
             flex-wrap: nowrap;
             align-items: flex-start;
-            gap: 16px;
+            gap: 14px;
             overflow-x: auto;
             overflow-y: hidden;
             -webkit-overflow-scrolling: touch;
             touch-action: pan-x;
             overscroll-behavior-x: contain;
             scrollbar-width: none;
-            padding: 6px 12px 10px 6px;
+            padding: 2px 8px 4px 4px;
             width: 100%;
             max-width: 100%;
             box-sizing: border-box;
@@ -168,42 +174,63 @@
         .row-avatars-scroller::-webkit-scrollbar {
             display: none;
         }
-        .participant-circle-card {
+        .participant-square-card {
             display: flex;
             flex-direction: column;
             align-items: center;
-            width: 118px;
+            width: 112px;
             flex-shrink: 0;
             text-align: center;
         }
-        .participant-big-avatar-ring {
-            width: 88px;
-            height: 88px;
-            border-radius: 9999px;
-            padding: 3.5px;
+        .participant-big-square-box {
+            position: relative;
+            width: 104px;
+            height: 104px;
+            border-radius: 18px;
+            padding: 3px;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
+            overflow: hidden;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.34);
         }
-        .participant-big-avatar-img {
+        .participant-big-square-inner {
+            position: relative;
             width: 100%;
             height: 100%;
-            border-radius: 9999px;
-            object-fit: cover;
-            background-color: #111726;
-        }
-        .participant-big-avatar-initials {
-            width: 100%;
-            height: 100%;
-            border-radius: 9999px;
+            border-radius: 15px;
+            overflow: hidden;
             background: linear-gradient(165deg, #1E2942 0%, #111726 100%);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 26px;
+        }
+        .participant-big-square-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .participant-big-square-initials {
+            font-size: 28px;
             font-weight: 900;
             color: #F8FAFC;
+            margin-bottom: 14px;
+        }
+        /* Nombre del participante en la parte inferior adentro de la foto */
+        .participant-inside-name-overlay {
+            position: absolute;
+            inset-x: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, rgba(10, 14, 23, 0.25) 0%, rgba(10, 14, 23, 0.88) 45%, rgba(10, 14, 23, 0.96) 100%);
+            padding: 6px 4px 4px 4px;
+            font-size: 13px;
+            font-weight: 900;
+            color: #FFFFFF;
+            line-height: 1.1;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .member-mini-avatar {
             width: 26px;
@@ -328,7 +355,7 @@
                         <label for="welcome-input-photo" class="inline-flex items-center justify-center w-full bg-[#161B27] hover:bg-[#1E2536] border border-white/15 text-white text-xs font-extrabold py-2.5 px-3 rounded-xl cursor-pointer">
                             📷 Elegir foto de galería
                         </label>
-                        <p class="text-[11px] text-[#8E95A5] leading-snug">Tu foto aparecerá en tu perfil y en los renglones de cada servicio.</p>
+                        <p class="text-[11px] text-[#8E95A5] leading-snug">Tu foto aparecerá en tu perfil y en los cuadrados de cada servicio.</p>
                     </div>
                 </div>
             </div>
@@ -552,7 +579,7 @@
 
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- PÁGINA PRINCIPAL: SEMANAS ENMARCADAS + RECTÁNGULOS BLANCO HUESO (#D6D6D6) + DÍAS PASADOS ELIMINADOS -->
+    <!-- PÁGINA PRINCIPAL: SEMANAS ENMARCADAS + CUADRADOS GRANDES EN DOS HILERAS + DÍAS PASADOS ELIMINADOS -->
     <main id="main-workspace" class="flex-1 flex items-start justify-center p-0 w-full h-full overflow-hidden">
         <div id="canvas-viewport" class="w-full h-full flex justify-center items-start">
             <div id="scale-wrapper" class="origin-top">
@@ -708,7 +735,7 @@
                 <div id="view-normal-service-sections" class="space-y-4">
                     <div>
                         <span class="block text-xs font-bold uppercase text-[#9CA3AF] mb-2">Equipo del Día</span>
-                        <div id="view-team-list" class="bg-[#07090E] p-3.5 rounded-xl border border-white/10 space-y-1.5 text-sm"></div>
+                        <div id="view-team-list" class="space-y-2.5"></div>
                     </div>
                     <div>
                         <span class="block text-xs font-bold uppercase text-[#9CA3AF] mb-2">Canciones</span>
@@ -1782,7 +1809,8 @@
             return entry.history.map(h => `${h.singer} (${h.key})`).join(' • ');
         }
 
-        function renderBigParticipantCircle(roleCode, memberName, customRoleLabel = '') {
+        // Cuadrado grande con foto del participante y nombre en la parte inferior adentro de la foto
+        function renderBigParticipantSquare(roleCode, memberName, customRoleLabel = '') {
             const clean = (memberName || '').trim();
             if (!clean) return '';
             const ringColor = ROLE_COLORS[roleCode] || '#3B66DF';
@@ -1791,16 +1819,18 @@
             const initials = clean.slice(0, 2).toUpperCase();
 
             const innerMedia = photo
-                ? `<img src="${photo}" alt="${clean}" class="participant-big-avatar-img">`
-                : `<span class="participant-big-avatar-initials">${initials}</span>`;
+                ? `<img src="${photo}" alt="${clean}" class="participant-big-square-img">`
+                : `<span class="participant-big-square-initials">${initials}</span>`;
 
             return `
-                <div class="participant-circle-card">
-                    <div class="participant-big-avatar-ring" style="background: linear-gradient(135deg, ${ringColor}, #1E293B); box-shadow: 0 4px 14px ${ringColor}55;">
-                        ${innerMedia}
+                <div class="participant-square-card">
+                    <div class="participant-big-square-box" style="background: linear-gradient(135deg, ${ringColor}, #1E293B); box-shadow: 0 5px 15px ${ringColor}66;">
+                        <div class="participant-big-square-inner">
+                            ${innerMedia}
+                            <span class="participant-inside-name-overlay">${clean}</span>
+                        </div>
                     </div>
-                    <span class="mt-2 text-[18px] font-black text-[#14171F] leading-tight whitespace-nowrap">${clean}</span>
-                    <span class="mt-1 inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full text-white shadow-sm" style="background-color:${ringColor};">${roleLabel}</span>
+                    <span class="mt-1.5 inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full text-white shadow-sm" style="background-color:${ringColor};">${roleLabel}</span>
                 </div>
             `;
         }
@@ -1943,7 +1973,7 @@
                         const songs = Array.isArray(svc?.songs) ? svc.songs : [];
                         const hasNew = songs.some(s => s.isNew);
 
-                        const participantsHtmlList = [];
+                        const allSquares = [];
                         if (svc) {
                             const singleRoles = [
                                 ['D', (svc.D || '').trim()],
@@ -1954,19 +1984,36 @@
                                 ['AG', (svc.AG || '').trim()]
                             ];
                             singleRoles.forEach(([rk, name]) => {
-                                if (name) participantsHtmlList.push(renderBigParticipantCircle(rk, name));
+                                if (name) allSquares.push(renderBigParticipantSquare(rk, name));
                             });
 
                             const voices = (svc.V || '').split(',').map(v => v.trim()).filter(Boolean);
                             voices.forEach(vName => {
-                                participantsHtmlList.push(renderBigParticipantCircle('V', vName, 'Voces'));
+                                allSquares.push(renderBigParticipantSquare('V', vName, 'Voces'));
                             });
 
                             const soundName = (svc.S || '').trim();
                             if (soundName) {
-                                participantsHtmlList.push(renderBigParticipantCircle('S', soundName));
+                                allSquares.push(renderBigParticipantSquare('S', soundName));
                             }
                         }
+
+                        // Dividir en dos hileras: hilera de arriba y hilera de abajo
+                        const topRowSquares = [];
+                        const bottomRowSquares = [];
+                        allSquares.forEach((sqHtml, idx) => {
+                            if (idx % 2 === 0) topRowSquares.push(sqHtml);
+                            else bottomRowSquares.push(sqHtml);
+                        });
+
+                        const twoRowsHtml = allSquares.length
+                            ? `
+                                <div class="day-two-rows-wrapper">
+                                    <div class="row-avatars-scroller top-row-scroller">${topRowSquares.join('')}</div>
+                                    ${bottomRowSquares.length ? `<div class="row-avatars-scroller bottom-row-scroller">${bottomRowSquares.join('')}</div>` : ''}
+                                </div>
+                            `
+                            : `<div class="py-3 text-xs font-bold text-[#4B5563]">Sin integrantes asignados aún</div>`;
 
                         rowCard.className = 'day-card-interactive service-row-glass rounded-2xl px-4 py-4 flex flex-col gap-3';
                         rowCard.innerHTML = `
@@ -1981,14 +2028,12 @@
                                     <span class="text-xs font-extrabold text-[#1E3A8A]">Ver ›</span>
                                 </div>
                             </div>
-                            ${participantsHtmlList.length
-                                ? `<div class="row-avatars-scroller">${participantsHtmlList.join('')}</div>`
-                                : `<div class="py-3 text-xs font-bold text-[#4B5563]">Sin integrantes asignados aún</div>`
-                            }
+                            ${twoRowsHtml}
                         `;
 
-                        const scroller = rowCard.querySelector('.row-avatars-scroller');
-                        attachHorizontalCarouselBehavior(scroller, d);
+                        rowCard.querySelectorAll('.row-avatars-scroller').forEach(sc => {
+                            attachHorizontalCarouselBehavior(sc, d);
+                        });
                     }
 
                     rowCard.onclick = () => {
@@ -2439,6 +2484,28 @@
             ta.remove();
         }
 
+        function renderLargeColoredTeamRow(roleCode, roleLabel, memberName) {
+            const cleanName = (memberName || '').trim();
+            if (!cleanName) return '';
+            const colorHex = ROLE_COLORS[roleCode] || '#3B66DF';
+            const photo = getMemberPhotoUrl(cleanName);
+            const initials = cleanName.slice(0, 2).toUpperCase();
+
+            const avatarHtml = photo
+                ? `<img src="${photo}" alt="${cleanName}" class="w-16 h-16 rounded-2xl object-cover shrink-0 border-2" style="border-color:${colorHex};">`
+                : `<div class="w-16 h-16 rounded-2xl flex items-center justify-center text-xl font-black text-white shrink-0 border-2" style="background-color:${colorHex}33;border-color:${colorHex};">${initials}</div>`;
+
+            return `
+                <div class="flex items-center justify-between gap-3 bg-[#07090E] rounded-2xl p-3 border" style="border-color:${colorHex}66;background:linear-gradient(90deg, ${colorHex}22 0%, rgba(7,9,14,0.95) 68%);">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        ${avatarHtml}
+                        <span class="text-lg font-black text-white truncate">${cleanName}</span>
+                    </div>
+                    <span class="text-xs font-black uppercase tracking-wider px-3.5 py-1.5 rounded-full text-white shrink-0 shadow" style="background-color:${colorHex};">${roleLabel}</span>
+                </div>
+            `;
+        }
+
         function openSetlistViewModal(dayNum) {
             const svc = state.days?.[dayNum]; if (!svc) return;
             document.getElementById('view-day-title').textContent = `${DAY_SHORT_NAMES[new Date(state.year, state.month, dayNum).getDay()]} ${dayNum} de ${MONTH_NAMES[state.month]}`;
@@ -2460,12 +2527,29 @@
             if (rehOnlyCard) rehOnlyCard.classList.add('hidden');
             if (normalSections) normalSections.classList.remove('hidden');
 
-            const roles = [['Batería', svc.D], ['Piano', svc.K], ['Bajo', svc.B], ['Guit. Eléc. 1', svc.EG1 ?? svc.EG], ['Guit. Eléc. 2', svc.EG2], ['Guit. Acústica', svc.AG], ['Voces', svc.V], ['Sonido', svc.S]].filter(r => r[1]);
-            document.getElementById('view-team-list').innerHTML = roles.map(r => {
-                const names = String(r[1]).split(',').map(n => n.trim()).filter(Boolean);
-                const badgesHtml = names.map(n => `<span class="inline-flex items-center gap-1.5">${renderMemberMiniAvatarHtml(n)}<span class="text-white font-extrabold text-xs">${n}</span></span>`).join('<span class="text-white/40 mr-1">,</span>');
-                return `<div class="flex items-center justify-between gap-2 py-1"><span class="text-[#9CA3AF] text-xs font-bold shrink-0">${r[0]}</span><div class="flex items-center flex-wrap justify-end gap-1">${badgesHtml}</div></div>`;
-            }).join('') || '<p class="text-xs text-[#9CA3AF]">Sin asignar.</p>';
+            const teamCardsHtml = [];
+            const singleRoles = [
+                ['D', 'Batería', svc.D],
+                ['K', 'Piano', svc.K],
+                ['B', 'Bajo', svc.B],
+                ['EG1', 'Guit. Eléc. 1', svc.EG1 ?? svc.EG],
+                ['EG2', 'Guit. Eléc. 2', svc.EG2],
+                ['AG', 'Guit. Acústica', svc.AG]
+            ];
+            singleRoles.forEach(([rk, rLabel, val]) => {
+                if ((val || '').trim()) {
+                    teamCardsHtml.push(renderLargeColoredTeamRow(rk, rLabel, val));
+                }
+            });
+            const voices = (svc.V || '').split(',').map(v => v.trim()).filter(Boolean);
+            voices.forEach(vName => {
+                teamCardsHtml.push(renderLargeColoredTeamRow('V', 'Voces', vName));
+            });
+            if ((svc.S || '').trim()) {
+                teamCardsHtml.push(renderLargeColoredTeamRow('S', 'Sonido', svc.S));
+            }
+
+            document.getElementById('view-team-list').innerHTML = teamCardsHtml.join('') || '<p class="text-xs text-[#9CA3AF]">Sin asignar.</p>';
             const songsList = document.getElementById('view-songs-list');
             const songs = svc.songs || [];
             songsList.innerHTML = songs.length ? '' : '<p class="text-xs text-[#9CA3AF] text-center py-3">Sin canciones aún.</p>';
