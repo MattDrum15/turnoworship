@@ -141,20 +141,21 @@
             border: 1px solid rgba(148, 163, 184, 0.24);
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
         }
-        /* Deslizamiento horizontal suave con un dedo hacia izquierda y derecha en cada renglón */
+        /* Carrusel libre hacia izquierda y derecha en cada renglón de participantes */
         .row-avatars-scroller {
             display: flex;
+            flex-direction: row;
             align-items: flex-start;
             gap: 16px;
-            overflow-x: scroll;
+            overflow-x: auto;
             overflow-y: hidden;
             -webkit-overflow-scrolling: touch;
             touch-action: pan-x;
             overscroll-behavior-x: contain;
-            scroll-snap-type: x proximity;
             scrollbar-width: none;
-            padding: 4px 6px 8px 6px;
+            padding: 4px 8px 8px 6px;
             width: 100%;
+            box-sizing: border-box;
         }
         .row-avatars-scroller::-webkit-scrollbar {
             display: none;
@@ -166,7 +167,6 @@
             width: 118px;
             flex-shrink: 0;
             text-align: center;
-            scroll-snap-align: start;
         }
         .participant-big-avatar-ring {
             width: 88px;
@@ -917,7 +917,6 @@
             return true;
         }
 
-        // Pestaña al tocar la foto: únicamente dos listas lado a lado ("días que participarás" y "días que descansarás")
         function openPersonalSummaryModal() {
             const myName = (selectedMusicianForAvail || '').trim();
             if (!myName) {
