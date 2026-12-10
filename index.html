@@ -141,10 +141,13 @@
             border: 1px solid rgba(148, 163, 184, 0.24);
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
         }
-        /* Carrusel libre hacia izquierda y derecha en cada renglón de participantes */
+        /* Carrusel horizontal libre hacia izquierda y derecha en cada renglón de participantes */
         .row-avatars-scroller {
+            position: relative;
+            z-index: 20;
             display: flex;
             flex-direction: row;
+            flex-wrap: nowrap;
             align-items: flex-start;
             gap: 16px;
             overflow-x: auto;
@@ -153,9 +156,14 @@
             touch-action: pan-x;
             overscroll-behavior-x: contain;
             scrollbar-width: none;
-            padding: 4px 8px 8px 6px;
+            padding: 6px 12px 10px 6px;
             width: 100%;
+            max-width: 100%;
             box-sizing: border-box;
+            cursor: grab;
+        }
+        .row-avatars-scroller:active {
+            cursor: grabbing;
         }
         .row-avatars-scroller::-webkit-scrollbar {
             display: none;
@@ -1804,6 +1812,77 @@
             return targetStart < todayStart;
         }
 
+        function attachHorizontalCarouselBehavior(scroller, dayNum) {
+            if (!scroller) return;
+
+            let isPointerDown = false;
+            let hasDragged = false;
+            let startX = 0;
+            let startScrollLeft = 0;
+
+            scroller.addEventListener('touchstart', ev => {
+                if (!ev.touches || !ev.touches.length) return;
+                hasDragged = false;
+                startX = ev.touches[0].clientX;
+                startScrollLeft = scroller.scrollLeft;
+                ev.stopPropagation();
+            }, { passive: true });
+
+            scroller.addEventListener('touchmove', ev => {
+                if (!ev.touches || !ev.touches.length) return;
+                const dx = ev.touches[0].clientX - startX;
+                if (Math.abs(dx) > 6) {
+                    hasDragged = true;
+                    scroller.scrollLeft = startScrollLeft - dx;
+                }
+                ev.stopPropagation();
+            }, { passive: true });
+
+            scroller.addEventListener('touchend', ev => {
+                ev.stopPropagation();
+                setTimeout(() => {
+                    hasDragged = false;
+                }, 80);
+            }, { passive: true });
+
+            scroller.addEventListener('mousedown', ev => {
+                if (ev.button !== 0) return;
+                isPointerDown = true;
+                hasDragged = false;
+                startX = ev.pageX;
+                startScrollLeft = scroller.scrollLeft;
+                ev.stopPropagation();
+            });
+
+            window.addEventListener('mousemove', ev => {
+                if (!isPointerDown) return;
+                const dx = ev.pageX - startX;
+                if (Math.abs(dx) > 6) {
+                    hasDragged = true;
+                }
+                scroller.scrollLeft = startScrollLeft - dx;
+            });
+
+            window.addEventListener('mouseup', () => {
+                if (!isPointerDown) return;
+                isPointerDown = false;
+                setTimeout(() => {
+                    hasDragged = false;
+                }, 60);
+            });
+
+            scroller.addEventListener('click', ev => {
+                ev.stopPropagation();
+                if (hasDragged) {
+                    hasDragged = false;
+                    return;
+                }
+                playSingleToneBeep();
+                if (isAdminUnlocked) openEditModal(dayNum);
+                else openSetlistViewModal(dayNum);
+            });
+        }
+
         function renderCalendar() {
             const weeksContainer = document.getElementById('calendar-weeks');
             if (!weeksContainer) return;
@@ -1909,40 +1988,7 @@
                         `;
 
                         const scroller = rowCard.querySelector('.row-avatars-scroller');
-                        if (scroller) {
-                            let touchMovedHorizontally = false;
-                            let startX = 0;
-                            let startY = 0;
-
-                            scroller.addEventListener('touchstart', ev => {
-                                if (!ev.touches || !ev.touches.length) return;
-                                touchMovedHorizontally = false;
-                                startX = ev.touches[0].clientX;
-                                startY = ev.touches[0].clientY;
-                                ev.stopPropagation();
-                            }, { passive: true });
-
-                            scroller.addEventListener('touchmove', ev => {
-                                if (!ev.touches || !ev.touches.length) return;
-                                const dx = Math.abs(ev.touches[0].clientX - startX);
-                                const dy = Math.abs(ev.touches[0].clientY - startY);
-                                if (dx > 8 && dx > dy) {
-                                    touchMovedHorizontally = true;
-                                }
-                                ev.stopPropagation();
-                            }, { passive: true });
-
-                            scroller.addEventListener('click', ev => {
-                                ev.stopPropagation();
-                                if (touchMovedHorizontally) {
-                                    touchMovedHorizontally = false;
-                                    return;
-                                }
-                                playSingleToneBeep();
-                                if (isAdminUnlocked) openEditModal(d);
-                                else openSetlistViewModal(d);
-                            });
-                        }
+                        attachHorizontalCarouselBehavior(scroller, d);
                     }
 
                     rowCard.onclick = () => {
