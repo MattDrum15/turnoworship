@@ -118,7 +118,6 @@
             gap: 6px;
             box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
         }
-        /* Rectángulos de jueves y domingos sin animación ni reacción de botón */
         .service-row-glass {
             background: linear-gradient(180deg, #E5E5E3 0%, #D4D4D1 56%, #C2C2BE 100%);
             border: 1.5px solid rgba(255, 255, 255, 0.85);
@@ -128,8 +127,6 @@
                 inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
                 inset 0 -5px 12px rgba(15, 23, 42, 0.15);
             color: #14171F;
-            -webkit-tap-highlight-color: transparent;
-            user-select: none;
         }
         .rehearsal-row-green {
             background: linear-gradient(165deg, rgba(16, 212, 146, 0.92) 0%, rgba(5, 150, 105, 0.96) 100%);
@@ -137,8 +134,6 @@
             -webkit-backdrop-filter: blur(12px);
             border: 1.5px solid rgba(167, 243, 208, 0.8);
             box-shadow: 0 12px 28px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.32);
-            -webkit-tap-highlight-color: transparent;
-            user-select: none;
         }
         .header-glass-pill {
             background: linear-gradient(180deg, rgba(24, 30, 44, 0.86) 0%, rgba(13, 17, 26, 0.92) 100%);
@@ -147,7 +142,7 @@
             border: 1px solid rgba(148, 163, 184, 0.24);
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
         }
-        /* Carrusel horizontal de fotografías deslizable con el dedo en jueves y domingos */
+        /* Carrusel horizontal fluido con inercia nativa */
         .row-avatars-scroller {
             position: relative;
             z-index: 20;
@@ -156,11 +151,12 @@
             flex-wrap: nowrap;
             align-items: center;
             gap: 10px;
-            overflow-x: scroll;
+            overflow-x: auto;
             overflow-y: hidden;
             -webkit-overflow-scrolling: touch;
-            touch-action: none;
-            overscroll-behavior: contain;
+            touch-action: pan-x;
+            overscroll-behavior-x: contain;
+            scroll-behavior: smooth;
             scrollbar-width: none;
             padding: 0;
             width: 100%;
@@ -325,6 +321,13 @@
             border: 1px solid rgba(255, 255, 255, 0.3);
             box-shadow: 0 3px 12px rgba(129, 140, 248, 0.5);
         }
+        .day-card-interactive {
+            cursor: pointer;
+            transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        .day-card-interactive:active { transform: scale(0.985); }
     </style>
 </head>
 <body class="flex flex-col">
@@ -592,7 +595,7 @@
 
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- PÁGINA PRINCIPAL: JUEVES Y DOMINGOS SIN REACCIÓN DE BOTÓN + CARRUSEL DE FOTOS DESLIZABLE -->
+    <!-- PÁGINA PRINCIPAL: JUEVES Y DOMINGOS COMO BOTONES + CARRUSEL DE FOTOS FLUIDO -->
     <main id="main-workspace" class="flex-1 flex items-start justify-center p-0 w-full h-full overflow-hidden">
         <div id="canvas-viewport" class="w-full h-full flex justify-center items-start">
             <div id="scale-wrapper" class="origin-top">
@@ -1909,43 +1912,48 @@
             return targetStart < todayStart;
         }
 
-        // Mueve suavemente el carrusel horizontal con el dedo en jueves y domingos sin activar reacción de botón
+        // Permite deslizar suavemente el carrusel de fotos sin que un arrastre lateral abra por accidente el repertorio del día
         function attachHorizontalCarouselBehavior(scroller) {
             if (!scroller) return;
 
             let startX = 0;
             let startY = 0;
-            let startScrollLeft = 0;
-            let lockedAxis = null; // 'x' | 'y' | null
+            let didHorizontalDrag = false;
 
             scroller.addEventListener('touchstart', ev => {
                 if (!ev.touches || !ev.touches.length) return;
+                didHorizontalDrag = false;
                 startX = ev.touches[0].clientX;
                 startY = ev.touches[0].clientY;
-                startScrollLeft = scroller.scrollLeft;
-                lockedAxis = null;
+                ev.stopPropagation();
             }, { passive: true });
 
             scroller.addEventListener('touchmove', ev => {
                 if (!ev.touches || !ev.touches.length) return;
-                const dx = ev.touches[0].clientX - startX;
-                const dy = ev.touches[0].clientY - startY;
-
-                if (!lockedAxis && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
-                    lockedAxis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+                const dx = Math.abs(ev.touches[0].clientX - startX);
+                const dy = Math.abs(ev.touches[0].clientY - startY);
+                if (dx > 7 && dx > dy) {
+                    didHorizontalDrag = true;
                 }
-
-                if (lockedAxis === 'x') {
-                    if (ev.cancelable) ev.preventDefault();
-                    scroller.scrollLeft = startScrollLeft - dx;
-                }
-            }, { passive: false });
-
-            scroller.addEventListener('touchend', () => {
-                setTimeout(() => {
-                    lockedAxis = null;
-                }, 50);
+                ev.stopPropagation();
             }, { passive: true });
+
+            scroller.addEventListener('touchend', ev => {
+                ev.stopPropagation();
+                if (didHorizontalDrag) {
+                    scroller.dataset.dragged = '1';
+                    setTimeout(() => {
+                        delete scroller.dataset.dragged;
+                        didHorizontalDrag = false;
+                    }, 140);
+                }
+            }, { passive: true });
+
+            scroller.addEventListener('click', ev => {
+                if (scroller.dataset.dragged === '1') {
+                    ev.stopPropagation();
+                }
+            }, true);
         }
 
         function renderCalendar() {
@@ -1989,10 +1997,12 @@
                     const dayStr = String(d).padStart(2, '0');
                     const dowFull = DAY_FULL_NAMES[dowIdx];
                     const rowCard = document.createElement('div');
+                    rowCard.setAttribute('role', 'button');
+                    rowCard.setAttribute('tabindex', '0');
 
                     if (isRehearsal) {
                         const rehTime = (svc.rehearsalTime || '').trim();
-                        rowCard.className = 'rehearsal-row-green rounded-2xl px-4 py-4 flex items-center justify-between gap-3';
+                        rowCard.className = 'day-card-interactive rehearsal-row-green rounded-2xl px-4 py-4 flex items-center justify-between gap-3';
                         rowCard.innerHTML = `
                             <div class="flex items-center gap-3.5 min-w-0">
                                 <span class="day-badge-pill text-lg px-3.5 py-1.5" style="background:rgba(0,0,0,0.42);color:#FFFFFF;border-color:rgba(255,255,255,0.3);box-shadow:none;">${dayStr}</span>
@@ -2002,7 +2012,7 @@
                                     ${rehTime ? `<span class="block text-base font-extrabold text-emerald-50 mt-0.5">Hora: ${rehTime}</span>` : ''}
                                 </div>
                             </div>
-                            <button type="button" class="btn-open-day-detail bg-white text-emerald-800 text-xs font-black px-3.5 py-1.5 rounded-full uppercase tracking-wider shadow shrink-0 cursor-pointer">ENSAYO</button>
+                            <span class="bg-white text-emerald-800 text-xs font-black px-3.5 py-1.5 rounded-full uppercase tracking-wider shadow shrink-0">ENSAYO</span>
                         `;
                     } else {
                         const songs = Array.isArray(svc?.songs) ? svc.songs : [];
@@ -2014,7 +2024,7 @@
                             ? `<div class="row-avatars-scroller">${squaresHtml}</div>`
                             : `<div class="py-1.5 text-xs font-bold text-[#4B5563]">Sin integrantes asignados aún</div>`;
 
-                        rowCard.className = 'service-row-glass rounded-xl px-2.5 py-2 flex flex-col gap-1.5';
+                        rowCard.className = 'day-card-interactive service-row-glass rounded-xl px-2.5 py-2 flex flex-col gap-1.5';
                         rowCard.innerHTML = `
                             <div class="flex items-center justify-between gap-2 px-0.5">
                                 <div class="flex items-center gap-2">
@@ -2024,7 +2034,7 @@
                                 <div class="flex items-center gap-1.5">
                                     ${hasNew ? '<span class="nueva-badge-pill">NUEVA</span>' : ''}
                                     ${songs.length ? `<span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[#182032] text-white shadow-sm">♪ ${songs.length}</span>` : ''}
-                                    <button type="button" class="btn-open-day-detail text-xs font-black text-[#1E3A8A] bg-white/75 px-2.5 py-1 rounded-lg cursor-pointer">Ver ›</button>
+                                    <span class="text-xs font-extrabold text-[#1E3A8A]">Ver ›</span>
                                 </div>
                             </div>
                             ${rowContentHtml}
@@ -2034,14 +2044,11 @@
                         attachHorizontalCarouselBehavior(scroller);
                     }
 
-                    const openBtn = rowCard.querySelector('.btn-open-day-detail');
-                    if (openBtn) {
-                        openBtn.onclick = () => {
-                            playSingleToneBeep();
-                            if (isAdminUnlocked) openEditModal(d);
-                            else openSetlistViewModal(d);
-                        };
-                    }
+                    rowCard.onclick = () => {
+                        playSingleToneBeep();
+                        if (isAdminUnlocked) openEditModal(d);
+                        else openSetlistViewModal(d);
+                    };
 
                     frame.appendChild(rowCard);
                 });
