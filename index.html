@@ -142,7 +142,7 @@
             border: 1px solid rgba(148, 163, 184, 0.24);
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
         }
-        /* Carrusel horizontal fluido con inercia nativa */
+        /* Carrusel horizontal fluido sin cortes ni parpadeos */
         .row-avatars-scroller {
             position: relative;
             z-index: 20;
@@ -151,12 +151,11 @@
             flex-wrap: nowrap;
             align-items: center;
             gap: 10px;
-            overflow-x: auto;
+            overflow-x: scroll;
             overflow-y: hidden;
             -webkit-overflow-scrolling: touch;
             touch-action: pan-x;
             overscroll-behavior-x: contain;
-            scroll-behavior: smooth;
             scrollbar-width: none;
             padding: 0;
             width: 100%;
@@ -321,13 +320,19 @@
             border: 1px solid rgba(255, 255, 255, 0.3);
             box-shadow: 0 3px 12px rgba(129, 140, 248, 0.5);
         }
+        /* Botones estáticos sin parpadeo ni animaciones */
+        button, .day-card-interactive, .animate-ping, .animate-pulse, [class*="transition"] {
+            animation: none !important;
+            transition: none !important;
+        }
+        button:active, .day-card-interactive:active {
+            transform: none !important;
+        }
         .day-card-interactive {
             cursor: pointer;
-            transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
             -webkit-tap-highlight-color: transparent;
             user-select: none;
         }
-        .day-card-interactive:active { transform: scale(0.985); }
     </style>
 </head>
 <body class="flex flex-col">
@@ -377,7 +382,7 @@
             </div>
 
             <!-- Paso 3: Aceptar -->
-            <button type="button" id="btn-welcome-accept" class="w-full bg-[#3B66DF] hover:bg-[#4F7DF3] text-white text-base font-extrabold py-4 rounded-2xl shadow-xl cursor-pointer transition-colors">
+            <button type="button" id="btn-welcome-accept" class="w-full bg-[#3B66DF] hover:bg-[#4F7DF3] text-white text-base font-extrabold py-4 rounded-2xl shadow-xl cursor-pointer">
                 Aceptar
             </button>
         </div>
@@ -405,7 +410,7 @@
             <div id="personal-summary-body" class="p-5 overflow-y-auto flex-1"></div>
 
             <div class="p-4 bg-amber-500/15 border-t border-amber-200/25 shrink-0">
-                <button type="button" id="btn-accept-summary" class="w-full bg-amber-400 hover:bg-amber-300 text-[#1A160B] text-sm font-black py-3.5 rounded-2xl shadow-lg cursor-pointer transition-colors">Aceptar</button>
+                <button type="button" id="btn-accept-summary" class="w-full bg-amber-400 hover:bg-amber-300 text-[#1A160B] text-sm font-black py-3.5 rounded-2xl shadow-lg cursor-pointer">Aceptar</button>
             </div>
         </div>
     </div>
@@ -424,7 +429,7 @@
             <div id="create-roster-days-container" class="p-4 space-y-4 overflow-y-auto flex-1"></div>
 
             <div class="p-4 bg-[#07090E] border-t border-white/10 shrink-0">
-                <button type="button" id="btn-accept-create-roster" class="w-full bg-[#3B66DF] hover:bg-[#4F7DF3] text-white text-base font-extrabold py-4 rounded-2xl shadow-xl cursor-pointer transition-colors">
+                <button type="button" id="btn-accept-create-roster" class="w-full bg-[#3B66DF] hover:bg-[#4F7DF3] text-white text-base font-extrabold py-4 rounded-2xl shadow-xl cursor-pointer">
                     Aceptar
                 </button>
             </div>
@@ -456,7 +461,7 @@
                 </div>
             </div>
             <div class="p-4 bg-[#07090E] border-t border-white/10 shrink-0">
-                <button type="button" id="btn-save-quick-rehearsal" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold py-3.5 rounded-2xl shadow-lg cursor-pointer transition-colors">
+                <button type="button" id="btn-save-quick-rehearsal" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold py-3.5 rounded-2xl shadow-lg cursor-pointer">
                     Agregar Ensayo y Notificar
                 </button>
             </div>
@@ -576,7 +581,7 @@
                         <span id="admin-lock-icon">🔒</span><span id="admin-mode-label">Modo Director</span>
                     </button>
                 </div>
-                <button type="button" id="btn-accept-menu" class="w-full bg-[#3B66DF] hover:bg-[#4F7DF3] text-white text-base font-extrabold py-4 rounded-2xl shadow-xl cursor-pointer transition-colors">Aceptar</button>
+                <button type="button" id="btn-accept-menu" class="w-full bg-[#3B66DF] hover:bg-[#4F7DF3] text-white text-base font-extrabold py-4 rounded-2xl shadow-xl cursor-pointer">Aceptar</button>
             </div>
         </div>
     </div>
@@ -618,7 +623,7 @@
                             </div>
 
                             <div class="flex items-center justify-end">
-                                <button type="button" id="btn-toggle-menu" title="Menú y Ajustes" class="w-[78px] h-[78px] rounded-2xl bg-[#D6D6D6] hover:brightness-105 border-2 border-white/40 shadow-[0_8px_22px_rgba(0,0,0,0.5)] flex items-center justify-center overflow-hidden cursor-pointer shrink-0 active:scale-95 transition-transform">
+                                <button type="button" id="btn-toggle-menu" title="Menú y Ajustes" class="w-[78px] h-[78px] rounded-2xl bg-[#D6D6D6] hover:brightness-105 border-2 border-white/40 shadow-[0_8px_22px_rgba(0,0,0,0.5)] flex items-center justify-center overflow-hidden cursor-pointer shrink-0">
                                     <svg class="w-full h-full" viewBox="0 0 512 512" fill="none">
                                         <rect width="512" height="512" fill="#D6D6D6"/>
                                         <rect x="59" y="118" width="394" height="54" rx="27" fill="#4B3B4D"/>
@@ -667,7 +672,7 @@
                     <div>DOM</div><div>LUN</div><div>MAR</div><div>MIÉ</div><div>JUE</div><div>VIE</div><div>SÁB</div>
                 </div>
                 <div id="avail-calendar-grid" class="grid grid-cols-7 gap-2"></div>
-                <button type="button" id="btn-accept-avail" class="w-full bg-[#3B66DF] text-white text-base font-extrabold py-3.5 rounded-2xl cursor-pointer transition-colors">Aceptar</button>
+                <button type="button" id="btn-accept-avail" class="w-full bg-[#3B66DF] text-white text-base font-extrabold py-3.5 rounded-2xl cursor-pointer">Aceptar</button>
             </div>
         </div>
     </div>
@@ -791,7 +796,7 @@
             </div>
             <div id="library-list-container" class="p-4 space-y-2.5 overflow-y-auto flex-1"></div>
             <div class="p-4 border-t border-white/10">
-                <button type="button" id="btn-accept-library" class="w-full bg-[#3B66DF] text-white text-sm font-extrabold py-3 rounded-xl cursor-pointer transition-colors">Aceptar</button>
+                <button type="button" id="btn-accept-library" class="w-full bg-[#3B66DF] text-white text-sm font-extrabold py-3 rounded-xl cursor-pointer">Aceptar</button>
             </div>
         </div>
     </div>
@@ -1039,7 +1044,7 @@
                         </div>
                         <div class="space-y-2">
                             ${participateDays.length ? participateDays.map(item => `
-                                <button type="button" data-open-day="${item.day}" class="btn-summary-open-day w-full text-left bg-black/35 hover:bg-black/50 border border-amber-200/25 rounded-xl px-3 py-2 cursor-pointer transition-colors">
+                                <button type="button" data-open-day="${item.day}" class="btn-summary-open-day w-full text-left bg-black/35 hover:bg-black/50 border border-amber-200/25 rounded-xl px-3 py-2 cursor-pointer">
                                     <div class="text-xs font-black text-white">${item.dow} ${String(item.day).padStart(2, '0')}</div>
                                     <div class="text-[11px] font-bold text-amber-200 leading-snug mt-0.5">${item.detail}</div>
                                 </button>
@@ -1053,7 +1058,7 @@
                         </div>
                         <div class="space-y-2">
                             ${restDays.length ? restDays.map(item => `
-                                <button type="button" data-open-day="${item.day}" class="btn-summary-open-day w-full text-left bg-black/25 hover:bg-black/40 border border-amber-200/15 rounded-xl px-3 py-2 cursor-pointer transition-colors">
+                                <button type="button" data-open-day="${item.day}" class="btn-summary-open-day w-full text-left bg-black/25 hover:bg-black/40 border border-amber-200/15 rounded-xl px-3 py-2 cursor-pointer">
                                     <div class="text-xs font-extrabold text-amber-100">${item.dow} ${String(item.day).padStart(2, '0')}</div>
                                 </button>
                             `).join('') : '<p class="text-xs text-amber-100/75 py-2">Sin días de descanso</p>'}
@@ -1282,27 +1287,27 @@
         function getAlertCardTheme(color) {
             if (color === 'green') {
                 return {
-                    cardClass: 'w-full text-left bg-gradient-to-br from-emerald-500 via-emerald-600 to-emerald-700 border-2 border-emerald-200/75 rounded-3xl p-6 shadow-[0_18px_45px_rgba(16,185,129,0.55)] active:scale-[0.98] transition-transform cursor-pointer space-y-3',
+                    cardClass: 'w-full text-left bg-gradient-to-br from-emerald-500 via-emerald-600 to-emerald-700 border-2 border-emerald-200/75 rounded-3xl p-6 shadow-[0_18px_45px_rgba(16,185,129,0.55)] cursor-pointer space-y-3',
                     ctaClass: 'bg-white text-emerald-700 text-sm font-black px-4 py-2 rounded-xl shadow shrink-0',
                     badgeText: 'Día de Ensayo'
                 };
             }
             if (color === 'orange') {
                 return {
-                    cardClass: 'w-full text-left bg-gradient-to-br from-orange-500 via-orange-600 to-amber-600 border-2 border-orange-200/80 rounded-3xl p-6 shadow-[0_18px_45px_rgba(249,115,22,0.6)] active:scale-[0.98] transition-transform cursor-pointer space-y-3',
+                    cardClass: 'w-full text-left bg-gradient-to-br from-orange-500 via-orange-600 to-amber-600 border-2 border-orange-200/80 rounded-3xl p-6 shadow-[0_18px_45px_rgba(249,115,22,0.6)] cursor-pointer space-y-3',
                     ctaClass: 'bg-white text-orange-700 text-sm font-black px-4 py-2 rounded-xl shadow shrink-0',
                     badgeText: 'Disponibilidad'
                 };
             }
             if (color === 'red') {
                 return {
-                    cardClass: 'w-full text-left bg-gradient-to-br from-red-500 via-red-600 to-rose-700 border-2 border-red-200/80 rounded-3xl p-6 shadow-[0_18px_45px_rgba(239,68,68,0.65)] active:scale-[0.98] transition-transform cursor-pointer space-y-3',
+                    cardClass: 'w-full text-left bg-gradient-to-br from-red-500 via-red-600 to-rose-700 border-2 border-red-200/80 rounded-3xl p-6 shadow-[0_18px_45px_rgba(239,68,68,0.65)] cursor-pointer space-y-3',
                     ctaClass: 'bg-white text-red-700 text-sm font-black px-4 py-2 rounded-xl shadow shrink-0',
                     badgeText: 'Tono Pendiente'
                 };
             }
             return {
-                cardClass: 'w-full text-left bg-gradient-to-br from-[#3B82F6] via-[#2563EB] to-[#1D4ED8] border-2 border-[#93C5FD]/65 rounded-3xl p-6 shadow-[0_18px_45px_rgba(37,99,235,0.6)] active:scale-[0.98] transition-transform cursor-pointer space-y-3',
+                cardClass: 'w-full text-left bg-gradient-to-br from-[#3B82F6] via-[#2563EB] to-[#1D4ED8] border-2 border-[#93C5FD]/65 rounded-3xl p-6 shadow-[0_18px_45px_rgba(37,99,235,0.6)] cursor-pointer space-y-3',
                 ctaClass: 'bg-white text-[#1D4ED8] text-sm font-black px-4 py-2 rounded-xl shadow shrink-0',
                 badgeText: 'Rol del Mes'
             };
@@ -1350,7 +1355,7 @@
                 card.innerHTML = `
                     <div class="flex items-center justify-between gap-2">
                         <span class="inline-flex items-center gap-2 bg-white/20 text-white text-xs font-black uppercase tracking-wider px-3.5 py-1 rounded-full">
-                            <span class="w-2.5 h-2.5 rounded-full bg-white animate-ping"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
                             ${theme.badgeText}
                         </span>
                         <span class="text-white/95 text-sm font-extrabold">Pendiente</span>
@@ -1515,7 +1520,7 @@
                             ${hasMarked ? `<div class="text-[10px] text-[#8E95A5] truncate mt-0.5">Días: ${markedDays.map(d => `${d} (${memberAvail[prefix + d] === 'yes' ? 'Sí' : 'No'})`).join(', ')}</div>` : ''}
                         </div>
                     </div>
-                    <button type="button" class="btn-ping-member bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/45 text-orange-300 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg cursor-pointer shrink-0 transition-colors">
+                    <button type="button" class="btn-ping-member bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/45 text-orange-300 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg cursor-pointer shrink-0">
                         Pedir
                     </button>
                 `;
@@ -1527,7 +1532,7 @@
                     await sendAvailabilityRequestAlert(member);
                     setTimeout(() => {
                         pingBtn.textContent = 'Pedir';
-                        pingBtn.className = 'btn-ping-member bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/45 text-orange-300 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg cursor-pointer shrink-0 transition-colors';
+                        pingBtn.className = 'btn-ping-member bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/45 text-orange-300 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg cursor-pointer shrink-0';
                     }, 1500);
                 };
 
@@ -1912,7 +1917,6 @@
             return targetStart < todayStart;
         }
 
-        // Permite deslizar suavemente el carrusel de fotos sin que un arrastre lateral abra por accidente el repertorio del día
         function attachHorizontalCarouselBehavior(scroller) {
             if (!scroller) return;
 
@@ -2314,7 +2318,7 @@
                 allSongs.forEach(item => {
                     const opt = document.createElement('button');
                     opt.type = 'button';
-                    opt.className = 'w-full text-left px-3 py-2 hover:bg-[#3B66DF]/20 transition-colors cursor-pointer block';
+                    opt.className = 'w-full text-left px-3 py-2 hover:bg-[#3B66DF]/20 cursor-pointer block';
                     const catLabel = item.category === 'adoracion' ? 'Adoración' : '🔥 Alabanza';
                     opt.innerHTML = `
                         <div class="flex items-center justify-between gap-2">
@@ -2591,7 +2595,7 @@
                         </div>
                         ${linkHtml}
                     </div>
-                    ${canPick ? `<div class="flex gap-2 pt-1"><select class="key-sel flex-1 rounded-lg px-2.5 py-1.5 text-xs font-extrabold cursor-pointer transition-colors ${isPendingInitial ? 'bg-red-950/60 border border-red-500/70 text-red-300' : 'bg-emerald-950/50 border border-emerald-500/60 text-emerald-300'}">${keyOptionsHtml}</select><button type="button" class="btn-save-k bg-[#3B66DF] text-white text-xs font-extrabold px-3.5 py-1.5 rounded-lg cursor-pointer transition-colors">Aceptar</button></div>` : ''}
+                    ${canPick ? `<div class="flex gap-2 pt-1"><select class="key-sel flex-1 rounded-lg px-2.5 py-1.5 text-xs font-extrabold cursor-pointer ${isPendingInitial ? 'bg-red-950/60 border border-red-500/70 text-red-300' : 'bg-emerald-950/50 border border-emerald-500/60 text-emerald-300'}">${keyOptionsHtml}</select><button type="button" class="btn-save-k bg-[#3B66DF] text-white text-xs font-extrabold px-3.5 py-1.5 rounded-lg cursor-pointer">Aceptar</button></div>` : ''}
                 `;
 
                 const keySel = card.querySelector('.key-sel');
@@ -2601,12 +2605,12 @@
                         const val = keySel.value;
                         const isPend = !val || val.toLowerCase() === 'pendiente';
                         if (isPend) {
-                            keySel.className = 'key-sel flex-1 rounded-lg px-2.5 py-1.5 text-xs font-extrabold cursor-pointer transition-colors bg-red-950/60 border border-red-500/70 text-red-300';
+                            keySel.className = 'key-sel flex-1 rounded-lg px-2.5 py-1.5 text-xs font-extrabold cursor-pointer bg-red-950/60 border border-red-500/70 text-red-300';
                             keyDisplay.className = 'song-key-display text-red-400';
                             keyDisplay.textContent = 'Pendiente';
                             card.className = 'bg-[#07090E] border border-red-500/45 rounded-xl p-3 space-y-2';
                         } else {
-                            keySel.className = 'key-sel flex-1 rounded-lg px-2.5 py-1.5 text-xs font-extrabold cursor-pointer transition-colors bg-emerald-950/50 border border-emerald-500/60 text-emerald-300';
+                            keySel.className = 'key-sel flex-1 rounded-lg px-2.5 py-1.5 text-xs font-extrabold cursor-pointer bg-emerald-950/50 border border-emerald-500/60 text-emerald-300';
                             keyDisplay.className = 'song-key-display text-emerald-400';
                             keyDisplay.textContent = val;
                             card.className = 'bg-[#07090E] border border-emerald-500/45 rounded-xl p-3 space-y-2';
@@ -2798,7 +2802,7 @@
             evaluateAlertsForCurrentUser(remote);
 
             const badge = document.getElementById('sync-badge');
-            if (badge) badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>En vivo`;
+            if (badge) badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>En vivo`;
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
