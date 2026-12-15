@@ -302,9 +302,10 @@
             box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.15);
         }
         .bottom-nav-item-active {
-            background: rgba(255, 255, 255, 0.11);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            color: #FFFFFF;
+            background: rgba(255, 255, 255, 0.13);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #FFFFFF !important;
+            font-weight: 700 !important;
         }
 
         .member-mini-avatar {
@@ -479,6 +480,34 @@
         </div>
     </div>
 
+    <!-- MODAL AGREGAR DÍA DE SERVICIO EXTRA (MODO DIRECTOR: MARTES, MIÉRCOLES, ETC.) -->
+    <div id="add-service-day-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+        <div class="bg-[#10131C] border border-[#3B66DF]/45 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="bg-[#07090E] px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+                <div>
+                    <h3 class="text-base font-extrabold text-white">➕ Agregar Día de Servicio</h3>
+                    <p class="text-[11px] text-[#93C5FD]">Activa cualquier día extra del mes (martes, miércoles, viernes, etc.)</p>
+                </div>
+                <button id="btn-close-add-service-day" type="button" class="w-8 h-8 rounded-lg bg-white/10 text-white cursor-pointer shrink-0">✕</button>
+            </div>
+            <div class="p-5 space-y-4 overflow-y-auto flex-1">
+                <div class="space-y-1.5">
+                    <label for="select-extra-service-day" class="block text-xs font-extrabold uppercase tracking-wider text-[#9CA3AF]">Selecciona el día del mes</label>
+                    <select id="select-extra-service-day" class="w-full bg-[#07090E] border border-white/15 focus:border-[#3B66DF] rounded-xl px-3.5 py-2.5 text-sm font-bold text-white"></select>
+                </div>
+                <div class="space-y-1.5 pt-2 border-t border-white/10">
+                    <span class="block text-[11px] font-extrabold uppercase tracking-wider text-[#93C5FD]">Días extra agregados este mes:</span>
+                    <div id="extra-service-days-list" class="space-y-1.5"></div>
+                </div>
+            </div>
+            <div class="p-4 bg-[#07090E] border-t border-white/10 shrink-0">
+                <button type="button" id="btn-save-extra-service-day" class="w-full bg-[#3B66DF] hover:bg-[#4F7DF3] text-white text-sm font-extrabold py-3.5 rounded-2xl shadow-lg cursor-pointer">
+                    Agregar Día de Servicio
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL AGREGAR DÍA DE ENSAYO (MODO DIRECTOR) -->
     <div id="add-rehearsal-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
         <div class="bg-[#10131C] border border-emerald-500/45 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
@@ -511,9 +540,9 @@
         </div>
     </div>
 
-    <!-- MENÚ PRINCIPAL (CONSERVA SU COLOR OSCURO ORIGINAL, SIN DISPONIBILIDAD NI ALABANZA/ADORACIÓN) -->
+    <!-- MENÚ PRINCIPAL -->
     <div id="main-menu-screen" class="fixed inset-0 z-40 hidden flex-col bg-[#07090E] overflow-y-auto">
-        <div class="max-w-lg mx-auto w-full flex-1 flex flex-col justify-between px-5 pb-6 pt-12 sm:p-6 gap-5">
+        <div class="max-w-lg mx-auto w-full flex-1 flex flex-col justify-between px-5 pb-28 pt-12 sm:p-6 sm:pb-28 gap-5">
             <div class="space-y-4">
                 <div class="flex items-center justify-between pt-2">
                     <div class="flex items-center gap-3">
@@ -565,6 +594,15 @@
                         <span class="block text-xs text-blue-100">Genera el rol del mes y envía una sola notificación al aceptar</span>
                     </div>
                     <span class="text-white font-bold text-lg">›</span>
+                </button>
+
+                <!-- Botón Director: Agregar Día de Servicio Extra (Martes, Miércoles, etc.) -->
+                <button id="btn-add-service-day-menu" type="button" class="admin-only hidden w-full flex items-center justify-between bg-[#10131C] hover:bg-[#161B27] text-white p-4 rounded-2xl border border-[#3B66DF]/45 shadow-lg cursor-pointer">
+                    <div class="text-left">
+                        <span class="block text-sm font-extrabold text-[#93C5FD]">➕ Agregar Día de Servicio</span>
+                        <span class="block text-xs text-[#8E95A5]">Activa días adicionales (martes, miércoles, viernes, etc.)</span>
+                    </div>
+                    <span class="text-[#93C5FD] font-bold text-lg">›</span>
                 </button>
 
                 <!-- Botón Director: Agregar o quitar Día de Ensayo -->
@@ -667,10 +705,10 @@
             </div>
         </div>
 
-        <!-- BARRA DE NAVEGACIÓN INFERIOR FLOTANTE OSCURA -->
-        <nav class="fixed inset-x-0 bottom-0 z-30 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] pt-2 pointer-events-none">
+        <!-- BARRA DE NAVEGACIÓN INFERIOR FLOTANTE OSCURA (SELECCIONA DINÁMICAMENTE LA PESTAÑA ACTIVA) -->
+        <nav class="fixed inset-x-0 bottom-0 z-50 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] pt-2 pointer-events-none">
             <div class="bottom-nav-dock max-w-[430px] mx-auto rounded-[24px] p-1.5 grid grid-cols-4 gap-1 pointer-events-auto">
-                <button type="button" id="nav-tab-calendario" class="bottom-nav-item-active flex flex-col items-center justify-center gap-1 py-2 rounded-[18px] text-[10.5px] font-bold cursor-pointer">
+                <button type="button" id="nav-tab-calendario" class="bottom-nav-item-active flex flex-col items-center justify-center gap-1 py-2 rounded-[18px] text-[10.5px] font-semibold text-slate-400 hover:text-white cursor-pointer">
                     <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="3" y="4" width="18" height="17" rx="3"></rect>
                         <line x1="8" y1="2.5" x2="8" y2="5.5"></line>
@@ -731,8 +769,8 @@
     </div>
 
     <!-- MODAL DISPONIBILIDAD (CUADRO EN BLANCO) -->
-    <div id="availability-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-md p-4">
-        <div class="bg-white border border-slate-200 rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div id="availability-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/65 backdrop-blur-md p-4 pb-24">
+        <div class="bg-white border border-slate-200 rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[84vh]">
             <div class="bg-white px-5 py-4 border-b border-slate-200 flex items-center justify-between">
                 <h3 id="avail-modal-title" class="text-lg font-extrabold text-slate-900">Disponibilidad</h3>
                 <button id="btn-close-avail-modal" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">✕</button>
@@ -824,6 +862,11 @@
                         <span id="view-rehearsal-time-text" class="text-2xl sm:text-3xl font-black text-emerald-200">7:00 PM</span>
                     </div>
                 </div>
+                <div id="view-inactive-only-card" class="hidden bg-white border border-slate-200 rounded-2xl p-7 text-center space-y-2 shadow">
+                    <span class="inline-block bg-slate-200 text-slate-700 text-[11px] font-black px-3 py-1 rounded-full uppercase tracking-widest">Aviso del Día</span>
+                    <div class="text-xl font-black text-slate-900 uppercase tracking-wide">Servicio inactivo</div>
+                    <p class="text-xs font-medium text-slate-500">Este día no tiene servicio activo programado.</p>
+                </div>
                 <div id="view-normal-service-sections" class="space-y-4">
                     <div>
                         <span class="block text-xs font-bold uppercase text-[#9CA3AF] mb-2">Canciones</span>
@@ -856,8 +899,8 @@
     </div>
 
     <!-- MODAL BIBLIOTECA A-Z / REPERTORIOS (CUADRO EN BLANCO) -->
-    <div id="library-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-md p-4">
-        <div class="bg-white border border-slate-200 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+    <div id="library-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/65 backdrop-blur-md p-4 pb-24">
+        <div class="bg-white border border-slate-200 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[84vh]">
             <div class="bg-white px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
                 <h3 id="library-modal-title" class="text-base font-extrabold text-slate-900">Repertorio (A–Z)</h3>
                 <div class="flex items-center gap-1.5">
@@ -937,6 +980,35 @@
         let selectedMusicianForAvail = localStorage.getItem('turno_worship_saved_musician_v1') || '';
         let currentRoomId = localStorage.getItem('turno_worship_room_id') || 'equipo-alabanza';
         let activeLibraryCategoryFilter = 'alabanza', lastSyncedHash = '';
+
+        function setActiveBottomNavTab(tabName) {
+            const tabs = {
+                calendario: document.getElementById('nav-tab-calendario'),
+                repertorio: document.getElementById('nav-tab-repertorio'),
+                disponibilidad: document.getElementById('nav-tab-disponibilidad'),
+                menu: document.getElementById('nav-tab-menu')
+            };
+            Object.entries(tabs).forEach(([key, el]) => {
+                if (!el) return;
+                if (key === tabName) {
+                    el.classList.add('bottom-nav-item-active');
+                    el.classList.remove('text-slate-400');
+                } else {
+                    el.classList.remove('bottom-nav-item-active');
+                    el.classList.add('text-slate-400');
+                }
+            });
+        }
+
+        function closeSecondaryOverlays() {
+            ['main-menu-screen', 'library-modal', 'availability-modal'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.classList.add('hidden');
+                    el.classList.remove('flex');
+                }
+            });
+        }
 
         let acknowledgedAlertIds = (() => {
             try {
@@ -1052,6 +1124,8 @@
             const myName = (selectedMusicianForAvail || '').trim();
             if (!myName) {
                 showToast('Selecciona tu nombre primero en el menú');
+                closeSecondaryOverlays();
+                setActiveBottomNavTab('menu');
                 document.getElementById('main-menu-screen').classList.remove('hidden');
                 document.getElementById('main-menu-screen').classList.add('flex');
                 return;
@@ -1169,10 +1243,13 @@
 
             for (let d = 1; d <= totalDays; d++) {
                 const dowIdx = new Date(state.year, state.month, d).getDay();
-                if (dowIdx !== 0 && dowIdx !== 4) continue;
+                const isThuOrSun = (dowIdx === 0 || dowIdx === 4);
+                const svc = state.days?.[d];
+                const isExtraActive = !!(svc && (svc.active || svc.extraService) && !svc.isRehearsal);
+                if (!isThuOrSun && !isExtraActive) continue;
 
-                const svc = state.days?.[d] || { active: true, D: '', K: '', B: '', EG1: '', EG2: '', AG: '', V: '', S: '', songs: [] };
-                const dowName = dowIdx === 0 ? 'DOMINGO' : 'JUEVES';
+                const dayData = svc || { active: true, D: '', K: '', B: '', EG1: '', EG2: '', AG: '', V: '', S: '', songs: [] };
+                const dowName = DAY_FULL_NAMES[dowIdx];
                 const dayStr = String(d).padStart(2, '0');
                 const key = `${state.year}-${state.month}-${d}`;
                 const yesList = musicians.filter(m => state.availability?.[m]?.[key] === 'yes');
@@ -1189,13 +1266,13 @@
                         <span class="text-[11px] font-bold text-emerald-400 truncate max-w-[55%]">${yesList.length ? '✓ Disponibles: ' + yesList.join(', ') : 'Sin disponibilidad marcada'}</span>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
-                        <div><label class="block text-[10.5px] font-bold text-[#9CA3AF] mb-1">D • Batería</label><select data-role="D" class="roster-role-sel w-full bg-[#10131C] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white">${makeOptions(svc.D || '')}</select></div>
-                        <div><label class="block text-[10.5px] font-bold text-[#9CA3AF] mb-1">K • Piano</label><select data-role="K" class="roster-role-sel w-full bg-[#10131C] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white">${makeOptions(svc.K || '')}</select></div>
-                        <div><label class="block text-[10.5px] font-bold text-[#9CA3AF] mb-1">B • Bajo</label><select data-role="B" class="roster-role-sel w-full bg-[#10131C] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white">${makeOptions(svc.B || '')}</select></div>
-                        <div><label class="block text-[10.5px] font-bold text-[#9CA3AF] mb-1">EG1 • Guit. Eléc. 1</label><select data-role="EG1" class="roster-role-sel w-full bg-[#10131C] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white">${makeOptions(svc.EG1 ?? svc.EG ?? '')}</select></div>
-                        <div><label class="block text-[10.5px] font-bold text-[#9CA3AF] mb-1">EG2 • Guit. Eléc. 2</label><select data-role="EG2" class="roster-role-sel w-full bg-[#10131C] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white">${makeOptions(svc.EG2 || '')}</select></div>
-                        <div><label class="block text-[10.5px] font-bold text-[#9CA3AF] mb-1">AG • Guit. Acústica</label><select data-role="AG" class="roster-role-sel w-full bg-[#10131C] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white">${makeOptions(svc.AG || '')}</select></div>
-                        <div><label class="block text-[10.5px] font-bold text-[#9CA3AF] mb-1">S • Sonido</label><select data-role="S" class="roster-role-sel w-full bg-[#10131C] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white">${makeOptions(svc.S || '')}</select></div>
+                        <div><label class="block text-[10.5px] font-bold text-[#9CA3AF] mb-1">D • Batería</label><select data-role="D" class="roster-role-sel w-full bg-[#10131C] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white">${makeOptions(dayData.D || '')}</select></div>
+                        <div><label class="block text-[10.5px] font-bold text-[#9CA3AF] mb-1">K • Piano</label><select data-role="K" class="roster-role-sel w-full bg-[#10131C] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white">${makeOptions(dayData.K || '')}</select></div>
+                        <div><label class="block text-[10.5px] font-bold text-[#9CA3AF] mb-1">B • Bajo</label><select data-role="B" class="roster-role-sel w-full bg-[#10131C] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white">${makeOptions(dayData.B || '')}</select></div>
+                        <div><label class="block text-[10.5px] font-bold text-[#9CA3AF] mb-1">EG1 • Guit. Eléc. 1</label><select data-role="EG1" class="roster-role-sel w-full bg-[#10131C] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white">${makeOptions(dayData.EG1 ?? dayData.EG ?? '')}</select></div>
+                        <div><label class="block text-[10.5px] font-bold text-[#9CA3AF] mb-1">EG2 • Guit. Eléc. 2</label><select data-role="EG2" class="roster-role-sel w-full bg-[#10131C] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white">${makeOptions(dayData.EG2 || '')}</select></div>
+                        <div><label class="block text-[10.5px] font-bold text-[#9CA3AF] mb-1">AG • Guit. Acústica</label><select data-role="AG" class="roster-role-sel w-full bg-[#10131C] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white">${makeOptions(dayData.AG || '')}</select></div>
+                        <div><label class="block text-[10.5px] font-bold text-[#9CA3AF] mb-1">S • Sonido</label><select data-role="S" class="roster-role-sel w-full bg-[#10131C] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white">${makeOptions(dayData.S || '')}</select></div>
                         <div class="col-span-2 space-y-1.5">
                             <div class="flex items-center justify-between">
                                 <label class="block text-[10.5px] font-bold text-[#9CA3AF]">V • Voces</label>
@@ -1213,7 +1290,7 @@
                     sel.innerHTML = `<option value="">— Voz —</option>` + musicians.map(m => `<option value="${m}" ${m === vVal ? 'selected' : ''}>${m}</option>`).join('');
                     vWrap.appendChild(sel);
                 };
-                const existingVoices = (svc.V || '').split(',').map(v => v.trim()).filter(Boolean);
+                const existingVoices = (dayData.V || '').split(',').map(v => v.trim()).filter(Boolean);
                 (existingVoices.length ? existingVoices : ['', '']).forEach(v => addRosterVoice(v));
                 block.querySelector('.btn-roster-add-voice').onclick = () => addRosterVoice('');
 
@@ -1223,6 +1300,67 @@
             const modal = document.getElementById('create-roster-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+        }
+
+        function openAddExtraServiceDayModal() {
+            const monthName = (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
+            const totalDays = new Date(state.year, state.month + 1, 0).getDate();
+            const sel = document.getElementById('select-extra-service-day');
+            sel.innerHTML = '';
+
+            for (let d = 1; d <= totalDays; d++) {
+                const dowIdx = new Date(state.year, state.month, d).getDay();
+                const dowName = DAY_FULL_NAMES[dowIdx];
+                const dayStr = String(d).padStart(2, '0');
+                const opt = document.createElement('option');
+                opt.value = String(d);
+                opt.textContent = `${dowName} ${dayStr} de ${monthName}`;
+                sel.appendChild(opt);
+            }
+
+            renderExtraServiceDaysList();
+            const modal = document.getElementById('add-service-day-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function renderExtraServiceDaysList() {
+            const box = document.getElementById('extra-service-days-list');
+            if (!box) return;
+            const totalDays = new Date(state.year, state.month + 1, 0).getDate();
+            const items = [];
+            for (let d = 1; d <= totalDays; d++) {
+                const dowIdx = new Date(state.year, state.month, d).getDay();
+                const isThuOrSun = (dowIdx === 0 || dowIdx === 4);
+                const svc = state.days?.[d];
+                if (!isThuOrSun && svc && !svc.isRehearsal && (svc.active || svc.extraService)) {
+                    items.push({ day: d, dow: DAY_FULL_NAMES[dowIdx], active: !!svc.active });
+                }
+            }
+
+            if (!items.length) {
+                box.innerHTML = `<p class="text-xs text-[#9CA3AF] bg-[#07090E] border border-white/[0.06] rounded-xl px-3 py-2.5">Ningún día adicional agregado aún.</p>`;
+                return;
+            }
+
+            box.innerHTML = '';
+            items.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 bg-[#07090E] border border-[#3B66DF]/35 rounded-xl px-3 py-2';
+                row.innerHTML = `
+                    <span class="text-xs font-extrabold text-white">${item.dow} ${String(item.day).padStart(2, '0')} • ${item.active ? 'Activo' : 'Inactivo'}</span>
+                    <button type="button" class="bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-[11px] font-extrabold px-2.5 py-1 rounded-lg cursor-pointer">Quitar</button>
+                `;
+                row.querySelector('button').onclick = async () => {
+                    delete state.days[item.day];
+                    localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
+                    renderExtraServiceDaysList();
+                    renderCalendar();
+                    await CloudRelay.pushDirectorState(currentRoomId, state);
+                    showToast('✓ Día adicional quitado');
+                };
+                box.appendChild(row);
+            });
         }
 
         function openAddRehearsalModal() {
@@ -1342,6 +1480,7 @@
                         modal.classList.add('hidden');
                         modal.classList.remove('flex');
                     }
+                    setActiveBottomNavTab('calendario');
                     btn.textContent = originalText;
                     btn.className = originalClass;
                     btn.style.backgroundColor = '';
@@ -1353,6 +1492,7 @@
                     modal.classList.add('hidden');
                     modal.classList.remove('flex');
                 }
+                setActiveBottomNavTab('calendario');
             }
         }
 
@@ -1472,6 +1612,8 @@
             renderPendingAlertsStack();
 
             if (item.type === 'availability') {
+                closeSecondaryOverlays();
+                setActiveBottomNavTab('disponibilidad');
                 renderAvailabilityModal();
                 const am = document.getElementById('availability-modal');
                 am.classList.remove('hidden');
@@ -1479,10 +1621,10 @@
             } else if (item.type === 'monthly_roster') {
                 openPersonalSummaryModal();
             } else if (item.type === 'pending_key') {
-                if (item.day && (state.days?.[item.day]?.active || state.days?.[item.day]?.isRehearsal)) {
+                if (item.day && state.days?.[item.day]) {
                     openSetlistViewModal(Number(item.day));
                 }
-            } else if (item.day && (state.days?.[item.day]?.active || state.days?.[item.day]?.isRehearsal)) {
+            } else if (item.day && state.days?.[item.day]) {
                 if (isAdminUnlocked) openEditModal(Number(item.day));
                 else openSetlistViewModal(Number(item.day));
             }
@@ -1743,7 +1885,7 @@
             const total = new Date(year, month + 1, 0).getDate(), res = {};
             for (let d = 1; d <= total; d++) {
                 const dow = new Date(year, month, d).getDay();
-                if (dow === 0 || dow === 4) res[d] = { active: true, isRehearsal: false, rehearsalTime: '', D: '', K: '', B: '', EG1: '', EG2: '', AG: '', V: '', S: '', songs: [] };
+                if (dow === 0 || dow === 4) res[d] = { active: true, extraService: false, isRehearsal: false, rehearsalTime: '', D: '', K: '', B: '', EG1: '', EG2: '', AG: '', V: '', S: '', songs: [] };
             }
             return res;
         }
@@ -2048,11 +2190,12 @@
             }, true);
         }
 
-        function getServiceScheduleSubtitle(dowIdx, isRehearsal, rehearsalTime) {
+        function getServiceScheduleSubtitle(dowIdx, isRehearsal, rehearsalTime, isInactive) {
             if (isRehearsal) {
                 const t = (rehearsalTime || '').trim() || '19:00 h';
                 return `${t} • Día de Ensayo`;
             }
+            if (isInactive) return 'Servicio inactivo';
             if (dowIdx === 4) return '19:30 h • Servicio General';
             if (dowIdx === 0) return '10:00 h • Servicio Dominical';
             return 'Servicio Especial';
@@ -2077,10 +2220,12 @@
                 const isThuOrSun = (dowIdx === 0 || dowIdx === 4);
                 const svc = state.days?.[d];
                 const isRehearsal = !!(svc && svc.isRehearsal);
+                const isExtraService = !!(svc && svc.extraService);
                 const isActiveService = !!(svc && svc.active && !isRehearsal);
+                const isInactive = !isRehearsal && !isActiveService && (isThuOrSun || isExtraService);
 
-                if (!isThuOrSun && !isRehearsal && !isActiveService) continue;
-                visibleDays.push({ d, dowIdx, svc, isRehearsal, isActiveService });
+                if (!isThuOrSun && !isRehearsal && !isActiveService && !isExtraService) continue;
+                visibleDays.push({ d, dowIdx, svc, isRehearsal, isActiveService, isInactive });
             }
 
             if (!visibleDays.length) {
@@ -2098,10 +2243,10 @@
             const nextItem = visibleDays[0];
             const nextDayStr = String(nextItem.d).padStart(2, '0');
             const nextDowFull = DAY_FULL_NAMES[nextItem.dowIdx];
-            const nextSubtitle = getServiceScheduleSubtitle(nextItem.dowIdx, nextItem.isRehearsal, nextItem.svc?.rehearsalTime);
+            const nextSubtitle = getServiceScheduleSubtitle(nextItem.dowIdx, nextItem.isRehearsal, nextItem.svc?.rehearsalTime, nextItem.isInactive);
             const nextSongs = Array.isArray(nextItem.svc?.songs) ? nextItem.svc.songs : [];
-            const nextHasNew = nextSongs.some(s => s.isNew);
-            const nextParticipants = collectDayParticipantsMerged(nextItem.svc);
+            const nextHasNew = !nextItem.isInactive && nextSongs.some(s => s.isNew);
+            const nextParticipants = nextItem.isInactive ? [] : collectDayParticipantsMerged(nextItem.svc);
 
             const featuredCard = document.createElement('div');
             featuredCard.setAttribute('role', 'button');
@@ -2113,17 +2258,22 @@
                         <span class="text-sm font-black text-emerald-800 uppercase tracking-wide">🟢 Ensayo General del Equipo</span>
                         <span class="text-xs font-extrabold text-emerald-700">${(nextItem.svc?.rehearsalTime || '7:00 PM')}</span>
                    </div>`
-                : (nextParticipants.length
-                    ? `<div class="row-avatars-scroller">${nextParticipants.map(p => renderFeaturedMemberItem(p)).join('')}</div>`
-                    : `<div class="bg-[#FAF9F5] border border-[#D6D3C9] rounded-2xl px-4 py-4 text-xs font-semibold text-slate-600 flex items-center gap-2">
+                : nextItem.isInactive
+                    ? `<div class="bg-[#FAF9F5] border border-[#D6D3C9] rounded-2xl px-4 py-4 text-xs font-bold text-slate-500 flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-slate-400"></span>
-                            <span>Sin integrantes asignados aún</span>
-                       </div>`);
+                            <span>Servicio inactivo</span>
+                       </div>`
+                    : (nextParticipants.length
+                        ? `<div class="row-avatars-scroller">${nextParticipants.map(p => renderFeaturedMemberItem(p)).join('')}</div>`
+                        : `<div class="bg-[#FAF9F5] border border-[#D6D3C9] rounded-2xl px-4 py-4 text-xs font-semibold text-slate-600 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                                <span>Sin integrantes asignados aún</span>
+                           </div>`);
 
             featuredCard.innerHTML = `
                 <div class="flex items-start justify-between gap-2">
                     <div class="space-y-2">
-                        <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] ${nextItem.isRehearsal ? 'text-emerald-700' : 'text-teal-700'}">
+                        <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] ${nextItem.isRehearsal ? 'text-emerald-700' : nextItem.isInactive ? 'text-slate-500' : 'text-teal-700'}">
                             <span>✦</span>
                             <span>${nextItem.isRehearsal ? 'PRÓXIMO ENSAYO' : 'PRÓXIMO SERVICIO'}</span>
                         </div>
@@ -2131,13 +2281,13 @@
                             <span class="featured-day-box">${nextDayStr}</span>
                             <div class="min-w-0">
                                 <div class="text-[17px] font-black text-[#14171F] tracking-wide leading-tight">${nextDowFull}</div>
-                                <div class="text-[12.5px] font-semibold text-slate-600 mt-0.5">${nextSubtitle}</div>
+                                <div class="text-[12.5px] font-semibold ${nextItem.isInactive ? 'text-slate-500' : 'text-slate-600'} mt-0.5">${nextSubtitle}</div>
                             </div>
                         </div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
                         ${nextHasNew ? '<span class="nueva-badge-pill">NUEVA</span>' : ''}
-                        ${!nextItem.isRehearsal && nextSongs.length ? `<span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#FAF9F5] border border-[#D6D3C9] text-[#14171F] shadow-sm">♪ ${nextSongs.length}</span>` : ''}
+                        ${!nextItem.isRehearsal && !nextItem.isInactive && nextSongs.length ? `<span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#FAF9F5] border border-[#D6D3C9] text-[#14171F] shadow-sm">♪ ${nextSongs.length}</span>` : ''}
                     </div>
                 </div>
 
@@ -2145,7 +2295,7 @@
 
                 <div class="pt-0.5">
                     <span class="featured-details-pill inline-flex items-center gap-1.5 text-[12px] font-extrabold text-[#14171F] px-4 py-2 rounded-full">
-                        <span>${nextItem.isRehearsal ? 'Ver detalles del ensayo' : 'Ver detalles del servicio'}</span>
+                        <span>${nextItem.isRehearsal ? 'Ver detalles del ensayo' : nextItem.isInactive ? 'Servicio inactivo' : 'Ver detalles del servicio'}</span>
                         <span class="text-slate-500">›</span>
                     </span>
                 </div>
@@ -2172,7 +2322,7 @@
             restItems.forEach(item => {
                 const dayStr = String(item.d).padStart(2, '0');
                 const dowFull = DAY_FULL_NAMES[item.dowIdx];
-                const participants = collectDayParticipantsMerged(item.svc);
+                const participants = item.isInactive ? [] : collectDayParticipantsMerged(item.svc);
 
                 const row = document.createElement('div');
                 row.setAttribute('role', 'button');
@@ -2186,6 +2336,13 @@
                         <div class="flex items-center gap-1.5 min-w-0">
                             <span class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
                             <span class="text-[11.5px] font-extrabold text-emerald-800 truncate">Ensayo • ${rTime}</span>
+                        </div>
+                    `;
+                } else if (item.isInactive) {
+                    rightContentHtml = `
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+                            <span class="text-[11.5px] font-bold text-slate-500 truncate">Servicio inactivo</span>
                         </div>
                     `;
                 } else if (participants.length > 0) {
@@ -2211,7 +2368,7 @@
                 row.innerHTML = `
                     <div class="flex items-center gap-2.5 shrink-0">
                         <span class="upcoming-day-box">${dayStr}</span>
-                        <span class="text-[13px] font-black text-[#14171F] tracking-wide">${dowFull}</span>
+                        <span class="text-[13px] font-black ${item.isInactive ? 'text-slate-600' : 'text-[#14171F]'} tracking-wide">${dowFull}</span>
                     </div>
 
                     <div class="flex items-center justify-end gap-2.5 min-w-0 flex-1">
@@ -2322,9 +2479,11 @@
             for (let i = 0; i < firstDow; i++) grid.appendChild(document.createElement('div'));
             for (let d = 1; d <= totalDays; d++) {
                 const dow = new Date(state.year, state.month, d).getDay();
+                const svc = state.days?.[d];
+                const isExtraActive = !!(svc && (svc.active || svc.extraService) && !svc.isRehearsal);
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                if (dow !== 0 && dow !== 4) { btn.disabled = true; btn.className = 'h-11 rounded-xl bg-slate-100 text-slate-400 text-xs font-bold opacity-60'; btn.textContent = String(d); grid.appendChild(btn); continue; }
+                if (dow !== 0 && dow !== 4 && !isExtraActive) { btn.disabled = true; btn.className = 'h-11 rounded-xl bg-slate-100 text-slate-400 text-xs font-bold opacity-60'; btn.textContent = String(d); grid.appendChild(btn); continue; }
                 const key = `${state.year}-${state.month}-${d}`;
                 const st = selectedMusicianForAvail ? state.availability?.[selectedMusicianForAvail]?.[key] : null;
                 btn.className = `h-11 rounded-xl border text-xs font-extrabold flex flex-col items-center justify-center cursor-pointer ${st === 'yes' ? 'bg-emerald-600 border-emerald-500 text-white' : st === 'no' ? 'bg-rose-600 border-rose-500 text-white' : 'bg-white border-slate-300 text-slate-900 shadow-sm'}`;
@@ -2662,14 +2821,16 @@
         }
 
         function openSetlistViewModal(dayNum) {
-            const svc = state.days?.[dayNum]; if (!svc) return;
+            const svc = state.days?.[dayNum] || { active: false, isRehearsal: false, songs: [] };
             document.getElementById('view-day-title').textContent = `${DAY_SHORT_NAMES[new Date(state.year, state.month, dayNum).getDay()]} ${dayNum} de ${MONTH_NAMES[state.month]}`;
 
             const rehOnlyCard = document.getElementById('view-rehearsal-only-card');
+            const inactiveOnlyCard = document.getElementById('view-inactive-only-card');
             const normalSections = document.getElementById('view-normal-service-sections');
 
             if (svc.isRehearsal) {
                 if (rehOnlyCard) rehOnlyCard.classList.remove('hidden');
+                if (inactiveOnlyCard) inactiveOnlyCard.classList.add('hidden');
                 if (normalSections) normalSections.classList.add('hidden');
                 const timeEl = document.getElementById('view-rehearsal-time-text');
                 if (timeEl) timeEl.textContent = (svc.rehearsalTime || '').trim() || 'Por confirmar';
@@ -2679,7 +2840,18 @@
                 return;
             }
 
+            if (!svc.active) {
+                if (rehOnlyCard) rehOnlyCard.classList.add('hidden');
+                if (inactiveOnlyCard) inactiveOnlyCard.classList.remove('hidden');
+                if (normalSections) normalSections.classList.add('hidden');
+                const m = document.getElementById('view-setlist-modal');
+                m.classList.remove('hidden');
+                m.classList.add('flex');
+                return;
+            }
+
             if (rehOnlyCard) rehOnlyCard.classList.add('hidden');
+            if (inactiveOnlyCard) inactiveOnlyCard.classList.add('hidden');
             if (normalSections) normalSections.classList.remove('hidden');
 
             const teamCardsHtml = [];
@@ -3001,24 +3173,29 @@
                 }
             });
 
-            // Navegación inferior fija
+            // Navegación inferior fija con selección activa
             document.getElementById('nav-tab-calendario').onclick = () => {
-                document.getElementById('main-menu-screen').classList.add('hidden');
-                document.getElementById('library-modal').classList.add('hidden');
-                document.getElementById('availability-modal').classList.add('hidden');
+                closeSecondaryOverlays();
+                setActiveBottomNavTab('calendario');
                 const vp = document.getElementById('main-scroll-viewport');
                 if (vp) vp.scrollTop = 0;
             };
             document.getElementById('nav-tab-repertorio').onclick = () => {
+                closeSecondaryOverlays();
+                setActiveBottomNavTab('repertorio');
                 openLibraryCategory('alabanza');
             };
             document.getElementById('nav-tab-disponibilidad').onclick = () => {
+                closeSecondaryOverlays();
+                setActiveBottomNavTab('disponibilidad');
                 renderAvailabilityModal();
                 const am = document.getElementById('availability-modal');
                 am.classList.remove('hidden');
                 am.classList.add('flex');
             };
             document.getElementById('nav-tab-menu').onclick = () => {
+                closeSecondaryOverlays();
+                setActiveBottomNavTab('menu');
                 renderDirectorAvailabilityStatusList();
                 document.getElementById('main-menu-screen').classList.remove('hidden');
                 document.getElementById('main-menu-screen').classList.add('flex');
@@ -3081,6 +3258,38 @@
                 inp.value = ''; syncMusicianSelectors(); await CloudRelay.pushDirectorState(currentRoomId, state); showToast(`✓ ${name} agregado`);
             };
 
+            // Agregar Día de Servicio Extra (Martes, Miércoles, etc.)
+            document.getElementById('btn-add-service-day-menu').onclick = () => {
+                openAddExtraServiceDayModal();
+            };
+            document.getElementById('btn-close-add-service-day').onclick = () => {
+                document.getElementById('add-service-day-modal').classList.add('hidden');
+            };
+            document.getElementById('btn-save-extra-service-day').onclick = async e => {
+                const saveBtn = e.currentTarget;
+                const dayNum = Number(document.getElementById('select-extra-service-day').value);
+                if (!dayNum) return;
+
+                const prevDay = state.days?.[dayNum] || { D: '', K: '', B: '', EG1: '', EG2: '', AG: '', V: '', S: '', songs: [] };
+                state.days[dayNum] = {
+                    ...prevDay,
+                    active: true,
+                    extraService: true,
+                    isRehearsal: false,
+                    rehearsalTime: ''
+                };
+                localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
+
+                const dow = DAY_FULL_NAMES[new Date(state.year, state.month, dayNum).getDay()];
+                renderCalendar();
+                confirmGreenAndReturnHome(saveBtn, 'add-service-day-modal');
+                document.getElementById('main-menu-screen').classList.add('hidden');
+                setActiveBottomNavTab('calendario');
+
+                const savedOk = await CloudRelay.pushDirectorState(currentRoomId, state);
+                if (savedOk) showToast(`✓ Servicio agregado para ${dow} ${dayNum}`);
+            };
+
             document.getElementById('btn-add-rehearsal-menu').onclick = () => {
                 openAddRehearsalModal();
             };
@@ -3134,6 +3343,7 @@
                 renderCalendar();
                 confirmGreenAndReturnHome(saveBtn, 'add-rehearsal-modal');
                 document.getElementById('main-menu-screen').classList.add('hidden');
+                setActiveBottomNavTab('calendario');
 
                 const savedOk = await CloudRelay.pushDirectorState(currentRoomId, state);
                 if (savedOk) showToast(`✓ Ensayo agregado para el ${dow} ${dayNum}`);
@@ -3199,6 +3409,8 @@
 
                 renderCalendar();
                 confirmGreenAndReturnHome(acceptBtn, 'create-roster-modal');
+                document.getElementById('main-menu-screen').classList.add('hidden');
+                setActiveBottomNavTab('calendario');
 
                 const savedOk = await CloudRelay.pushDirectorState(currentRoomId, state);
                 if (savedOk) showToast(`✓ Rol de ${monthName} creado y notificado al equipo`);
@@ -3212,13 +3424,19 @@
                 await sendAvailabilityRequestAlert('');
             };
 
-            document.getElementById('btn-close-avail-modal').onclick = () => document.getElementById('availability-modal').classList.add('hidden');
+            document.getElementById('btn-close-avail-modal').onclick = () => {
+                document.getElementById('availability-modal').classList.add('hidden');
+                setActiveBottomNavTab('calendario');
+            };
             document.getElementById('btn-accept-avail').onclick = e => confirmGreenAndReturnHome(e.currentTarget, 'availability-modal');
             document.getElementById('select-musician-avail').onchange = e => { selectedMusicianForAvail = e.target.value; localStorage.setItem('turno_worship_saved_musician_v1', selectedMusicianForAvail); syncMusicianSelectors(); renderAvailabilityModal(); };
 
             document.getElementById('btn-lib-switch-alabanza').onclick = () => openLibraryCategory('alabanza');
             document.getElementById('btn-lib-switch-adoracion').onclick = () => openLibraryCategory('adoracion');
-            document.getElementById('btn-close-library-modal').onclick = () => document.getElementById('library-modal').classList.add('hidden');
+            document.getElementById('btn-close-library-modal').onclick = () => {
+                document.getElementById('library-modal').classList.add('hidden');
+                setActiveBottomNavTab('calendario');
+            };
             document.getElementById('btn-accept-library').onclick = e => confirmGreenAndReturnHome(e.currentTarget, 'library-modal');
             document.getElementById('input-search-library').oninput = e => renderLibraryList(e.target.value);
 
@@ -3286,10 +3504,14 @@
                 const isRehearsalChecked = document.getElementById('input-rehearsal').checked;
                 const rehearsalTimeVal = (document.getElementById('input-rehearsal-time').value || '').trim() || '7:00 PM';
                 const isActiveChecked = document.getElementById('input-active').checked;
-                const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, editingDaySaved).getDay()];
+                const dowIdx = new Date(state.year, state.month, editingDaySaved).getDay();
+                const dow = DAY_SHORT_NAMES[dowIdx];
+                const isThuOrSun = (dowIdx === 0 || dowIdx === 4);
+                const prevDay = state.days?.[editingDaySaved] || {};
 
                 const dayData = {
                     active: isActiveChecked,
+                    extraService: !isThuOrSun ? true : !!prevDay.extraService,
                     isRehearsal: isRehearsalChecked,
                     rehearsalTime: isRehearsalChecked ? rehearsalTimeVal : '',
                     D: document.getElementById('input-D').value, K: document.getElementById('input-K').value,
