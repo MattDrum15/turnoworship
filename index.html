@@ -512,7 +512,7 @@
         </div>
     </div>
 
-    <!-- MENÚ PRINCIPAL -->
+    <!-- MENÚ PRINCIPAL (CONSERVA SU COLOR OSCURO ORIGINAL, SIN DISPONIBILIDAD NI ALABANZA/ADORACIÓN) -->
     <div id="main-menu-screen" class="fixed inset-0 z-40 hidden flex-col bg-[#07090E] overflow-y-auto">
         <div class="max-w-lg mx-auto w-full flex-1 flex flex-col justify-between px-5 pb-6 pt-12 sm:p-6 gap-5">
             <div class="space-y-4">
@@ -559,15 +559,6 @@
                     </div>
                 </div>
 
-                <!-- Disponibilidad -->
-                <button id="btn-availability" type="button" class="w-full flex items-center justify-between bg-[#10131C] hover:bg-[#161B27] text-white p-4 rounded-2xl border border-[#3B66DF]/40 shadow cursor-pointer">
-                    <div class="text-left">
-                        <span class="block text-sm font-extrabold text-white">Marcar Disponibilidad</span>
-                        <span class="block text-xs text-[#8E95A5]">Elige los jueves y domingos que puedes tocar</span>
-                    </div>
-                    <span class="text-[#93C5FD] font-bold text-lg">›</span>
-                </button>
-
                 <!-- Botón Director: Crear rol -->
                 <button id="btn-create-month-roster" type="button" class="admin-only hidden w-full flex items-center justify-between bg-gradient-to-r from-[#3B66DF] to-[#2563EB] hover:from-[#4F7DF3] hover:to-[#3B66DF] text-white p-4 rounded-2xl border border-[#93C5FD]/45 shadow-lg cursor-pointer">
                     <div class="text-left">
@@ -612,14 +603,6 @@
 
             <div class="pt-1 pb-2 shrink-0 space-y-3">
                 <div class="grid grid-cols-2 gap-2.5">
-                    <button id="btn-library-alabanza" type="button" class="flex items-center justify-between bg-[#10131C] text-xs font-bold p-3.5 rounded-2xl border border-amber-500/30 cursor-pointer">
-                        <span class="text-white font-extrabold">🔥 Alabanza</span>
-                        <span id="count-alabanza-badge" class="bg-amber-500/20 text-amber-300 text-[11px] font-black px-2 py-0.5 rounded-full">0</span>
-                    </button>
-                    <button id="btn-library-adoracion" type="button" class="flex items-center justify-between bg-[#10131C] text-xs font-bold p-3.5 rounded-2xl border border-sky-500/30 cursor-pointer">
-                        <span class="text-white font-extrabold">Adoración</span>
-                        <span id="count-adoracion-badge" class="bg-sky-500/20 text-sky-300 text-[11px] font-black px-2 py-0.5 rounded-full">0</span>
-                    </button>
                     <button id="btn-share-team" type="button" class="flex items-center justify-center gap-2 bg-[#10131C] text-[#D1D5DB] text-xs font-bold p-3.5 rounded-2xl border border-white/[0.08] cursor-pointer">👥 Equipo / Sala</button>
                     <button id="btn-admin-mode" type="button" class="flex items-center justify-center gap-2 bg-[#10131C] text-[#E5E7EB] text-xs font-bold p-3.5 rounded-2xl border border-white/[0.08] cursor-pointer">
                         <span id="admin-lock-icon">🔒</span><span id="admin-mode-label">Modo Director</span>
@@ -748,20 +731,20 @@
         </div>
     </div>
 
-    <!-- MODAL DISPONIBILIDAD -->
-    <div id="availability-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
-        <div class="bg-[#10131C] border border-white/15 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div class="bg-[#07090E] px-5 py-4 border-b border-white/10 flex items-center justify-between">
-                <h3 id="avail-modal-title" class="text-lg font-extrabold text-white">Disponibilidad</h3>
-                <button id="btn-close-avail-modal" class="w-8 h-8 rounded-lg bg-white/10 text-white cursor-pointer">✕</button>
+    <!-- MODAL DISPONIBILIDAD (CUADRO EN BLANCO) -->
+    <div id="availability-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-md p-4">
+        <div class="bg-white border border-slate-200 rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="bg-white px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 id="avail-modal-title" class="text-lg font-extrabold text-slate-900">Disponibilidad</h3>
+                <button id="btn-close-avail-modal" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">✕</button>
             </div>
-            <div class="p-5 space-y-4 overflow-y-auto flex-1">
-                <select id="select-musician-avail" class="w-full bg-[#07090E] border border-white/15 rounded-xl px-3 py-2.5 text-sm font-bold text-white"></select>
-                <div class="grid grid-cols-7 gap-2 text-center text-xs font-extrabold text-[#9CA3AF]">
+            <div class="p-5 space-y-4 overflow-y-auto flex-1 bg-white">
+                <select id="select-musician-avail" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-900 focus:outline-none"></select>
+                <div class="grid grid-cols-7 gap-2 text-center text-xs font-extrabold text-slate-500">
                     <div>DOM</div><div>LUN</div><div>MAR</div><div>MIÉ</div><div>JUE</div><div>VIE</div><div>SÁB</div>
                 </div>
                 <div id="avail-calendar-grid" class="grid grid-cols-7 gap-2"></div>
-                <button type="button" id="btn-accept-avail" class="w-full bg-[#3B66DF] text-white text-base font-extrabold py-3.5 rounded-2xl cursor-pointer">Aceptar</button>
+                <button type="button" id="btn-accept-avail" class="w-full bg-[#3B66DF] text-white text-base font-extrabold py-3.5 rounded-2xl shadow cursor-pointer">Aceptar</button>
             </div>
         </div>
     </div>
@@ -826,7 +809,7 @@
         </div>
     </div>
 
-    <!-- MODAL VISTA DE SERVICIO / ENSAYO -->
+    <!-- MODAL VISTA DE SERVICIO / ENSAYO (2 COLORES: VERDE INSTRUMENTOS, ROJO CANTANTES + RECTÁNGULOS ESTRECHOS) -->
     <div id="view-setlist-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
         <div class="bg-[#10131C] border border-white/15 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
             <div class="bg-[#07090E] px-5 py-4 border-b border-white/10 flex items-center justify-between">
@@ -842,14 +825,14 @@
                         <span id="view-rehearsal-time-text" class="text-2xl sm:text-3xl font-black text-emerald-200">7:00 PM</span>
                     </div>
                 </div>
-                <div id="view-normal-service-sections" class="space-y-5">
+                <div id="view-normal-service-sections" class="space-y-4">
                     <div>
                         <span class="block text-xs font-bold uppercase text-[#9CA3AF] mb-2">Canciones</span>
                         <div id="view-songs-list" class="space-y-2"></div>
                     </div>
                     <div>
                         <span class="block text-xs font-bold uppercase text-[#9CA3AF] mb-2">Equipo del Día</span>
-                        <div id="view-team-list" class="space-y-2.5"></div>
+                        <div id="view-team-list" class="space-y-1.5"></div>
                     </div>
                 </div>
             </div>
@@ -873,23 +856,23 @@
         </div>
     </div>
 
-    <!-- MODAL BIBLIOTECA A-Z -->
-    <div id="library-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
-        <div class="bg-[#10131C] border border-white/15 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
-            <div class="bg-[#07090E] px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2">
-                <h3 id="library-modal-title" class="text-base font-extrabold text-white">Repertorio (A–Z)</h3>
+    <!-- MODAL BIBLIOTECA A-Z / REPERTORIOS (CUADRO EN BLANCO) -->
+    <div id="library-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-md p-4">
+        <div class="bg-white border border-slate-200 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="bg-white px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
+                <h3 id="library-modal-title" class="text-base font-extrabold text-slate-900">Repertorio (A–Z)</h3>
                 <div class="flex items-center gap-1.5">
-                    <button type="button" id="btn-lib-switch-alabanza" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 cursor-pointer">🔥 Alabanza</button>
-                    <button type="button" id="btn-lib-switch-adoracion" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer">Adoración</button>
-                    <button id="btn-close-library-modal" type="button" class="w-8 h-8 rounded-lg bg-white/10 text-white cursor-pointer ml-1">✕</button>
+                    <button type="button" id="btn-lib-switch-alabanza" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-300 cursor-pointer">🔥 Alabanza</button>
+                    <button type="button" id="btn-lib-switch-adoracion" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 border border-sky-300 cursor-pointer">Adoración</button>
+                    <button id="btn-close-library-modal" type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer ml-1">✕</button>
                 </div>
             </div>
-            <div class="p-4 border-b border-white/10">
-                <input type="text" id="input-search-library" placeholder="Buscar canción..." class="w-full bg-[#07090E] border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white">
+            <div class="p-4 border-b border-slate-200 bg-white">
+                <input type="text" id="input-search-library" placeholder="Buscar canción..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none">
             </div>
-            <div id="library-list-container" class="p-4 space-y-2.5 overflow-y-auto flex-1"></div>
-            <div class="p-4 border-t border-white/10">
-                <button type="button" id="btn-accept-library" class="w-full bg-[#3B66DF] text-white text-sm font-extrabold py-3 rounded-xl cursor-pointer">Aceptar</button>
+            <div id="library-list-container" class="p-4 space-y-2.5 overflow-y-auto flex-1 bg-white"></div>
+            <div class="p-4 border-t border-slate-200 bg-white">
+                <button type="button" id="btn-accept-library" class="w-full bg-[#3B66DF] text-white text-sm font-extrabold py-3 rounded-xl shadow cursor-pointer">Aceptar</button>
             </div>
         </div>
     </div>
@@ -1852,12 +1835,12 @@
         function getMediaPlatformInfo(url) {
             const u = (url || '').toLowerCase();
             if (u.includes('spotify.com')) {
-                return { label: 'Spotify', icon: '🎧', badgeClass: 'bg-emerald-500/20 border-emerald-400/45 text-emerald-300' };
+                return { label: 'Spotify', icon: '🎧', badgeClass: 'bg-emerald-100 border-emerald-300 text-emerald-800' };
             }
             if (u.includes('youtube.com') || u.includes('youtu.be')) {
-                return { label: 'YouTube', icon: '▶', badgeClass: 'bg-red-500/20 border-red-400/45 text-red-300' };
+                return { label: 'YouTube', icon: '▶', badgeClass: 'bg-red-100 border-red-300 text-red-700' };
             }
-            return { label: 'Escuchar', icon: '🔗', badgeClass: 'bg-[#3B66DF]/20 border-[#3B66DF]/45 text-[#93C5FD]' };
+            return { label: 'Escuchar', icon: '🔗', badgeClass: 'bg-blue-100 border-blue-300 text-blue-800' };
         }
 
         function getAllSongsWithHistory() {
@@ -2342,10 +2325,10 @@
                 const dow = new Date(state.year, state.month, d).getDay();
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                if (dow !== 0 && dow !== 4) { btn.disabled = true; btn.className = 'h-11 rounded-xl bg-white/[0.02] text-[#4B5563] text-xs font-bold opacity-45'; btn.textContent = String(d); grid.appendChild(btn); continue; }
+                if (dow !== 0 && dow !== 4) { btn.disabled = true; btn.className = 'h-11 rounded-xl bg-slate-100 text-slate-400 text-xs font-bold opacity-60'; btn.textContent = String(d); grid.appendChild(btn); continue; }
                 const key = `${state.year}-${state.month}-${d}`;
                 const st = selectedMusicianForAvail ? state.availability?.[selectedMusicianForAvail]?.[key] : null;
-                btn.className = `h-11 rounded-xl border text-xs font-extrabold flex flex-col items-center justify-center cursor-pointer ${st === 'yes' ? 'bg-emerald-600 border-emerald-400 text-white' : st === 'no' ? 'bg-rose-600 border-rose-400 text-white' : 'bg-[#07090E] border-white/15 text-white'}`;
+                btn.className = `h-11 rounded-xl border text-xs font-extrabold flex flex-col items-center justify-center cursor-pointer ${st === 'yes' ? 'bg-emerald-600 border-emerald-500 text-white' : st === 'no' ? 'bg-rose-600 border-rose-500 text-white' : 'bg-white border-slate-300 text-slate-900 shadow-sm'}`;
                 btn.innerHTML = `<span>${d}</span>${st === 'yes' ? '<span class="text-[10px]">✓</span>' : st === 'no' ? '<span class="text-[10px]">✕</span>' : ''}`;
                 btn.onclick = async () => {
                     if (!selectedMusicianForAvail) return showToast('Selecciona tu nombre primero');
@@ -2655,24 +2638,26 @@
             ta.remove();
         }
 
-        function renderLargeColoredTeamRow(roleCode, roleLabel, memberName) {
+        // SOLO 2 COLORES EN DETALLE DEL DÍA: VERDE (#10B981) PARA INSTRUMENTOS Y ROJO (#EF4444) PARA CANTANTES, CON RECTÁNGULOS MÁS ESTRECHOS
+        function renderTwoColorTeamRow(roleCode, roleLabel, memberName) {
             const cleanName = (memberName || '').trim();
             if (!cleanName) return '';
-            const colorHex = ROLE_COLORS[roleCode] || '#3B66DF';
+            const isSinger = (roleCode === 'V' || roleCode === 'CANTANTE');
+            const colorHex = isSinger ? '#EF4444' : '#10B981';
             const photo = getMemberPhotoUrl(cleanName);
             const initials = cleanName.slice(0, 2).toUpperCase();
 
             const avatarHtml = photo
-                ? `<img src="${photo}" alt="${cleanName}" class="w-16 h-16 rounded-2xl object-cover shrink-0 border-2" style="border-color:${colorHex};">`
-                : `<div class="w-16 h-16 rounded-2xl flex items-center justify-center text-xl font-black text-white shrink-0 border-2" style="background-color:${colorHex}33;border-color:${colorHex};">${initials}</div>`;
+                ? `<img src="${photo}" alt="${cleanName}" class="w-11 h-11 rounded-xl object-cover shrink-0 border" style="border-color:${colorHex};">`
+                : `<div class="w-11 h-11 rounded-xl flex items-center justify-center text-sm font-black text-white shrink-0 border" style="background-color:${colorHex}33;border-color:${colorHex};">${initials}</div>`;
 
             return `
-                <div class="flex items-center justify-between gap-3 bg-[#07090E] rounded-2xl p-3 border" style="border-color:${colorHex}66;background:linear-gradient(90deg, ${colorHex}22 0%, rgba(7,9,14,0.95) 68%);">
-                    <div class="flex items-center gap-3.5 min-w-0">
+                <div class="flex items-center justify-between gap-2.5 bg-[#07090E] rounded-xl px-2.5 py-2 border" style="border-color:${colorHex}66;background:linear-gradient(90deg, ${colorHex}24 0%, rgba(7,9,14,0.96) 72%);">
+                    <div class="flex items-center gap-2.5 min-w-0">
                         ${avatarHtml}
-                        <span class="text-lg font-black text-white truncate">${cleanName}</span>
+                        <span class="text-sm font-extrabold text-white truncate">${cleanName}</span>
                     </div>
-                    <span class="text-xs font-black uppercase tracking-wider px-3.5 py-1.5 rounded-full text-white shrink-0 shadow" style="background-color:${colorHex};">${roleLabel}</span>
+                    <span class="text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full text-white shrink-0 shadow-sm" style="background-color:${colorHex};">${roleLabel}</span>
                 </div>
             `;
         }
@@ -2709,16 +2694,16 @@
             ];
             singleRoles.forEach(([rk, rLabel, val]) => {
                 if ((val || '').trim()) {
-                    teamCardsHtml.push(renderLargeColoredTeamRow(rk, rLabel, val));
+                    teamCardsHtml.push(renderTwoColorTeamRow(rk, rLabel, val));
                 }
             });
+            if ((svc.S || '').trim()) {
+                teamCardsHtml.push(renderTwoColorTeamRow('S', 'Sonido', svc.S));
+            }
             const voices = (svc.V || '').split(',').map(v => v.trim()).filter(Boolean);
             voices.forEach(vName => {
-                teamCardsHtml.push(renderLargeColoredTeamRow('V', 'Voces', vName));
+                teamCardsHtml.push(renderTwoColorTeamRow('V', 'Voces', vName));
             });
-            if ((svc.S || '').trim()) {
-                teamCardsHtml.push(renderLargeColoredTeamRow('S', 'Sonido', svc.S));
-            }
 
             document.getElementById('view-team-list').innerHTML = teamCardsHtml.join('') || '<p class="text-xs text-[#9CA3AF]">Sin asignar.</p>';
             const songsList = document.getElementById('view-songs-list');
@@ -2804,8 +2789,10 @@
 
         function updateLibraryCounts() {
             const allSongs = getAllSongsWithHistory();
-            document.getElementById('count-alabanza-badge').textContent = String(allSongs.filter(e => (e.category||'alabanza')==='alabanza').length);
-            document.getElementById('count-adoracion-badge').textContent = String(allSongs.filter(e => e.category==='adoracion').length);
+            const alBadge = document.getElementById('count-alabanza-badge');
+            const adBadge = document.getElementById('count-adoracion-badge');
+            if (alBadge) alBadge.textContent = String(allSongs.filter(e => (e.category||'alabanza')==='alabanza').length);
+            if (adBadge) adBadge.textContent = String(allSongs.filter(e => e.category==='adoracion').length);
         }
 
         function renderLibraryList(q = '') {
@@ -2822,16 +2809,16 @@
                         linkBtn = `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 border ${info.badgeClass} text-[10.5px] font-extrabold px-2.5 py-1 rounded-lg shrink-0">${info.icon} ${info.label}</a>`;
                     }
                     return `
-                        <div class="bg-[#07090E] border border-white/10 rounded-xl p-3 flex items-center justify-between gap-2">
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2">
                             <div class="min-w-0 flex-1 space-y-1">
-                                <div class="font-extrabold text-sm text-white truncate">${s.title}</div>
-                                <div class="text-[11px] text-[#93C5FD]">${formatSongHistoryText(s)}</div>
+                                <div class="font-extrabold text-sm text-slate-900 truncate">${s.title}</div>
+                                <div class="text-[11px] font-semibold text-blue-700">${formatSongHistoryText(s)}</div>
                             </div>
                             ${linkBtn}
                         </div>
                     `;
                 }).join('')
-                : '<p class="text-xs text-[#9CA3AF] text-center py-6">Sin canciones guardadas.</p>';
+                : '<p class="text-xs text-slate-500 text-center py-6">Sin canciones guardadas.</p>';
         }
 
         function evaluateAlertsForCurrentUser(remote) {
@@ -3226,13 +3213,10 @@
                 await sendAvailabilityRequestAlert('');
             };
 
-            document.getElementById('btn-availability').onclick = () => { renderAvailabilityModal(); const am = document.getElementById('availability-modal'); am.classList.remove('hidden'); am.classList.add('flex'); };
             document.getElementById('btn-close-avail-modal').onclick = () => document.getElementById('availability-modal').classList.add('hidden');
             document.getElementById('btn-accept-avail').onclick = e => confirmGreenAndReturnHome(e.currentTarget, 'availability-modal');
             document.getElementById('select-musician-avail').onchange = e => { selectedMusicianForAvail = e.target.value; localStorage.setItem('turno_worship_saved_musician_v1', selectedMusicianForAvail); syncMusicianSelectors(); renderAvailabilityModal(); };
 
-            document.getElementById('btn-library-alabanza').onclick = () => openLibraryCategory('alabanza');
-            document.getElementById('btn-library-adoracion').onclick = () => openLibraryCategory('adoracion');
             document.getElementById('btn-lib-switch-alabanza').onclick = () => openLibraryCategory('alabanza');
             document.getElementById('btn-lib-switch-adoracion').onclick = () => openLibraryCategory('adoracion');
             document.getElementById('btn-close-library-modal').onclick = () => document.getElementById('library-modal').classList.add('hidden');
