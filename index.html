@@ -342,20 +342,19 @@
             letter-spacing: 0.03em;
             border: 1.5px solid #D6D3C9;
         }
-        .summary-yellow-glass {
-            background: linear-gradient(165deg, rgba(250, 204, 21, 0.24) 0%, rgba(217, 119, 6, 0.20) 55%, rgba(28, 25, 16, 0.88) 100%);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1.5px solid rgba(253, 224, 71, 0.48);
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 36px rgba(250, 204, 21, 0.18), inset 0 1px 0 rgba(254, 240, 138, 0.35);
+        /* Pestaña de Resumen Personal en Blanco */
+        .summary-white-panel {
+            background: #FFFFFF;
+            border: 1.5px solid #E2E8F0;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
         }
-        .summary-yellow-header {
-            background: rgba(250, 204, 21, 0.16);
-            border-bottom: 1px solid rgba(253, 224, 71, 0.3);
+        .summary-white-header {
+            background: #FFFFFF;
+            border-bottom: 1px solid #E2E8F0;
         }
-        .summary-yellow-card {
-            background: rgba(254, 240, 138, 0.10);
-            border: 1px solid rgba(253, 224, 71, 0.26);
+        .summary-white-card {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
         }
         .nueva-badge-pill {
             background: linear-gradient(90deg, #0284C7 0%, #4F46E5 50%, #DB2777 100%);
@@ -432,29 +431,29 @@
         </div>
     </div>
 
-    <!-- PESTAÑA DE RESUMEN PERSONAL DEL MES -->
-    <div id="personal-summary-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
-        <div class="summary-yellow-glass rounded-3xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
-            <div class="summary-yellow-header px-5 py-4 flex items-center justify-between gap-3 shrink-0">
+    <!-- PESTAÑA DE RESUMEN PERSONAL DEL MES (EN BLANCO) -->
+    <div id="personal-summary-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-md p-4">
+        <div class="summary-white-panel rounded-3xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="summary-white-header px-5 py-4 flex items-center justify-between gap-3 shrink-0">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="relative w-14 h-14 rounded-full p-[2.5px] bg-gradient-to-tr from-yellow-300 via-amber-400 to-orange-400 shrink-0 shadow-lg">
-                        <div class="w-full h-full rounded-full bg-[#1B180E] flex items-center justify-center overflow-hidden">
+                    <div class="relative w-14 h-14 rounded-full p-[2px] bg-slate-200 border border-slate-300 shrink-0 shadow-sm">
+                        <div class="w-full h-full rounded-full bg-slate-100 flex items-center justify-center overflow-hidden">
                             <img id="summary-avatar-img" src="" alt="Foto" class="w-full h-full object-cover hidden">
-                            <span id="summary-avatar-initials" class="text-base font-black text-amber-200">TW</span>
+                            <span id="summary-avatar-initials" class="text-base font-black text-slate-800">TW</span>
                         </div>
                     </div>
                     <div class="min-w-0">
-                        <h3 id="summary-user-name" class="text-base font-extrabold text-white truncate">Mi Resumen</h3>
-                        <p id="summary-month-subtitle" class="text-xs font-extrabold text-amber-200 uppercase tracking-wider">DICIEMBRE</p>
+                        <h3 id="summary-user-name" class="text-base font-extrabold text-slate-900 truncate">Mi Resumen</h3>
+                        <p id="summary-month-subtitle" class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">DICIEMBRE</p>
                     </div>
                 </div>
-                <button id="btn-close-summary-modal" type="button" class="w-9 h-9 rounded-xl bg-amber-300/20 hover:bg-amber-300/30 border border-amber-200/35 text-amber-100 font-bold cursor-pointer shrink-0">✕</button>
+                <button id="btn-close-summary-modal" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 font-bold cursor-pointer shrink-0">✕</button>
             </div>
 
-            <div id="personal-summary-body" class="p-5 overflow-y-auto flex-1"></div>
+            <div id="personal-summary-body" class="p-5 overflow-y-auto flex-1 bg-white"></div>
 
-            <div class="p-4 bg-amber-500/15 border-t border-amber-200/25 shrink-0">
-                <button type="button" id="btn-accept-summary" class="w-full bg-amber-400 hover:bg-amber-300 text-[#1A160B] text-sm font-black py-3.5 rounded-2xl shadow-lg cursor-pointer">Aceptar</button>
+            <div class="p-4 bg-white border-t border-slate-200 shrink-0">
+                <button type="button" id="btn-accept-summary" class="w-full bg-[#3B66DF] hover:bg-[#4F7DF3] text-white text-sm font-black py-3.5 rounded-2xl shadow cursor-pointer">Aceptar</button>
             </div>
         </div>
     </div>
@@ -632,7 +631,7 @@
         <div id="main-scroll-viewport" class="flex-1 w-full">
             <div class="w-full max-w-[460px] mx-auto px-4 pt-3 pb-32 flex flex-col gap-5">
 
-                <!-- ENCABEZADO OSCURO: AVATAR IZQUIERDA + PÍLDORA MES CENTRADA (SIN ÍCONO SUPERIOR DERECHO) -->
+                <!-- ENCABEZADO OSCURO: AVATAR IZQUIERDA + PÍLDORA MES CENTRADA -->
                 <header class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pt-1">
                     <div class="flex items-center justify-start">
                         <button type="button" id="btn-header-avatar" title="Ver mi resumen del mes" class="relative w-[52px] h-[52px] rounded-full bg-[#1C2331] border border-white/15 shadow-[0_8px_22px_rgba(0,0,0,0.55)] cursor-pointer shrink-0">
@@ -809,7 +808,7 @@
         </div>
     </div>
 
-    <!-- MODAL VISTA DE SERVICIO / ENSAYO (2 COLORES: VERDE INSTRUMENTOS, ROJO CANTANTES + RECTÁNGULOS ESTRECHOS) -->
+    <!-- MODAL VISTA DE SERVICIO / ENSAYO (CUADROS BLANCOS + ETIQUETA VERDE INSTRUMENTOS / ROJA VOCES) -->
     <div id="view-setlist-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
         <div class="bg-[#10131C] border border-white/15 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
             <div class="bg-[#07090E] px-5 py-4 border-b border-white/10 flex items-center justify-between">
@@ -1114,30 +1113,30 @@
             const body = document.getElementById('personal-summary-body');
             body.innerHTML = `
                 <div class="grid grid-cols-2 gap-3">
-                    <div class="summary-yellow-card rounded-2xl p-3.5 space-y-2.5">
-                        <div class="text-xs font-black uppercase tracking-wider text-amber-200 border-b border-amber-200/20 pb-2">
+                    <div class="summary-white-card rounded-2xl p-3.5 space-y-2.5">
+                        <div class="text-xs font-black uppercase tracking-wider text-slate-800 border-b border-slate-200 pb-2">
                             días que participarás
                         </div>
                         <div class="space-y-2">
                             ${participateDays.length ? participateDays.map(item => `
-                                <button type="button" data-open-day="${item.day}" class="btn-summary-open-day w-full text-left bg-black/35 hover:bg-black/50 border border-amber-200/25 rounded-xl px-3 py-2 cursor-pointer">
-                                    <div class="text-xs font-black text-white">${item.dow} ${String(item.day).padStart(2, '0')}</div>
-                                    <div class="text-[11px] font-bold text-amber-200 leading-snug mt-0.5">${item.detail}</div>
+                                <button type="button" data-open-day="${item.day}" class="btn-summary-open-day w-full text-left bg-white hover:bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 shadow-sm cursor-pointer">
+                                    <div class="text-xs font-black text-slate-900">${item.dow} ${String(item.day).padStart(2, '0')}</div>
+                                    <div class="text-[11px] font-bold text-emerald-700 leading-snug mt-0.5">${item.detail}</div>
                                 </button>
-                            `).join('') : '<p class="text-xs text-amber-100/75 py-2">Sin días asignados</p>'}
+                            `).join('') : '<p class="text-xs text-slate-500 py-2">Sin días asignados</p>'}
                         </div>
                     </div>
 
-                    <div class="summary-yellow-card rounded-2xl p-3.5 space-y-2.5">
-                        <div class="text-xs font-black uppercase tracking-wider text-amber-200 border-b border-amber-200/20 pb-2">
+                    <div class="summary-white-card rounded-2xl p-3.5 space-y-2.5">
+                        <div class="text-xs font-black uppercase tracking-wider text-slate-800 border-b border-slate-200 pb-2">
                             días que descansarás
                         </div>
                         <div class="space-y-2">
                             ${restDays.length ? restDays.map(item => `
-                                <button type="button" data-open-day="${item.day}" class="btn-summary-open-day w-full text-left bg-black/25 hover:bg-black/40 border border-amber-200/15 rounded-xl px-3 py-2 cursor-pointer">
-                                    <div class="text-xs font-extrabold text-amber-100">${item.dow} ${String(item.day).padStart(2, '0')}</div>
+                                <button type="button" data-open-day="${item.day}" class="btn-summary-open-day w-full text-left bg-white hover:bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 shadow-sm cursor-pointer">
+                                    <div class="text-xs font-extrabold text-slate-700">${item.dow} ${String(item.day).padStart(2, '0')}</div>
                                 </button>
-                            `).join('') : '<p class="text-xs text-amber-100/75 py-2">Sin días de descanso</p>'}
+                            `).join('') : '<p class="text-xs text-slate-500 py-2">Sin días de descanso</p>'}
                         </div>
                     </div>
                 </div>
@@ -2638,26 +2637,26 @@
             ta.remove();
         }
 
-        // SOLO 2 COLORES EN DETALLE DEL DÍA: VERDE (#10B981) PARA INSTRUMENTOS Y ROJO (#EF4444) PARA CANTANTES, CON RECTÁNGULOS MÁS ESTRECHOS
+        // CUADROS BLANCOS DONDE VAN LOS NOMBRES Y FOTOS, ETIQUETA VERDE PARA INSTRUMENTOS Y ETIQUETA ROJA PARA VOCES
         function renderTwoColorTeamRow(roleCode, roleLabel, memberName) {
             const cleanName = (memberName || '').trim();
             if (!cleanName) return '';
             const isSinger = (roleCode === 'V' || roleCode === 'CANTANTE');
-            const colorHex = isSinger ? '#EF4444' : '#10B981';
+            const badgeColorHex = isSinger ? '#EF4444' : '#10B981';
             const photo = getMemberPhotoUrl(cleanName);
             const initials = cleanName.slice(0, 2).toUpperCase();
 
             const avatarHtml = photo
-                ? `<img src="${photo}" alt="${cleanName}" class="w-11 h-11 rounded-xl object-cover shrink-0 border" style="border-color:${colorHex};">`
-                : `<div class="w-11 h-11 rounded-xl flex items-center justify-center text-sm font-black text-white shrink-0 border" style="background-color:${colorHex}33;border-color:${colorHex};">${initials}</div>`;
+                ? `<img src="${photo}" alt="${cleanName}" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-slate-300">`
+                : `<div class="w-11 h-11 rounded-xl flex items-center justify-center text-sm font-black text-slate-800 bg-slate-100 shrink-0 border border-slate-300">${initials}</div>`;
 
             return `
-                <div class="flex items-center justify-between gap-2.5 bg-[#07090E] rounded-xl px-2.5 py-2 border" style="border-color:${colorHex}66;background:linear-gradient(90deg, ${colorHex}24 0%, rgba(7,9,14,0.96) 72%);">
+                <div class="flex items-center justify-between gap-2.5 bg-white rounded-xl px-2.5 py-2 border border-slate-200 shadow-sm">
                     <div class="flex items-center gap-2.5 min-w-0">
                         ${avatarHtml}
-                        <span class="text-sm font-extrabold text-white truncate">${cleanName}</span>
+                        <span class="text-sm font-extrabold text-slate-900 truncate">${cleanName}</span>
                     </div>
-                    <span class="text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full text-white shrink-0 shadow-sm" style="background-color:${colorHex};">${roleLabel}</span>
+                    <span class="text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full text-white shrink-0 shadow-sm" style="background-color:${badgeColorHex};">${roleLabel}</span>
                 </div>
             `;
         }
