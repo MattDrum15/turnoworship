@@ -9,36 +9,48 @@
     <meta name="apple-mobile-web-app-title" content="Turno Worship">
     <meta name="theme-color" content="#0A0D14">
     <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
-    <link id="dynamic-apple-icon" rel="apple-touch-icon" sizes="180x180" href="./app-icon.jpg">
-    <link id="dynamic-favicon" rel="icon" type="image/jpeg" href="./app-icon.jpg">
+    <link id="dynamic-apple-icon" rel="apple-touch-icon" sizes="180x180" href="./Gemini_Generated_Image_20e73c9f67289eb6.jpeg">
+    <link id="dynamic-favicon" rel="icon" type="image/jpeg" href="./Gemini_Generated_Image_20e73c9f67289eb6.jpeg">
     <script>
         const SPLASH_VIDEO_SRC = './splash.mp4';
-        const APP_ICON_SRC = './app-icon.jpg';
+        const APP_ICON_SRC = './Gemini_Generated_Image_20e73c9f67289eb6.jpeg';
+        const FALLBACK_ICON_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23D6D6D6'/%3E%3Crect x='59' y='118' width='394' height='54' rx='27' fill='%234B3B4D'/%3E%3Crect x='129' y='104' width='98' height='82' rx='18' fill='%23F6524C'/%3E%3Crect x='59' y='229' width='394' height='54' rx='27' fill='%234B3B4D'/%3E%3Crect x='217' y='215' width='98' height='82' rx='18' fill='%23F9C140'/%3E%3Crect x='59' y='340' width='394' height='54' rx='27' fill='%234B3B4D'/%3E%3Crect x='171' y='326' width='98' height='82' rx='18' fill='%235AD44E'/%3E%3C/svg%3E";
 
         (function applyCustomAppIcon() {
             try {
                 const appleLink = document.getElementById('dynamic-apple-icon');
                 const favLink = document.getElementById('dynamic-favicon');
-                if (appleLink) appleLink.href = APP_ICON_SRC;
-                if (favLink) {
-                    favLink.type = 'image/jpeg';
-                    favLink.href = APP_ICON_SRC;
-                }
-                const manifestObj = {
-                    name: 'Turno Worship',
-                    short_name: 'Turno Worship',
-                    start_url: window.location.href.split('#')[0],
-                    display: 'standalone',
-                    background_color: '#0A0D14',
-                    theme_color: '#0A0D14',
-                    icons: [
-                        { src: APP_ICON_SRC, sizes: '192x192', type: 'image/jpeg' },
-                        { src: APP_ICON_SRC, sizes: '512x512', type: 'image/jpeg' }
-                    ]
+                const testImg = new Image();
+                testImg.onload = function () {
+                    if (appleLink) appleLink.href = APP_ICON_SRC;
+                    if (favLink) {
+                        favLink.type = 'image/jpeg';
+                        favLink.href = APP_ICON_SRC;
+                    }
+                    const manifestObj = {
+                        name: 'Turno Worship',
+                        short_name: 'Turno Worship',
+                        start_url: window.location.href.split('#')[0],
+                        display: 'standalone',
+                        background_color: '#0A0D14',
+                        theme_color: '#0A0D14',
+                        icons: [
+                            { src: APP_ICON_SRC, sizes: '192x192', type: 'image/jpeg' },
+                            { src: APP_ICON_SRC, sizes: '512x512', type: 'image/jpeg' }
+                        ]
+                    };
+                    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                    const manifestEl = document.getElementById('dynamic-manifest');
+                    if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
                 };
-                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-                const manifestEl = document.getElementById('dynamic-manifest');
-                if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
+                testImg.onerror = function () {
+                    if (appleLink) appleLink.href = FALLBACK_ICON_SVG;
+                    if (favLink) {
+                        favLink.type = 'image/svg+xml';
+                        favLink.href = FALLBACK_ICON_SVG;
+                    }
+                };
+                testImg.src = APP_ICON_SRC;
             } catch (e) {}
         })();
     </script>
@@ -73,7 +85,7 @@
             box-sizing: border-box;
         }
 
-        /* Splash screen de video (excepción a la regla global de sin transición) */
+        /* Splash screen de video */
         #app-splash-screen {
             position: fixed;
             inset: 0;
@@ -564,7 +576,7 @@
                 <div class="flex items-center justify-between pt-2">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-xl bg-[#10131C] border border-white/15 overflow-hidden flex items-center justify-center shadow-lg shrink-0">
-                            <img src="./app-icon.jpg" alt="Turno Worship" class="w-full h-full object-cover">
+                            <img src="./Gemini_Generated_Image_20e73c9f67289eb6.jpeg" onerror="this.onerror=null;this.src=FALLBACK_ICON_SVG;" alt="Turno Worship" class="w-full h-full object-cover">
                         </div>
                         <div>
                             <div class="flex items-center gap-2">
@@ -709,7 +721,7 @@
         <div id="main-scroll-viewport" class="flex-1 w-full">
             <div class="w-full max-w-[460px] mx-auto px-4 pt-3 pb-32 flex flex-col gap-5">
 
-                <!-- ENCABEZADO: AVATAR IZQUIERDA + PÍLDORA MES CENTRADA -->
+                <!-- ENCABEZADO: AVATAR IZQUIERDA + PÍLDORA MES CENTRADA (SIN FLECHITA NI ACCIÓN) -->
                 <header class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pt-1">
                     <div class="flex items-center justify-start">
                         <button type="button" id="btn-header-avatar" title="Ver mi resumen del mes" class="relative w-[52px] h-[52px] rounded-full bg-[#1C2331] border border-white/15 shadow-[0_8px_22px_rgba(0,0,0,0.55)] cursor-pointer shrink-0">
@@ -947,6 +959,7 @@
                 <button id="btn-close-library-modal" type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer shrink-0">✕</button>
             </div>
 
+            <!-- Formulario exclusivo del Director para agregar canciones a "Nuevas" -->
             <div id="new-songs-director-form" class="hidden admin-only p-4 border-b border-slate-200 bg-slate-50 space-y-2.5">
                 <span class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700">Agregar canción nueva para el equipo (Director)</span>
                 <div class="flex gap-2">
@@ -1060,7 +1073,6 @@
             video.addEventListener('error', dismissSplash, { once: true });
             if (skipBtn) skipBtn.addEventListener('click', dismissSplash, { once: true });
 
-            // Respaldo de seguridad si el navegador bloquea autoplay o tarda en cargar
             const fallbackTimer = setTimeout(dismissSplash, 12000);
             video.addEventListener('ended', () => clearTimeout(fallbackTimer), { once: true });
 
