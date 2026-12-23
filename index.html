@@ -12,8 +12,10 @@
     <link id="dynamic-apple-icon" rel="apple-touch-icon" sizes="180x180" href="/turnoworship/Gemini_Generated_Image_20e73c9f67289eb6.jpeg?v=5">
     <link id="dynamic-favicon" rel="icon" type="image/jpeg" href="/turnoworship/Gemini_Generated_Image_20e73c9f67289eb6.jpeg?v=5">
     <script>
+        const SPLASH_VIDEO_SRC = '/turnoworship/splash.mp4?v=1';
+        const APP_ICON_SRC = '/turnoworship/Gemini_Generated_Image_20e73c9f67289eb6.jpeg?v=5';
+
         (function applyCustomAppIcon() {
-            const iconUrl = '/turnoworship/Gemini_Generated_Image_20e73c9f67289eb6.jpeg?v=5';
             try {
                 const appleLink = document.getElementById('dynamic-apple-icon');
                 const favLink = document.getElementById('dynamic-favicon');
@@ -44,7 +46,7 @@
 
                 const probe = new Image();
                 probe.onload = function () {
-                    setIcons(iconUrl, 'image/jpeg');
+                    setIcons(APP_ICON_SRC, 'image/jpeg');
                 };
                 probe.onerror = function () {
                     const fallbackCanvas = document.createElement('canvas');
@@ -55,7 +57,7 @@
                     ctx.fillRect(0, 0, 512, 512);
                     setIcons(fallbackCanvas.toDataURL('image/png'), 'image/png');
                 };
-                probe.src = iconUrl;
+                probe.src = APP_ICON_SRC;
             } catch (e) {}
         })();
     </script>
@@ -89,6 +91,45 @@
             padding-bottom: 0px;
             box-sizing: border-box;
         }
+
+        /* Splash screen de video al abrir */
+        #app-splash-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #080B10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 1;
+            transition: opacity 0.4s ease !important;
+        }
+        #app-splash-screen.splash-fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+        #app-splash-video {
+            width: 100%;
+            height: 100%;
+            max-width: 480px;
+            object-fit: cover;
+        }
+        #btn-skip-splash {
+            position: fixed;
+            top: calc(env(safe-area-inset-top, 0px) + 18px);
+            right: 18px;
+            z-index: 10000;
+            background: rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #F8FAFC;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 7px 13px;
+            border-radius: 9999px;
+            cursor: pointer;
+        }
+
         #main-scroll-viewport {
             overflow-y: auto;
             overflow-x: hidden;
@@ -357,7 +398,7 @@
             letter-spacing: 0.04em;
         }
 
-        button, .day-card-interactive, .animate-ping, .animate-pulse, [class*="transition"] {
+        button:not(#btn-skip-splash), .day-card-interactive, .animate-ping, .animate-pulse, [class*="transition"]:not(#app-splash-screen) {
             animation: none !important;
             transition: none !important;
         }
@@ -372,6 +413,12 @@
     </style>
 </head>
 <body class="flex flex-col">
+
+    <!-- PANTALLA DE PRESENTACIÓN (SPLASH VIDEO) -->
+    <div id="app-splash-screen" aria-label="Presentación de Turno Worship">
+        <video id="app-splash-video" src="/turnoworship/splash.mp4?v=1" autoplay muted playsinline preload="auto"></video>
+        <button type="button" id="btn-skip-splash">Saltar ›</button>
+    </div>
 
     <!-- GUÍA DE BIENVENIDA PRIMERA VEZ -->
     <div id="first-time-welcome-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#07090E]/95 backdrop-blur-lg p-5 overflow-y-auto">
@@ -1008,6 +1055,38 @@
         let activeAvailScope = 'current';
         let activeRosterScope = 'current';
 
+        /* Control del Splash Screen con Video */
+        (function initSplashScreen() {
+            const splash = document.getElementById('app-splash-screen');
+            const video = document.getElementById('app-splash-video');
+            const skipBtn = document.getElementById('btn-skip-splash');
+            if (!splash || !video) return;
+
+            let dismissed = false;
+            const dismissSplash = () => {
+                if (dismissed) return;
+                dismissed = true;
+                splash.classList.add('splash-fade-out');
+                setTimeout(() => {
+                    splash.remove();
+                    if (typeof renderPendingAlertsStack === 'function') renderPendingAlertsStack();
+                }, 420);
+            };
+
+            video.src = SPLASH_VIDEO_SRC;
+            video.addEventListener('ended', dismissSplash, { once: true });
+            video.addEventListener('error', dismissSplash, { once: true });
+            if (skipBtn) skipBtn.addEventListener('click', dismissSplash, { once: true });
+
+            const fallbackTimer = setTimeout(dismissSplash, 12000);
+            video.addEventListener('ended', () => clearTimeout(fallbackTimer), { once: true });
+
+            const playPromise = video.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(() => dismissSplash());
+            }
+        })();
+
         function setActiveBottomNavTab(tabName) {
             const tabs = {
                 calendario: document.getElementById('nav-tab-calendario'),
@@ -1599,10 +1678,12 @@
             const countPill = document.getElementById('center-alerts-count-pill');
             if (!overlay || !stack) return;
 
+            const splashEl = document.getElementById('app-splash-screen');
             const welcomeEl = document.getElementById('first-time-welcome-modal');
+            const isSplashOpen = !!splashEl;
             const isWelcomeOpen = welcomeEl && !welcomeEl.classList.contains('hidden');
 
-            if (!pendingAlertsQueue.length || isWelcomeOpen) {
+            if (!pendingAlertsQueue.length || isSplashOpen || isWelcomeOpen) {
                 overlay.classList.add('hidden');
                 overlay.classList.remove('flex');
                 if (!pendingAlertsQueue.length) stack.innerHTML = '';
