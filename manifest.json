@@ -10,9 +10,9 @@
   "theme_color": "#112545",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23112545'/%3E%3Ccircle cx='256' cy='256' r='186' fill='none' stroke='%23EAE9E4' stroke-width='22'/%3E%3Ccircle cx='256' cy='256' r='160' fill='none' stroke='%23EAE9E4' stroke-width='10'/%3E%3Ccircle cx='256' cy='256' r='54' fill='%23EAE9E4'/%3E%3Ctext x='256' y='262' fill='%23EF2B2D' font-family='Georgia, cursive' font-style='italic' font-weight='700' font-size='64' text-anchor='middle'%3ETurno%3C/text%3E%3C/svg%3E",
+      "src": "/turnoworship/Gemini_Generated_Image_20e73c9f67289eb6_2.jpeg",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/jpeg",
       "purpose": "any maskable"
     }
   ]
