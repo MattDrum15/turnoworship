@@ -1009,6 +1009,15 @@
         let activeAvailScope = 'current';
         let activeRosterScope = 'current';
 
+        function getDisplayedCalendarMonthInfo() {
+            const realNow = new Date();
+            if (realNow.getDate() >= 20) {
+                const next = new Date(realNow.getFullYear(), realNow.getMonth() + 1, 1);
+                return { year: next.getFullYear(), month: next.getMonth(), isPreview: true };
+            }
+            return { year: state.year, month: state.month, isPreview: false };
+        }
+
         function setActiveBottomNavTab(tabName) {
             const tabs = {
                 calendario: document.getElementById('nav-tab-calendario'),
@@ -2054,7 +2063,10 @@
 
             localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
             const titleEl = document.getElementById('poster-title');
-            if (titleEl) titleEl.textContent = state.customTitle;
+            if (titleEl) {
+                const disp = getDisplayedCalendarMonthInfo();
+                titleEl.textContent = disp.isPreview ? MONTH_NAMES[disp.month] : state.customTitle;
+            }
 
             syncMusicianSelectors();
             renderCalendar();
@@ -2330,15 +2342,27 @@
             featuredContainer.innerHTML = '';
             upcomingList.innerHTML = '';
 
-            const totalDays = new Date(state.year, state.month + 1, 0).getDate();
+            const disp = getDisplayedCalendarMonthInfo();
+            const dispYear = disp.year;
+            const dispMonth = disp.month;
+            const titleEl = document.getElementById('poster-title');
+            if (titleEl) {
+                titleEl.textContent = disp.isPreview ? MONTH_NAMES[dispMonth] : (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
+            }
+
+            const sourceDays = disp.isPreview
+                ? ((state.nextMonthData && state.nextMonthData.year === dispYear && state.nextMonthData.month === dispMonth && state.nextMonthData.days) || buildRotationForMonth(dispYear, dispMonth))
+                : (state.days || {});
+
+            const totalDays = new Date(dispYear, dispMonth + 1, 0).getDate();
             const visibleDays = [];
 
             for (let d = 1; d <= totalDays; d++) {
-                if (isCalendarDayInPast(state.year, state.month, d)) continue;
+                if (!disp.isPreview && isCalendarDayInPast(dispYear, dispMonth, d)) continue;
 
-                const dowIdx = new Date(state.year, state.month, d).getDay();
+                const dowIdx = new Date(dispYear, dispMonth, d).getDay();
                 const isThuOrSun = (dowIdx === 0 || dowIdx === 4);
-                const svc = state.days?.[d];
+                const svc = sourceDays?.[d];
                 const isRehearsal = !!(svc && svc.isRehearsal);
                 const isExtraService = !!(svc && svc.extraService);
                 const isActiveService = !!(svc && svc.active && !isRehearsal);
@@ -2421,6 +2445,10 @@
             attachHorizontalCarouselBehavior(featuredCard.querySelector('.row-avatars-scroller'));
             featuredCard.onclick = () => {
                 playSingleToneBeep();
+                if (disp.isPreview) {
+                    if (isAdminUnlocked) openCreateMonthRosterModal('next');
+                    return;
+                }
                 if (isAdminUnlocked) openEditModal(nextItem.d);
                 else openSetlistViewModal(nextItem.d);
             };
@@ -2472,6 +2500,10 @@
 
                 row.onclick = () => {
                     playSingleToneBeep();
+                    if (disp.isPreview) {
+                        if (isAdminUnlocked) openCreateMonthRosterModal('next');
+                        return;
+                    }
                     if (isAdminUnlocked) openEditModal(item.d);
                     else openSetlistViewModal(item.d);
                 };
@@ -3050,7 +3082,8 @@
                 state = { ...buildCleanProductionState(), musicians: existingMusicians, profilePhotos: existingPhotos, adminPin: remote.adminPin || '1234' };
                 pendingAlertsQueue = []; acknowledgedAlertIds = new Set(); saveAlertsPersistence();
                 localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
-                document.getElementById('poster-title').textContent = state.customTitle;
+                const disp = getDisplayedCalendarMonthInfo();
+                document.getElementById('poster-title').textContent = disp.isPreview ? MONTH_NAMES[disp.month] : state.customTitle;
                 syncMusicianSelectors(); updateLibraryCounts(); renderCalendar();
                 await CloudRelay.pushDirectorState(currentRoomId, state);
                 return;
@@ -3069,7 +3102,8 @@
                     nextMonthData: null, nextMonthPrepOpenDay: 0
                 };
                 localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
-                document.getElementById('poster-title').textContent = state.customTitle;
+                const disp = getDisplayedCalendarMonthInfo();
+                document.getElementById('poster-title').textContent = disp.isPreview ? MONTH_NAMES[disp.month] : state.customTitle;
                 syncMusicianSelectors(); updateLibraryCounts(); renderCalendar(); renderNextMonthPrepPanel();
                 await CloudRelay.pushDirectorState(currentRoomId, state);
                 return;
@@ -3085,7 +3119,8 @@
             lastSyncedHash = h;
             state = { ...state, ...remote };
             localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
-            document.getElementById('poster-title').textContent = (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
+            const disp = getDisplayedCalendarMonthInfo();
+            document.getElementById('poster-title').textContent = disp.isPreview ? MONTH_NAMES[disp.month] : (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
             syncMusicianSelectors(); updateLibraryCounts(); renderCalendar(); renderNextMonthPrepPanel();
             evaluateAlertsForCurrentUser(remote);
 
@@ -3133,7 +3168,8 @@
 
             await ensureAutoMonthRollover(false);
 
-            document.getElementById('poster-title').textContent = (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
+            const disp = getDisplayedCalendarMonthInfo();
+            document.getElementById('poster-title').textContent = disp.isPreview ? MONTH_NAMES[disp.month] : (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
 
             syncMusicianSelectors();
             updateLibraryCounts();
