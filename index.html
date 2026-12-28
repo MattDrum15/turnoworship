@@ -60,11 +60,32 @@
             } catch (e) {}
         })();
     </script>
-    <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
-    <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
-    <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
-    <link href="[https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap](https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap)" rel="stylesheet">
+    <script id="tailwind-cdn-script" src="https://cdn.tailwindcss.com"></script>
+    <script>
+        (function ensureTailwindFallback() {
+            window.addEventListener('load', function () {
+                if (typeof window.tailwind === 'undefined') {
+                    var retry = document.createElement('script');
+                    retry.src = 'https://cdn.tailwindcss.com';
+                    document.head.appendChild(retry);
+                }
+            });
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
+        /* Respaldo crítico de layout si Tailwind tarda o falla */
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .fixed { position: fixed; }
+        .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+        .z-40 { z-index: 40; }
+        .z-50 { z-index: 50; }
+        .items-center { align-items: center; }
+        .justify-center { justify-content: center; }
+
         html, body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: #080B10;
@@ -1903,7 +1924,7 @@
         }
 
         const CloudRelay = (() => {
-            const URL_BASE = '[https://turnoworship-default-rtdb.firebaseio.com](https://turnoworship-default-rtdb.firebaseio.com)';
+            const URL_BASE = 'https://turnoworship-default-rtdb.firebaseio.com';
             const cleanRoom = r => (r || 'equipo-alabanza').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
             const cleanKey = s => (s || '').trim().replace(/[.#$\[\]\/]/g, '_');
             const baseUrl = r => `${URL_BASE}/rooms/${cleanRoom(r)}`;
