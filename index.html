@@ -2445,12 +2445,12 @@
             attachHorizontalCarouselBehavior(featuredCard.querySelector('.row-avatars-scroller'));
             featuredCard.onclick = () => {
                 playSingleToneBeep();
-                if (disp.isPreview) {
-                    if (isAdminUnlocked) openCreateMonthRosterModal('next');
-                    return;
+                if (isAdminUnlocked) {
+                    if (disp.isPreview) openCreateMonthRosterModal('next');
+                    else openEditModal(nextItem.d);
+                } else {
+                    openSetlistViewModal(nextItem.d, disp.isPreview);
                 }
-                if (isAdminUnlocked) openEditModal(nextItem.d);
-                else openSetlistViewModal(nextItem.d);
             };
             featuredContainer.appendChild(featuredCard);
 
@@ -2500,12 +2500,12 @@
 
                 row.onclick = () => {
                     playSingleToneBeep();
-                    if (disp.isPreview) {
-                        if (isAdminUnlocked) openCreateMonthRosterModal('next');
-                        return;
+                    if (isAdminUnlocked) {
+                        if (disp.isPreview) openCreateMonthRosterModal('next');
+                        else openEditModal(item.d);
+                    } else {
+                        openSetlistViewModal(item.d, disp.isPreview);
                     }
-                    if (isAdminUnlocked) openEditModal(item.d);
-                    else openSetlistViewModal(item.d);
                 };
 
                 upcomingList.appendChild(row);
@@ -2880,9 +2880,16 @@
             `;
         }
 
-        function openSetlistViewModal(dayNum) {
-            const svc = state.days?.[dayNum] || { active: false, isRehearsal: false, songs: [] };
-            document.getElementById('view-day-title').textContent = `${DAY_SHORT_NAMES[new Date(state.year, state.month, dayNum).getDay()]} ${dayNum} de ${MONTH_NAMES[state.month]}`;
+        function openSetlistViewModal(dayNum, isPreview = false) {
+            const disp = getDisplayedCalendarMonthInfo();
+            const usePreview = isPreview || (disp.isPreview && !state.days?.[dayNum]);
+            const targetYear = usePreview ? disp.year : state.year;
+            const targetMonth = usePreview ? disp.month : state.month;
+            const sourceDays = usePreview
+                ? ((state.nextMonthData && state.nextMonthData.year === disp.year && state.nextMonthData.month === disp.month && state.nextMonthData.days) || buildRotationForMonth(disp.year, disp.month))
+                : (state.days || {});
+            const svc = sourceDays?.[dayNum] || { active: false, isRehearsal: false, songs: [] };
+            document.getElementById('view-day-title').textContent = `${DAY_SHORT_NAMES[new Date(targetYear, targetMonth, dayNum).getDay()]} ${dayNum} de ${MONTH_NAMES[targetMonth]}`;
 
             const rehOnlyCard = document.getElementById('view-rehearsal-only-card');
             const inactiveOnlyCard = document.getElementById('view-inactive-only-card');
@@ -3469,3 +3476,4 @@
     </script>
 </body>
 </html>
+```[cite: 3]
