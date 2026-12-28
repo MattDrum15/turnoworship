@@ -780,13 +780,20 @@
     <!-- MODAL DISPONIBILIDAD -->
     <div id="availability-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/65 backdrop-blur-md p-4 pb-24">
         <div class="bg-white border border-slate-200 rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[84vh]">
-            <div class="bg-white px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-                <h3 id="avail-modal-title" class="text-lg font-extrabold text-slate-900">Disponibilidad</h3>
-                <button id="btn-close-avail-modal" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">✕</button>
+            <div class="bg-white px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <button type="button" id="btn-avail-prev-month" title="Mes anterior" class="hidden w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black cursor-pointer shrink-0">‹</button>
+                    <h3 id="avail-modal-title" class="text-lg font-extrabold text-slate-900 truncate">Disponibilidad</h3>
+                    <button type="button" id="btn-avail-next-month" title="Mes siguiente" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black cursor-pointer shrink-0">›</button>
+                </div>
+                <button id="btn-close-avail-modal" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer shrink-0">✕</button>
             </div>
             <div class="p-5 space-y-4 overflow-y-auto flex-1 bg-white">
                 <select id="select-musician-avail" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-900 focus:outline-none"></select>
-                <div id="avail-calendar-grid" class="space-y-5"></div>
+                <div class="grid grid-cols-7 gap-2 text-center text-xs font-extrabold text-slate-500">
+                    <div>DOM</div><div>LUN</div><div>MAR</div><div>MIÉ</div><div>JUE</div><div>VIE</div><div>SÁB</div>
+                </div>
+                <div id="avail-calendar-grid" class="grid grid-cols-7 gap-2"></div>
                 <button type="button" id="btn-accept-avail" class="w-full bg-[#3B66DF] text-white text-base font-extrabold py-3.5 rounded-2xl shadow cursor-pointer">Aceptar</button>
             </div>
         </div>
@@ -2582,40 +2589,35 @@
             wm.classList.add('flex');
         }
 
-        function buildAvailabilityMonthSection(targetYear, targetMonth, daysMap) {
-            const section = document.createElement('div');
-            section.className = 'space-y-2.5';
+        function renderAvailabilityModal(scope = activeAvailScope) {
+            activeAvailScope = scope === 'next' ? 'next' : 'current';
+            const nextInfo = getNextMonthInfo();
+            const isNext = activeAvailScope === 'next';
+            const targetYear = isNext ? nextInfo.year : state.year;
+            const targetMonth = isNext ? nextInfo.month : state.month;
+            const targetDaysMap = isNext
+                ? ((state.nextMonthData && state.nextMonthData.year === nextInfo.year && state.nextMonthData.month === nextInfo.month && state.nextMonthData.days) || {})
+                : (state.days || {});
 
-            const heading = document.createElement('div');
-            heading.className = 'text-xs font-black uppercase tracking-wider text-slate-700 px-0.5';
-            heading.textContent = `${MONTH_NAMES[targetMonth]} ${targetYear}`;
-            section.appendChild(heading);
+            const prevBtn = document.getElementById('btn-avail-prev-month');
+            const nextBtn = document.getElementById('btn-avail-next-month');
+            if (prevBtn) prevBtn.classList.toggle('hidden', !isNext);
+            if (nextBtn) nextBtn.classList.toggle('hidden', isNext);
 
-            const dowRow = document.createElement('div');
-            dowRow.className = 'grid grid-cols-7 gap-2 text-center text-xs font-extrabold text-slate-500';
-            dowRow.innerHTML = '<div>DOM</div><div>LUN</div><div>MAR</div><div>MIÉ</div><div>JUE</div><div>VIE</div><div>SÁB</div>';
-            section.appendChild(dowRow);
-
-            const grid = document.createElement('div');
-            grid.className = 'grid grid-cols-7 gap-2';
-
+            const grid = document.getElementById('avail-calendar-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            document.getElementById('avail-modal-title').textContent = `Disponibilidad — ${MONTH_NAMES[targetMonth]} ${targetYear}`;
             const totalDays = new Date(targetYear, targetMonth + 1, 0).getDate();
             const firstDow = new Date(targetYear, targetMonth, 1).getDay();
             for (let i = 0; i < firstDow; i++) grid.appendChild(document.createElement('div'));
-
             for (let d = 1; d <= totalDays; d++) {
                 const dow = new Date(targetYear, targetMonth, d).getDay();
-                const svc = daysMap?.[d];
+                const svc = targetDaysMap[d];
                 const isExtraActive = !!(svc && (svc.active || svc.extraService) && !svc.isRehearsal);
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                if (dow !== 0 && dow !== 4 && !isExtraActive) {
-                    btn.disabled = true;
-                    btn.className = 'h-11 rounded-xl bg-slate-100 text-slate-400 text-xs font-bold opacity-60';
-                    btn.textContent = String(d);
-                    grid.appendChild(btn);
-                    continue;
-                }
+                if (dow !== 0 && dow !== 4 && !isExtraActive) { btn.disabled = true; btn.className = 'h-11 rounded-xl bg-slate-100 text-slate-400 text-xs font-bold opacity-60'; btn.textContent = String(d); grid.appendChild(btn); continue; }
                 const key = `${targetYear}-${targetMonth}-${d}`;
                 const st = selectedMusicianForAvail ? state.availability?.[selectedMusicianForAvail]?.[key] : null;
                 btn.className = `h-11 rounded-xl border text-xs font-extrabold flex flex-col items-center justify-center cursor-pointer ${st === 'yes' ? 'bg-emerald-600 border-emerald-500 text-white' : st === 'no' ? 'bg-rose-600 border-rose-500 text-white' : 'bg-white border-slate-300 text-slate-900 shadow-sm'}`;
@@ -2633,24 +2635,6 @@
                 };
                 grid.appendChild(btn);
             }
-
-            section.appendChild(grid);
-            return section;
-        }
-
-        function renderAvailabilityModal(scope = activeAvailScope) {
-            activeAvailScope = scope === 'next' ? 'next' : 'current';
-            const nextInfo = getNextMonthInfo();
-            const container = document.getElementById('avail-calendar-grid');
-            if (!container) return;
-            container.innerHTML = '';
-
-            document.getElementById('avail-modal-title').textContent = `Disponibilidad — ${MONTH_NAMES[state.month]} ${state.year} / ${nextInfo.name} ${nextInfo.year}`;
-
-            const nextDaysMap = (state.nextMonthData && state.nextMonthData.year === nextInfo.year && state.nextMonthData.month === nextInfo.month && state.nextMonthData.days) || {};
-
-            container.appendChild(buildAvailabilityMonthSection(state.year, state.month, state.days || {}));
-            container.appendChild(buildAvailabilityMonthSection(nextInfo.year, nextInfo.month, nextDaysMap));
         }
 
         function toggleRehearsalTimeVisibility() {
@@ -3384,6 +3368,8 @@
             document.getElementById('btn-copy-month-whatsapp').onclick = () => copyFullMonthRosterToWhatsApp();
             document.getElementById('btn-request-group-avail').onclick = async () => await sendAvailabilityRequestAlert('');
 
+            document.getElementById('btn-avail-next-month').onclick = () => renderAvailabilityModal('next');
+            document.getElementById('btn-avail-prev-month').onclick = () => renderAvailabilityModal('current');
             document.getElementById('btn-close-avail-modal').onclick = () => { document.getElementById('availability-modal').classList.add('hidden'); setActiveBottomNavTab('calendario'); };
             document.getElementById('btn-accept-avail').onclick = e => confirmGreenAndReturnHome(e.currentTarget, 'availability-modal');
             document.getElementById('select-musician-avail').onchange = e => { selectedMusicianForAvail = e.target.value; localStorage.setItem('turno_worship_saved_musician_v1', selectedMusicianForAvail); syncMusicianSelectors(); renderAvailabilityModal(activeAvailScope); };
