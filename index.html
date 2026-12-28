@@ -60,10 +60,10 @@
             } catch (e) {}
         })();
     </script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
+    <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
+    <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
+    <link href="[https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap](https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap)" rel="stylesheet">
     <style>
         html, body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -505,13 +505,13 @@
             <div class="bg-[#07090E] px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
                 <div>
                     <h3 class="text-base font-extrabold text-white">🟢 Agregar Día de Ensayo</h3>
-                    <p class="text-[11px] text-emerald-300">Solo los días que agregues aquí aparecerán como ensayo en la página principal</p>
+                    <p class="text-[11px] text-emerald-300">Agrega o quita ensayos del mes actual o del mes siguiente</p>
                 </div>
                 <button id="btn-close-add-rehearsal" type="button" class="w-8 h-8 rounded-lg bg-white/10 text-white cursor-pointer shrink-0">✕</button>
             </div>
             <div class="p-5 space-y-4 overflow-y-auto flex-1">
                 <div class="space-y-1.5">
-                    <label for="select-rehearsal-day" class="block text-xs font-extrabold uppercase tracking-wider text-[#9CA3AF]">Selecciona el día del mes</label>
+                    <label for="select-rehearsal-day" class="block text-xs font-extrabold uppercase tracking-wider text-[#9CA3AF]">Selecciona el día (actual o siguiente mes)</label>
                     <select id="select-rehearsal-day" class="w-full bg-[#07090E] border border-white/15 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white"></select>
                 </div>
                 <div class="space-y-1.5">
@@ -519,7 +519,7 @@
                     <input type="text" id="input-quick-rehearsal-time" value="7:00 PM" placeholder="Ej. 7:00 PM" class="w-full bg-[#07090E] border border-white/15 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white">
                 </div>
                 <div id="active-rehearsals-list-wrapper" class="space-y-1.5 pt-2 border-t border-white/10">
-                    <span class="block text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">Ensayos agregados este mes:</span>
+                    <span class="block text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">Ensayos agregados:</span>
                     <div id="active-rehearsals-list" class="space-y-1.5"></div>
                 </div>
             </div>
@@ -1465,19 +1465,43 @@
             });
         }
 
+        function ensureNextMonthDataMap() {
+            const nextInfo = getNextMonthInfo();
+            if (!state.nextMonthData || state.nextMonthData.year !== nextInfo.year || state.nextMonthData.month !== nextInfo.month || !state.nextMonthData.days) {
+                state.nextMonthData = {
+                    year: nextInfo.year,
+                    month: nextInfo.month,
+                    days: buildRotationForMonth(nextInfo.year, nextInfo.month)
+                };
+            }
+            return state.nextMonthData;
+        }
+
         function openAddRehearsalModal() {
             const monthName = (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
-            const totalDays = new Date(state.year, state.month + 1, 0).getDate();
+            const nextInfo = getNextMonthInfo();
             const sel = document.getElementById('select-rehearsal-day');
             sel.innerHTML = '';
 
+            const totalDays = new Date(state.year, state.month + 1, 0).getDate();
             for (let d = 1; d <= totalDays; d++) {
                 const dowIdx = new Date(state.year, state.month, d).getDay();
                 const dowName = DAY_FULL_NAMES[dowIdx];
                 const dayStr = String(d).padStart(2, '0');
                 const opt = document.createElement('option');
-                opt.value = String(d);
+                opt.value = `current:${d}`;
                 opt.textContent = `${dowName} ${dayStr} de ${monthName}`;
+                sel.appendChild(opt);
+            }
+
+            const nextTotalDays = new Date(nextInfo.year, nextInfo.month + 1, 0).getDate();
+            for (let d = 1; d <= nextTotalDays; d++) {
+                const dowIdx = new Date(nextInfo.year, nextInfo.month, d).getDay();
+                const dowName = DAY_FULL_NAMES[dowIdx];
+                const dayStr = String(d).padStart(2, '0');
+                const opt = document.createElement('option');
+                opt.value = `next:${d}`;
+                opt.textContent = `${dowName} ${dayStr} de ${nextInfo.name} (Siguiente)`;
                 sel.appendChild(opt);
             }
 
@@ -1490,13 +1514,25 @@
         function renderActiveRehearsalsList() {
             const box = document.getElementById('active-rehearsals-list');
             if (!box) return;
-            const totalDays = new Date(state.year, state.month + 1, 0).getDate();
+            const nextInfo = getNextMonthInfo();
             const items = [];
+
+            const totalDays = new Date(state.year, state.month + 1, 0).getDate();
             for (let d = 1; d <= totalDays; d++) {
                 const svc = state.days?.[d];
                 if (svc && svc.isRehearsal) {
                     const dowIdx = new Date(state.year, state.month, d).getDay();
-                    items.push({ day: d, dow: DAY_FULL_NAMES[dowIdx], time: (svc.rehearsalTime || '').trim() || '7:00 PM' });
+                    items.push({ scope: 'current', year: state.year, month: state.month, day: d, dow: DAY_FULL_NAMES[dowIdx], time: (svc.rehearsalTime || '').trim() || '7:00 PM' });
+                }
+            }
+
+            const nextDays = state.nextMonthData?.days || {};
+            const nextTotalDays = new Date(nextInfo.year, nextInfo.month + 1, 0).getDate();
+            for (let d = 1; d <= nextTotalDays; d++) {
+                const svc = nextDays?.[d];
+                if (svc && svc.isRehearsal) {
+                    const dowIdx = new Date(nextInfo.year, nextInfo.month, d).getDay();
+                    items.push({ scope: 'next', year: nextInfo.year, month: nextInfo.month, day: d, dow: DAY_FULL_NAMES[dowIdx], time: (svc.rehearsalTime || '').trim() || '7:00 PM' });
                 }
             }
 
@@ -1509,13 +1545,21 @@
             items.forEach(item => {
                 const row = document.createElement('div');
                 row.className = 'flex items-center justify-between gap-2 bg-[#07090E] border border-emerald-500/35 rounded-xl px-3 py-2';
+                const tag = item.scope === 'next' ? ` • ${MONTH_NAMES[item.month]}` : '';
                 row.innerHTML = `
-                    <span class="text-xs font-extrabold text-emerald-200">${item.dow} ${String(item.day).padStart(2, '0')} • ${item.time}</span>
+                    <span class="text-xs font-extrabold text-emerald-200">${item.dow} ${String(item.day).padStart(2, '0')}${tag} • ${item.time}</span>
                     <button type="button" class="bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-[11px] font-extrabold px-2.5 py-1 rounded-lg cursor-pointer">Quitar</button>
                 `;
                 row.querySelector('button').onclick = async () => {
-                    const isRegular = isRegularServiceDay(state.year, state.month, item.day);
-                    if (state.days[item.day]) {
+                    const isRegular = isRegularServiceDay(item.year, item.month, item.day);
+                    if (item.scope === 'next') {
+                        const nd = ensureNextMonthDataMap();
+                        if (nd.days[item.day]) {
+                            nd.days[item.day].isRehearsal = false;
+                            nd.days[item.day].rehearsalTime = '';
+                            nd.days[item.day].active = isRegular;
+                        }
+                    } else if (state.days[item.day]) {
                         state.days[item.day].isRehearsal = false;
                         state.days[item.day].rehearsalTime = '';
                         state.days[item.day].active = isRegular;
@@ -1859,7 +1903,7 @@
         }
 
         const CloudRelay = (() => {
-            const URL_BASE = 'https://turnoworship-default-rtdb.firebaseio.com';
+            const URL_BASE = '[https://turnoworship-default-rtdb.firebaseio.com](https://turnoworship-default-rtdb.firebaseio.com)';
             const cleanRoom = r => (r || 'equipo-alabanza').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
             const cleanKey = s => (s || '').trim().replace(/[.#$\[\]\/]/g, '_');
             const baseUrl = r => `${URL_BASE}/rooms/${cleanRoom(r)}`;
@@ -3294,24 +3338,35 @@
             document.getElementById('btn-close-add-rehearsal').onclick = () => document.getElementById('add-rehearsal-modal').classList.add('hidden');
             document.getElementById('btn-save-quick-rehearsal').onclick = async e => {
                 const saveBtn = e.currentTarget;
-                const dayNum = Number(document.getElementById('select-rehearsal-day').value);
+                const rawVal = String(document.getElementById('select-rehearsal-day').value || '');
+                const [scopePart, dayPart] = rawVal.split(':');
+                const dayNum = Number(dayPart);
                 const rehTime = (document.getElementById('input-quick-rehearsal-time').value || '').trim() || '7:00 PM';
                 if (!dayNum) return;
-                const prevDay = state.days?.[dayNum] || { active: true, D: '', K: '', B: '', EG1: '', EG2: '', AG: '', V: '', S: '', songs: [] };
-                state.days[dayNum] = { ...prevDay, active: true, isRehearsal: true, rehearsalTime: rehTime };
 
-                const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, dayNum).getDay()];
+                if (scopePart === 'next') {
+                    const nd = ensureNextMonthDataMap();
+                    const prevDay = nd.days?.[dayNum] || { active: true, D: '', K: '', B: '', EG1: '', EG2: '', AG: '', V: '', S: '', songs: [] };
+                    nd.days[dayNum] = { ...prevDay, active: true, isRehearsal: true, rehearsalTime: rehTime };
+                } else {
+                    const prevDay = state.days?.[dayNum] || { active: true, D: '', K: '', B: '', EG1: '', EG2: '', AG: '', V: '', S: '', songs: [] };
+                    state.days[dayNum] = { ...prevDay, active: true, isRehearsal: true, rehearsalTime: rehTime };
+                }
+
+                const targetYear = scopePart === 'next' ? getNextMonthInfo().year : state.year;
+                const targetMonth = scopePart === 'next' ? getNextMonthInfo().month : state.month;
+                const dow = DAY_SHORT_NAMES[new Date(targetYear, targetMonth, dayNum).getDay()];
                 const nowTs = Date.now(), actorSig = getCurrentActorSignature();
-                const alertText = `Día de ensayo el ${dow} ${dayNum} a las ${rehTime}`;
-                const alertEntry = { id: `al_${nowTs}_${Math.random().toString(36).slice(2, 6)}`, ts: nowTs, text: alertText, type: 'day', day: dayNum, color: 'green', actor: actorSig, targetMember: '', mentionedMembers: [] };
+                const alertText = `Día de ensayo el ${dow} ${dayNum} (${MONTH_NAMES[targetMonth]}) a las ${rehTime}`;
+                const alertEntry = { id: `al_${nowTs}_${Math.random().toString(36).slice(2, 6)}`, ts: nowTs, text: alertText, type: 'day', day: scopePart === 'next' ? 0 : dayNum, color: 'green', actor: actorSig, targetMember: '', mentionedMembers: [] };
                 appendAlertToHistory(state, alertEntry); acknowledgedAlertIds.add(alertEntry.id); saveAlertsPersistence();
-                Object.assign(state, { lastAlertTs: nowTs, lastAlertMsg: alertText, lastAlertType: 'day', lastAlertDay: dayNum, lastAlertColor: 'green', lastAlertActor: actorSig, lastAlertTarget: '', lastAlertMembers: [] });
+                Object.assign(state, { lastAlertTs: nowTs, lastAlertMsg: alertText, lastAlertType: 'day', lastAlertDay: scopePart === 'next' ? 0 : dayNum, lastAlertColor: 'green', lastAlertActor: actorSig, lastAlertTarget: '', lastAlertMembers: [] });
                 localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
                 renderCalendar();
                 confirmGreenAndReturnHome(saveBtn, 'add-rehearsal-modal');
                 document.getElementById('main-menu-screen').classList.add('hidden');
                 setActiveBottomNavTab('calendario');
-                if (await CloudRelay.pushDirectorState(currentRoomId, state)) showToast(`✓ Ensayo agregado para el ${dow} ${dayNum}`);
+                if (await CloudRelay.pushDirectorState(currentRoomId, state)) showToast(`✓ Ensayo agregado para el ${dow} ${dayNum} de ${MONTH_NAMES[targetMonth]}`);
             };
 
             document.getElementById('btn-create-month-roster').onclick = () => openCreateMonthRosterModal('current');
@@ -3506,4 +3561,3 @@
     </script>
 </body>
 </html>
-```[cite: 3]
