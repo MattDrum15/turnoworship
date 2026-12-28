@@ -1007,11 +1007,20 @@
         };
 
         let isAdminUnlocked = false, currentEditingDay = null;
+        let currentEditingTarget = null;
         let selectedMusicianForAvail = localStorage.getItem('turno_worship_saved_musician_v1') || '';
         let currentRoomId = localStorage.getItem('turno_worship_room_id') || 'equipo-alabanza';
         let activeLibraryCategoryFilter = 'alabanza', lastSyncedHash = '';
         let activeAvailScope = 'current';
         let activeRosterScope = 'current';
+
+        function isRegularServiceDay(year, month, dayNum) {
+            const dow = new Date(year, month, dayNum).getDay();
+            if (year === 2027 && (month === 0 || month === 1)) {
+                return dow === 0 || dow === 2;
+            }
+            return dow === 0 || dow === 4;
+        }
 
         function getDisplayedCalendarMonthInfo() {
             const realNow = new Date();
@@ -1336,10 +1345,10 @@
 
             for (let d = 1; d <= totalDays; d++) {
                 const dowIdx = new Date(targetYear, targetMonth, d).getDay();
-                const isThuOrSun = (dowIdx === 0 || dowIdx === 4);
+                const isRegular = isRegularServiceDay(targetYear, targetMonth, d);
                 const svc = targetDaysMap[d];
                 const isExtraActive = !!(svc && (svc.active || svc.extraService) && !svc.isRehearsal);
-                if (!isThuOrSun && !isExtraActive) continue;
+                if (!isRegular && !isExtraActive) continue;
 
                 const dayData = svc || { active: true, D: '', K: '', B: '', EG1: '', EG2: '', AG: '', V: '', S: '', songs: [] };
                 const dowName = DAY_FULL_NAMES[dowIdx];
@@ -1424,9 +1433,9 @@
             const items = [];
             for (let d = 1; d <= totalDays; d++) {
                 const dowIdx = new Date(state.year, state.month, d).getDay();
-                const isThuOrSun = (dowIdx === 0 || dowIdx === 4);
+                const isRegular = isRegularServiceDay(state.year, state.month, d);
                 const svc = state.days?.[d];
-                if (!isThuOrSun && svc && !svc.isRehearsal && (svc.active || svc.extraService)) {
+                if (!isRegular && svc && !svc.isRehearsal && (svc.active || svc.extraService)) {
                     items.push({ day: d, dow: DAY_FULL_NAMES[dowIdx], active: !!svc.active });
                 }
             }
@@ -1505,12 +1514,11 @@
                     <button type="button" class="bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-[11px] font-extrabold px-2.5 py-1 rounded-lg cursor-pointer">Quitar</button>
                 `;
                 row.querySelector('button').onclick = async () => {
-                    const dowIdx = new Date(state.year, state.month, item.day).getDay();
-                    const isThuOrSun = (dowIdx === 0 || dowIdx === 4);
+                    const isRegular = isRegularServiceDay(state.year, state.month, item.day);
                     if (state.days[item.day]) {
                         state.days[item.day].isRehearsal = false;
                         state.days[item.day].rehearsalTime = '';
-                        state.days[item.day].active = isThuOrSun;
+                        state.days[item.day].active = isRegular;
                     }
                     localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
                     renderActiveRehearsalsList();
@@ -1995,8 +2003,7 @@
         function buildRotationForMonth(year, month) {
             const total = new Date(year, month + 1, 0).getDate(), res = {};
             for (let d = 1; d <= total; d++) {
-                const dow = new Date(year, month, d).getDay();
-                if (dow === 0 || dow === 4) res[d] = { active: true, extraService: false, isRehearsal: false, rehearsalTime: '', D: '', K: '', B: '', EG1: '', EG2: '', AG: '', V: '', S: '', songs: [] };
+                if (isRegularServiceDay(year, month, d)) res[d] = { active: true, extraService: false, isRehearsal: false, rehearsalTime: '', D: '', K: '', B: '', EG1: '', EG2: '', AG: '', V: '', S: '', songs: [] };
             }
             return res;
         }
@@ -2332,7 +2339,7 @@
         function getServiceScheduleSubtitle(dowIdx, isRehearsal, rehearsalTime, isInactive) {
             if (isRehearsal) return `Hora: ${(rehearsalTime || '').trim() || '7:00 PM'}`;
             if (isInactive) return 'Servicio inactivo';
-            if (dowIdx === 4) return '19:30 h • Servicio General';
+            if (dowIdx === 2 || dowIdx === 4) return '19:30 h • Servicio General';
             if (dowIdx === 0) return '10:00 h • Servicio Dominical';
             return 'Servicio Especial';
         }
@@ -2365,14 +2372,14 @@
                 if (!disp.isPreview && isCalendarDayInPast(dispYear, dispMonth, d)) continue;
 
                 const dowIdx = new Date(dispYear, dispMonth, d).getDay();
-                const isThuOrSun = (dowIdx === 0 || dowIdx === 4);
+                const isRegular = isRegularServiceDay(dispYear, dispMonth, d);
                 const svc = sourceDays?.[d];
                 const isRehearsal = !!(svc && svc.isRehearsal);
                 const isExtraService = !!(svc && svc.extraService);
                 const isActiveService = !!(svc && svc.active && !isRehearsal);
-                const isInactive = !isRehearsal && !isActiveService && (isThuOrSun || isExtraService);
+                const isInactive = !isRehearsal && !isActiveService && (isRegular || isExtraService);
 
-                if (!isThuOrSun && !isRehearsal && !isActiveService && !isExtraService) continue;
+                if (!isRegular && !isRehearsal && !isActiveService && !isExtraService) continue;
                 visibleDays.push({ d, dowIdx, svc, isRehearsal, isActiveService, isInactive });
             }
 
@@ -2449,12 +2456,8 @@
             attachHorizontalCarouselBehavior(featuredCard.querySelector('.row-avatars-scroller'));
             featuredCard.onclick = () => {
                 playSingleToneBeep();
-                if (isAdminUnlocked) {
-                    if (disp.isPreview) openCreateMonthRosterModal('next');
-                    else openEditModal(nextItem.d);
-                } else {
-                    openSetlistViewModal(nextItem.d, disp.isPreview);
-                }
+                if (isAdminUnlocked) openEditModal(nextItem.d, disp.isPreview);
+                else openSetlistViewModal(nextItem.d, disp.isPreview);
             };
             featuredContainer.appendChild(featuredCard);
 
@@ -2504,12 +2507,8 @@
 
                 row.onclick = () => {
                     playSingleToneBeep();
-                    if (isAdminUnlocked) {
-                        if (disp.isPreview) openCreateMonthRosterModal('next');
-                        else openEditModal(item.d);
-                    } else {
-                        openSetlistViewModal(item.d, disp.isPreview);
-                    }
+                    if (isAdminUnlocked) openEditModal(item.d, disp.isPreview);
+                    else openSetlistViewModal(item.d, disp.isPreview);
                 };
 
                 upcomingList.appendChild(row);
@@ -2612,12 +2611,12 @@
             const firstDow = new Date(targetYear, targetMonth, 1).getDay();
             for (let i = 0; i < firstDow; i++) grid.appendChild(document.createElement('div'));
             for (let d = 1; d <= totalDays; d++) {
-                const dow = new Date(targetYear, targetMonth, d).getDay();
+                const isRegular = isRegularServiceDay(targetYear, targetMonth, d);
                 const svc = targetDaysMap[d];
                 const isExtraActive = !!(svc && (svc.active || svc.extraService) && !svc.isRehearsal);
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                if (dow !== 0 && dow !== 4 && !isExtraActive) { btn.disabled = true; btn.className = 'h-11 rounded-xl bg-slate-100 text-slate-400 text-xs font-bold opacity-60'; btn.textContent = String(d); grid.appendChild(btn); continue; }
+                if (!isRegular && !isExtraActive) { btn.disabled = true; btn.className = 'h-11 rounded-xl bg-slate-100 text-slate-400 text-xs font-bold opacity-60'; btn.textContent = String(d); grid.appendChild(btn); continue; }
                 const key = `${targetYear}-${targetMonth}-${d}`;
                 const st = selectedMusicianForAvail ? state.availability?.[selectedMusicianForAvail]?.[key] : null;
                 btn.className = `h-11 rounded-xl border text-xs font-extrabold flex flex-col items-center justify-center cursor-pointer ${st === 'yes' ? 'bg-emerald-600 border-emerald-500 text-white' : st === 'no' ? 'bg-rose-600 border-rose-500 text-white' : 'bg-white border-slate-300 text-slate-900 shadow-sm'}`;
@@ -2643,16 +2642,26 @@
             if (wrap) wrap.classList.toggle('hidden', !isReh);
         }
 
-        function openEditModal(dayNum) {
+        function openEditModal(dayNum, isPreview = false) {
             currentEditingDay = dayNum;
-            const svc = state.days?.[dayNum] || { active: false, isRehearsal: false, rehearsalTime: '7:00 PM', songs: [] };
-            document.getElementById('modal-day-title').textContent = `Editar ${DAY_SHORT_NAMES[new Date(state.year, state.month, dayNum).getDay()]} ${dayNum}`;
+            const disp = getDisplayedCalendarMonthInfo();
+            const usePreview = !!(isPreview && disp.isPreview);
+            const nextInfo = getNextMonthInfo();
+            const targetYear = usePreview ? nextInfo.year : state.year;
+            const targetMonth = usePreview ? nextInfo.month : state.month;
+            const targetDaysMap = usePreview
+                ? ((state.nextMonthData && state.nextMonthData.year === nextInfo.year && state.nextMonthData.month === nextInfo.month && state.nextMonthData.days) || buildRotationForMonth(nextInfo.year, nextInfo.month))
+                : (state.days || {});
+            currentEditingTarget = { isPreview: usePreview, year: targetYear, month: targetMonth, daysMap: targetDaysMap };
+
+            const svc = targetDaysMap?.[dayNum] || { active: false, isRehearsal: false, rehearsalTime: '7:00 PM', songs: [] };
+            document.getElementById('modal-day-title').textContent = `Editar ${DAY_SHORT_NAMES[new Date(targetYear, targetMonth, dayNum).getDay()]} ${dayNum}`;
             document.getElementById('input-active').checked = !!svc.active;
             document.getElementById('input-rehearsal').checked = !!svc.isRehearsal;
             document.getElementById('input-rehearsal-time').value = svc.rehearsalTime || '7:00 PM';
             toggleRehearsalTimeVisibility();
 
-            const key = `${state.year}-${state.month}-${dayNum}`;
+            const key = `${targetYear}-${targetMonth}-${dayNum}`;
             const yes = [], no = [];
             (state.musicians || []).forEach(m => { if (state.availability?.[m]?.[key] === 'yes') yes.push(m); else if (state.availability?.[m]?.[key] === 'no') no.push(m); });
             document.getElementById('modal-day-avail-content').innerHTML = `<div class="text-emerald-400"><strong>✓ Sí:</strong> ${yes.join(', ') || 'Ninguno'}</div><div class="text-rose-400"><strong>✕ No:</strong> ${no.join(', ') || 'Ninguno'}</div>`;
@@ -2807,8 +2816,9 @@
 
         function copyCurrentServiceToWhatsApp() {
             if (!currentEditingDay) return;
-            const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, currentEditingDay).getDay()];
-            const monthName = MONTH_NAMES[state.month];
+            const target = currentEditingTarget || { year: state.year, month: state.month };
+            const dow = DAY_SHORT_NAMES[new Date(target.year, target.month, currentEditingDay).getDay()];
+            const monthName = MONTH_NAMES[target.month];
             if (document.getElementById('input-rehearsal').checked) {
                 const rehTime = document.getElementById('input-rehearsal-time').value.trim();
                 const msg = `*TURNO WORSHIP — ${dow} ${currentEditingDay} DE ${monthName}*\n\n🟢 *DÍA DE ENSAYO*\n⏰ Hora: ${rehTime || 'Por confirmar'}`;
@@ -3428,6 +3438,8 @@
             document.getElementById('edit-form').onsubmit = async e => {
                 e.preventDefault(); if (!currentEditingDay) return;
                 const editingDaySaved = Number(currentEditingDay);
+                const target = currentEditingTarget || { isPreview: false, year: state.year, month: state.month, daysMap: state.days };
+                const targetDaysMap = target.daysMap || state.days;
                 const voices = [...document.querySelectorAll('#edit-voices-list .voice-member-select')].map(s => s.value.trim()).filter(Boolean).join(', ');
                 const songs = [...document.querySelectorAll('#edit-songs-list .song-edit-row')].map(r => ({
                     title: r.querySelector('.song-title-input').value.trim(),
@@ -3457,13 +3469,13 @@
                 const isRehearsalChecked = document.getElementById('input-rehearsal').checked;
                 const rehearsalTimeVal = (document.getElementById('input-rehearsal-time').value || '').trim() || '7:00 PM';
                 const isActiveChecked = document.getElementById('input-active').checked;
-                const dowIdx = new Date(state.year, state.month, editingDaySaved).getDay();
+                const dowIdx = new Date(target.year, target.month, editingDaySaved).getDay();
                 const dow = DAY_SHORT_NAMES[dowIdx];
-                const isThuOrSun = (dowIdx === 0 || dowIdx === 4);
-                const prevDay = state.days?.[editingDaySaved] || {};
+                const isRegular = isRegularServiceDay(target.year, target.month, editingDaySaved);
+                const prevDay = targetDaysMap?.[editingDaySaved] || {};
 
-                state.days[editingDaySaved] = {
-                    active: isActiveChecked, extraService: !isThuOrSun ? true : !!prevDay.extraService,
+                targetDaysMap[editingDaySaved] = {
+                    active: isActiveChecked, extraService: !isRegular ? true : !!prevDay.extraService,
                     isRehearsal: isRehearsalChecked, rehearsalTime: isRehearsalChecked ? rehearsalTimeVal : '',
                     D: document.getElementById('input-D').value, K: document.getElementById('input-K').value,
                     B: document.getElementById('input-B').value, EG1: document.getElementById('input-EG1').value,
@@ -3471,7 +3483,13 @@
                     V: voices, S: document.getElementById('input-S').value, songs
                 };
 
-                if (isRehearsalChecked) {
+                if (target.isPreview) {
+                    state.nextMonthData = { year: target.year, month: target.month, days: targetDaysMap };
+                } else {
+                    state.days = targetDaysMap;
+                }
+
+                if (isRehearsalChecked && !target.isPreview) {
                     const nowTs = Date.now(), actorSig = getCurrentActorSignature();
                     const alertText = `Día de ensayo el ${dow} ${editingDaySaved} a las ${rehearsalTimeVal}`;
                     const alertEntry = { id: `al_${nowTs}_${Math.random().toString(36).slice(2, 6)}`, ts: nowTs, text: alertText, type: 'day', day: editingDaySaved, color: 'green', actor: actorSig, targetMember: '', mentionedMembers: [] };
