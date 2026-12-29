@@ -641,9 +641,6 @@
                             <span class="block text-xs font-extrabold uppercase tracking-wider text-orange-300">Disponibilidad del Equipo</span>
                             <span id="director-avail-summary" class="block text-[11px] text-[#9CA3AF]">0 de 0 ya marcaron este mes</span>
                         </div>
-                        <button type="button" id="btn-request-group-avail" class="bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-400 hover:to-amber-500 text-white text-[11px] font-extrabold px-3 py-2 rounded-xl border border-orange-200/40 shadow cursor-pointer shrink-0">
-                            📣 Enviar a todos
-                        </button>
                     </div>
                     <div id="director-avail-status-list" class="space-y-1.5 max-h-56 overflow-y-auto pr-0.5"></div>
                 </div>
@@ -1882,57 +1879,75 @@
             if (!listBox) return;
 
             const musicians = state.musicians || DEFAULT_MUSICIANS;
-            const prefix = `${state.year}-${state.month}-`;
-            let markedCount = 0;
+            const nextInfo = getNextMonthInfo();
+            const currentPrefix = `${state.year}-${state.month}-`;
+            const nextPrefix = `${nextInfo.year}-${nextInfo.month}-`;
+            const currentMonthLabel = MONTH_NAMES[state.month].charAt(0) + MONTH_NAMES[state.month].slice(1).toLowerCase();
+            const nextMonthLabel = nextInfo.name.charAt(0) + nextInfo.name.slice(1).toLowerCase();
 
+            let markedCount = 0;
             listBox.innerHTML = '';
+
             musicians.forEach(member => {
                 const memberAvail = state.availability?.[member] || {};
-                const markedDays = Object.keys(memberAvail)
-                    .filter(k => k.startsWith(prefix) && (memberAvail[k] === 'yes' || memberAvail[k] === 'no'))
+                const currentMarkedDays = Object.keys(memberAvail)
+                    .filter(k => k.startsWith(currentPrefix) && (memberAvail[k] === 'yes' || memberAvail[k] === 'no'))
                     .map(k => Number(k.split('-')[2]))
                     .sort((a, b) => a - b);
 
-                const hasMarked = markedDays.length > 0;
-                if (hasMarked) markedCount += 1;
+                const nextMarkedDays = Object.keys(memberAvail)
+                    .filter(k => k.startsWith(nextPrefix) && (memberAvail[k] === 'yes' || memberAvail[k] === 'no'))
+                    .map(k => Number(k.split('-')[2]))
+                    .sort((a, b) => a - b);
+
+                const hasMarkedNext = nextMarkedDays.length > 0;
+                const hasMarkedCurrent = currentMarkedDays.length > 0;
+                const hasMarkedAny = hasMarkedNext || hasMarkedCurrent;
+                if (hasMarkedAny) markedCount += 1;
+
+                const markedMonthsText = [
+                    hasMarkedCurrent ? `${currentMonthLabel}` : '',
+                    hasMarkedNext ? `${nextMonthLabel}` : ''
+                ].filter(Boolean).join(' y ');
+
+                const statusLine = hasMarkedAny
+                    ? `${member} ya marcó el mes de ${markedMonthsText}`
+                    : `${member} no ha marcado aún`;
+
+                const detailParts = [];
+                if (hasMarkedCurrent) {
+                    detailParts.push(`${currentMonthLabel}: ${currentMarkedDays.map(d => `${d} (${memberAvail[currentPrefix + d] === 'yes' ? 'Sí' : 'No'})`).join(', ')}`);
+                }
+                if (hasMarkedNext) {
+                    detailParts.push(`${nextMonthLabel}: ${nextMarkedDays.map(d => `${d} (${memberAvail[nextPrefix + d] === 'yes' ? 'Sí' : 'No'})`).join(', ')}`);
+                }
 
                 const row = document.createElement('div');
-                row.className = 'flex items-center justify-between gap-2 bg-[#07090E] border border-white/[0.08] rounded-xl px-3 py-2';
+                row.className = 'flex items-center justify-between gap-2 bg-[#07090E] border border-white/[0.08] rounded-xl px-3 py-2.5';
                 row.innerHTML = `
                     <div class="flex items-center gap-2.5 min-w-0 flex-1">
                         ${renderMemberMiniAvatarHtml(member)}
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-2">
+                        <div class="min-w-0 flex-1 space-y-0.5">
+                            <div class="text-[11px] font-extrabold ${hasMarkedAny ? 'text-emerald-300' : 'text-amber-300'} leading-snug">
+                                ${statusLine}
+                            </div>
+                            <div class="flex items-center gap-2 flex-wrap">
                                 <span class="text-xs font-extrabold text-white truncate">${member}</span>
-                                ${hasMarked
-                                    ? `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">✓ Ya marcó (${markedDays.length})</span>`
-                                    : `<span class="inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Pendiente</span>`
+                                ${hasMarkedAny
+                                    ? `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">✓ Ya marcó (${markedMonthsText})</span>`
+                                    : `<span class="inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">No ha marcado aún</span>`
                                 }
                             </div>
-                            ${hasMarked ? `<div class="text-[10px] text-[#8E95A5] truncate mt-0.5">Días: ${markedDays.map(d => `${d} (${memberAvail[prefix + d] === 'yes' ? 'Sí' : 'No'})`).join(', ')}</div>` : ''}
+                            ${detailParts.length ? `<div class="text-[10px] text-[#8E95A5] truncate mt-0.5">${detailParts.join(' • ')}</div>` : ''}
                         </div>
                     </div>
-                    <button type="button" class="btn-ping-member bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/45 text-orange-300 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg cursor-pointer shrink-0">
-                        Pedir
-                    </button>
                 `;
-
-                const pingBtn = row.querySelector('.btn-ping-member');
-                pingBtn.onclick = async () => {
-                    pingBtn.textContent = '✓ Enviado';
-                    pingBtn.className = 'btn-ping-member bg-emerald-500/25 border border-emerald-500/45 text-emerald-300 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg cursor-pointer shrink-0';
-                    await sendAvailabilityRequestAlert(member);
-                    setTimeout(() => {
-                        pingBtn.textContent = 'Pedir';
-                        pingBtn.className = 'btn-ping-member bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/45 text-orange-300 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg cursor-pointer shrink-0';
-                    }, 1500);
-                };
 
                 listBox.appendChild(row);
             });
 
             if (summaryEl) {
-                summaryEl.textContent = `${markedCount} de ${musicians.length} ya marcaron este mes`;
+                summaryEl.textContent = `${markedCount} de ${musicians.length} ya marcaron (${currentMonthLabel} / ${nextMonthLabel})`;
             }
         }
 
@@ -3466,7 +3481,6 @@
             };
 
             document.getElementById('btn-copy-month-whatsapp').onclick = () => copyFullMonthRosterToWhatsApp();
-            document.getElementById('btn-request-group-avail').onclick = async () => await sendAvailabilityRequestAlert('');
 
             document.getElementById('btn-avail-next-month').onclick = () => renderAvailabilityModal('next');
             document.getElementById('btn-avail-prev-month').onclick = () => renderAvailabilityModal('current');
