@@ -76,7 +76,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        /* Respaldo crítico de layout si Tailwind tarda o falla */
         .hidden { display: none !important; }
         .flex { display: flex; }
         .fixed { position: fixed; }
@@ -702,7 +701,7 @@
         <div id="main-scroll-viewport" class="flex-1 w-full">
             <div class="w-full max-w-[460px] mx-auto px-4 pt-3 pb-32 flex flex-col gap-5">
 
-                <!-- ENCABEZADO: AVATAR IZQUIERDA + PÍLDORA MES CENTRADA (SIN FLECHITA NI ACCIÓN) -->
+                <!-- ENCABEZADO: AVATAR IZQUIERDA + PÍLDORA MES CENTRADA -->
                 <header class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pt-1">
                     <div class="flex items-center justify-start">
                         <button type="button" id="btn-header-avatar" title="Ver mi resumen del mes" class="relative w-[52px] h-[52px] rounded-full bg-[#1C2331] border border-white/15 shadow-[0_8px_22px_rgba(0,0,0,0.55)] cursor-pointer shrink-0">
@@ -1045,7 +1044,11 @@
 
         function getDisplayedCalendarMonthInfo() {
             const realNow = new Date();
-            if (realNow.getDate() >= 20) {
+            const isSameStateMonth = realNow.getFullYear() === state.year && realNow.getMonth() === state.month;
+            const openDay = Number(state.nextMonthPrepOpenDay || 0);
+            const hasNextData = !!(state.nextMonthData && state.nextMonthData.days && Object.keys(state.nextMonthData.days).length > 0);
+            const openedByDirector = isSameStateMonth && openDay > 0 && realNow.getDate() >= openDay && hasNextData;
+            if (realNow.getDate() >= 20 || openedByDirector) {
                 const next = new Date(realNow.getFullYear(), realNow.getMonth() + 1, 1);
                 return { year: next.getFullYear(), month: next.getMonth(), isPreview: true };
             }
@@ -1209,10 +1212,15 @@
             }
 
             const myLower = myName.toLowerCase();
-            const monthName = (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
+            const disp = getDisplayedCalendarMonthInfo();
+            const usePreview = !!(disp.isPreview && state.nextMonthData && state.nextMonthData.days && Object.keys(state.nextMonthData.days).length > 0);
+            const targetYear = usePreview ? disp.year : state.year;
+            const targetMonth = usePreview ? disp.month : state.month;
+            const sourceDays = usePreview ? state.nextMonthData.days : (state.days || {});
+            const monthName = usePreview ? MONTH_NAMES[targetMonth] : (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
 
             document.getElementById('summary-user-name').textContent = myName;
-            document.getElementById('summary-month-subtitle').textContent = `${monthName} ${state.year}`;
+            document.getElementById('summary-month-subtitle').textContent = `${monthName} ${targetYear}`;
 
             const photo = getMemberPhotoUrl(myName);
             const imgEl = document.getElementById('summary-avatar-img');
@@ -1230,11 +1238,11 @@
             const participateDays = [];
             const restDays = [];
 
-            const totalDays = new Date(state.year, state.month + 1, 0).getDate();
+            const totalDays = new Date(targetYear, targetMonth + 1, 0).getDate();
             for (let d = 1; d <= totalDays; d++) {
-                const svc = state.days?.[d];
+                const svc = sourceDays?.[d];
                 if (!svc || !svc.active || svc.isRehearsal) continue;
-                const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, d).getDay()];
+                const dow = DAY_SHORT_NAMES[new Date(targetYear, targetMonth, d).getDay()];
 
                 const myRoles = [];
                 ['D', 'K', 'B', 'EG1', 'EG2', 'AG', 'S'].forEach(rk => {
@@ -1298,8 +1306,8 @@
                     const dayTarget = Number(btn.dataset.openDay);
                     document.getElementById('personal-summary-modal').classList.add('hidden');
                     playSingleToneBeep();
-                    if (isAdminUnlocked) openEditModal(dayTarget);
-                    else openSetlistViewModal(dayTarget);
+                    if (isAdminUnlocked) openEditModal(dayTarget, usePreview);
+                    else openSetlistViewModal(dayTarget, usePreview);
                 };
             });
 
@@ -1381,12 +1389,17 @@
                 block.className = 'roster-day-block bg-[#07090E] border border-white/10 rounded-2xl p-4 space-y-3';
                 block.dataset.day = String(d);
                 block.innerHTML = `
-                    <div class="flex items-center justify-between gap-2">
+                    <div class="flex flex-col gap-1.5">
                         <div class="flex items-center gap-2">
                             <span class="day-badge-pill text-sm px-3 py-1">${dayStr}</span>
                             <span class="text-sm font-black text-white">${dowName}</span>
                         </div>
-                        <span class="text-[11px] font-bold text-emerald-400 truncate max-w-[55%]">${yesList.length ? '✓ Disponibles: ' + yesList.join(', ') : 'Sin disponibilidad marcada'}</span>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            ${yesList.length
+                                ? '<span class="text-[11px] font-bold text-emerald-400 mr-1">✓ Disponibles:</span>' + yesList.map(n => `<span class="inline-block bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[11px] font-extrabold px-2 py-0.5 rounded-lg">${n}</span>`).join('')
+                                : '<span class="text-[11px] font-bold text-[#9CA3AF]">Sin disponibilidad marcada</span>'
+                            }
+                        </div>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         <div><label class="block text-[10.5px] font-bold text-[#9CA3AF] mb-1">D • Batería</label><select data-role="D" class="roster-role-sel w-full bg-[#10131C] border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white">${makeOptions(dayData.D || '')}</select></div>
@@ -3396,6 +3409,7 @@
                 state.nextMonthPrepOpenDay = dayVal;
                 localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
                 renderNextMonthPrepPanel();
+                renderCalendar();
                 if (await CloudRelay.pushDirectorState(currentRoomId, state)) {
                     const nextInfo = getNextMonthInfo();
                     showToast(dayVal ? `✓ Preparación de ${nextInfo.name} abierta desde el día ${dayVal}` : '✓ Apertura anticipada desactivada');
