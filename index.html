@@ -321,16 +321,6 @@
             font-weight: 700 !important;
         }
 
-        .matte-white-tile {
-            background: #F4F3EE;
-            border: 1.5px solid #D6D3C9;
-            color: #14171F;
-            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), inset 0 1px 0 #FFFFFF;
-        }
-        .matte-white-tile:hover {
-            background: #ECEAE3;
-        }
-
         .member-mini-avatar {
             width: 26px;
             height: 26px;
@@ -476,55 +466,6 @@
 
             <div class="p-4 bg-white border-t border-slate-200 shrink-0">
                 <button type="button" id="btn-accept-summary" class="w-full bg-[#3B66DF] hover:bg-[#4F7DF3] text-white text-sm font-black py-3.5 rounded-2xl shadow cursor-pointer">Aceptar</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- SELECTOR CENTRAL DE REPERTORIOS (2 BOTONES GRANDES BLANCO MATTE) -->
-    <div id="repertoire-hub-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/70 backdrop-blur-md px-5 pt-[calc(env(safe-area-inset-top,0px)+18px)] pb-[calc(env(safe-area-inset-bottom,0px)+104px)]">
-        <div class="w-full max-w-md bg-[#10131C] border border-white/15 rounded-3xl p-5 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between gap-2">
-                <h3 class="text-base font-extrabold uppercase text-white">REPERTORIO</h3>
-                <button id="btn-close-repertoire-hub" type="button" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold cursor-pointer shrink-0">✕</button>
-            </div>
-            <div class="flex flex-col gap-3.5 py-2">
-                <button id="btn-hub-open-repertoires" type="button" class="matte-white-tile w-full py-6 px-5 rounded-2xl text-lg font-black uppercase tracking-wide cursor-pointer">
-                    REPERTORIOS
-                </button>
-                <button id="btn-hub-open-monthly-new" type="button" class="matte-white-tile w-full py-6 px-5 rounded-2xl text-lg font-black uppercase tracking-wide cursor-pointer">
-                    CANCIONES NUEVAS ENERO
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL CANCIONES NUEVAS DEL MES (BLANCO MATTE) -->
-    <div id="monthly-new-songs-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/70 backdrop-blur-md px-4 pt-[calc(env(safe-area-inset-top,0px)+18px)] pb-[calc(env(safe-area-inset-bottom,0px)+104px)]">
-        <div class="bg-[#F4F3EE] border border-[#D6D3C9] rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-env(safe-area-inset-top,0px)-124px)]">
-            <div class="bg-[#FAF9F5] px-5 py-4 border-b border-[#D6D3C9] flex items-center justify-between gap-2 shrink-0">
-                <h3 id="monthly-new-songs-title" class="text-base font-black uppercase text-[#14171F] truncate">CANCIONES NUEVAS ENERO</h3>
-                <button id="btn-close-monthly-new-songs" type="button" class="w-8 h-8 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold cursor-pointer shrink-0">✕</button>
-            </div>
-
-            <div id="monthly-new-songs-director-form" class="hidden admin-only p-4 border-b border-[#D6D3C9] bg-[#ECEAE3] space-y-2.5 shrink-0">
-                <span class="block text-[11px] font-black uppercase tracking-wider text-[#14171F]">AGREGAR CANCIÓN NUEVA (DIRECTOR)</span>
-                <div class="flex gap-2">
-                    <input type="text" id="input-monthly-new-song-title" placeholder="Nombre de la canción nueva..." class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none">
-                    <select id="select-monthly-new-song-cat" class="bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-900 focus:outline-none">
-                        <option value="alabanza">Alabanza</option>
-                        <option value="adoracion">Adoración</option>
-                    </select>
-                </div>
-                <div class="flex gap-2">
-                    <input type="url" id="input-monthly-new-song-url" placeholder="Link de YouTube o Spotify (opcional)..." class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none">
-                    <button type="button" id="btn-add-monthly-new-song" class="bg-[#3B66DF] hover:bg-[#4F7DF3] text-white text-xs font-extrabold px-3.5 py-2 rounded-xl cursor-pointer shrink-0">+ Agregar</button>
-                </div>
-            </div>
-
-            <div id="monthly-new-songs-list" class="p-4 space-y-2.5 overflow-y-auto flex-1 bg-[#F4F3EE]"></div>
-
-            <div class="p-4 bg-[#FAF9F5] border-t border-[#D6D3C9] shrink-0">
-                <button type="button" id="btn-accept-monthly-new-songs" class="w-full bg-[#3B66DF] hover:bg-[#4F7DF3] text-white text-sm font-extrabold py-3 rounded-xl shadow cursor-pointer">Aceptar</button>
             </div>
         </div>
     </div>
@@ -994,13 +935,13 @@
                 <div class="flex items-center gap-1.5 flex-wrap">
                     <button type="button" id="btn-lib-switch-alabanza" class="text-xs font-extrabold px-3 py-2 rounded-xl bg-slate-900 text-white border border-slate-900 cursor-pointer">Alabanza</button>
                     <button type="button" id="btn-lib-switch-adoracion" class="text-xs font-extrabold px-3 py-2 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 cursor-pointer">Adoración</button>
-                    <button type="button" id="btn-lib-switch-nuevas" class="hidden text-xs font-extrabold px-3 py-2 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 cursor-pointer">Nuevas</button>
+                    <button type="button" id="btn-lib-switch-nuevas" class="text-xs font-extrabold px-3 py-2 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 cursor-pointer">Nuevas</button>
                 </div>
                 <button id="btn-close-library-modal" type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer shrink-0">✕</button>
             </div>
 
             <div id="new-songs-director-form" class="hidden admin-only p-4 border-b border-slate-200 bg-slate-50 space-y-2.5 shrink-0">
-                <span class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700">Agregar canción nueva para el equipo (Director)</span>
+                <span class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700">Agregar canción nueva del mes (Director)</span>
                 <div class="flex gap-2">
                     <input type="text" id="input-new-song-title" placeholder="Nombre de la canción nueva..." class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none">
                     <select id="select-new-song-cat" class="bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-900 focus:outline-none">
@@ -1132,80 +1073,6 @@
             return state.monthlyNewSongsByKey[ctx.key];
         }
 
-        function openRepertoireHubModal() {
-            closeSecondaryOverlays();
-            const ctx = getMonthlyNewSongsContext();
-            const hubBtn = document.getElementById('btn-hub-open-monthly-new');
-            if (hubBtn) hubBtn.textContent = `CANCIONES NUEVAS ${ctx.monthNameUpper}`;
-            const hub = document.getElementById('repertoire-hub-modal');
-            if (hub) {
-                hub.classList.remove('hidden');
-                hub.classList.add('flex');
-            }
-        }
-
-        function openMonthlyNewSongsModal() {
-            closeSecondaryOverlays();
-            const ctx = getMonthlyNewSongsContext();
-            const list = ensureMonthlyNewSongsBucket();
-            const titleEl = document.getElementById('monthly-new-songs-title');
-            if (titleEl) titleEl.textContent = `CANCIONES NUEVAS ${ctx.monthNameUpper}`;
-
-            const dirForm = document.getElementById('monthly-new-songs-director-form');
-            if (dirForm) {
-                if (isAdminUnlocked) dirForm.classList.remove('hidden');
-                else dirForm.classList.add('hidden');
-            }
-
-            const box = document.getElementById('monthly-new-songs-list');
-            if (box) {
-                if (!list.length) {
-                    box.innerHTML = `<p class="text-xs font-bold text-slate-600 text-center py-6">No hay canciones nuevas registradas para ${ctx.monthNameUpper}.</p>`;
-                } else {
-                    box.innerHTML = '';
-                    list.forEach(s => {
-                        const cleanUrl = normalizeMediaUrl(s.url);
-                        let linkBtn = '';
-                        if (cleanUrl) {
-                            const info = getMediaPlatformInfo(cleanUrl);
-                            linkBtn = `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 border ${info.badgeClass} text-[10.5px] font-extrabold px-2.5 py-1 rounded-lg shrink-0">${info.icon} ${info.label}</a>`;
-                        }
-                        const delBtn = isAdminUnlocked
-                            ? `<button type="button" class="btn-del-monthly-new bg-rose-100 hover:bg-rose-200 border border-rose-300 text-rose-700 text-[10.5px] font-extrabold px-2.5 py-1 rounded-lg cursor-pointer shrink-0">Eliminar</button>`
-                            : '';
-
-                        const item = document.createElement('div');
-                        item.className = 'bg-[#FAF9F5] border border-[#D6D3C9] rounded-xl p-3 flex items-center justify-between gap-2';
-                        item.innerHTML = `
-                            <div class="min-w-0 flex-1 space-y-1">
-                                <div class="font-extrabold text-sm text-[#14171F] truncate">${s.title}</div>
-                                <div class="text-[11px] font-bold text-slate-600">Categoría: ${(s.category === 'adoracion' ? 'Adoración' : 'Alabanza')} • ${ctx.monthNameUpper}</div>
-                            </div>
-                            <div class="flex items-center gap-1.5 shrink-0">${linkBtn}${delBtn}</div>
-                        `;
-                        const dBtn = item.querySelector('.btn-del-monthly-new');
-                        if (dBtn) {
-                            dBtn.onclick = async () => {
-                                const targetNorm = normalizeSongKey(s.title);
-                                const updated = ensureMonthlyNewSongsBucket().filter(x => normalizeSongKey(x?.title) !== targetNorm);
-                                state.monthlyNewSongsByKey[ctx.key] = updated;
-                                state.newSongsList = [...updated];
-                                localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
-                                openMonthlyNewSongsModal();
-                                await CloudRelay.pushDirectorState(currentRoomId, state);
-                                showToast(`✓ "${s.title}" eliminada`);
-                            };
-                        }
-                        box.appendChild(item);
-                    });
-                }
-            }
-
-            const modal = document.getElementById('monthly-new-songs-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
         function setActiveBottomNavTab(tabName) {
             const tabs = {
                 calendario: document.getElementById('nav-tab-calendario'),
@@ -1226,7 +1093,7 @@
         }
 
         function closeSecondaryOverlays() {
-            ['main-menu-screen', 'library-modal', 'availability-modal', 'repertoire-hub-modal', 'monthly-new-songs-modal'].forEach(id => {
+            ['main-menu-screen', 'library-modal', 'availability-modal'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) {
                     el.classList.add('hidden');
@@ -2435,24 +2302,31 @@
             const normKey = normalizeSongKey(songTitle);
             if (!normKey) return;
 
-            if (state.songLibrary && state.songLibrary[normKey]) {
-                delete state.songLibrary[normKey];
-            }
-            Object.keys(state.songLibrary || {}).forEach(k => {
-                if (normalizeSongKey(state.songLibrary[k]?.title) === normKey) {
-                    delete state.songLibrary[k];
+            if (activeLibraryCategoryFilter === 'nuevas') {
+                const ctx = getMonthlyNewSongsContext();
+                const updated = ensureMonthlyNewSongsBucket().filter(ns => normalizeSongKey(ns?.title) !== normKey);
+                state.monthlyNewSongsByKey[ctx.key] = updated;
+                state.newSongsList = [...updated];
+            } else {
+                if (state.songLibrary && state.songLibrary[normKey]) {
+                    delete state.songLibrary[normKey];
                 }
-            });
-            Object.values(state.days || {}).forEach(dayObj => {
-                if (!dayObj || !Array.isArray(dayObj.songs)) return;
-                dayObj.songs = dayObj.songs.filter(s => normalizeSongKey(s?.title) !== normKey);
-            });
+                Object.keys(state.songLibrary || {}).forEach(k => {
+                    if (normalizeSongKey(state.songLibrary[k]?.title) === normKey) {
+                        delete state.songLibrary[k];
+                    }
+                });
+                Object.values(state.days || {}).forEach(dayObj => {
+                    if (!dayObj || !Array.isArray(dayObj.songs)) return;
+                    dayObj.songs = dayObj.songs.filter(s => normalizeSongKey(s?.title) !== normKey);
+                });
+            }
 
             localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
             renderLibraryList(document.getElementById('input-search-library')?.value || '');
             renderCalendar();
             await CloudRelay.pushDirectorState(currentRoomId, state);
-            showToast(`✓ "${songTitle}" eliminada del repertorio`);
+            showToast(`✓ "${songTitle}" eliminada`);
         }
 
         function formatSongHistoryText(entry) {
@@ -3260,6 +3134,44 @@
 
         function renderLibraryList(q = '') {
             const box = document.getElementById('library-list-container'), query = q.trim().toLowerCase();
+            if (activeLibraryCategoryFilter === 'nuevas') {
+                const ctx = getMonthlyNewSongsContext();
+                const entries = ensureMonthlyNewSongsBucket()
+                    .filter(e => !query || (e.title||'').toLowerCase().includes(query));
+
+                if (!entries.length) {
+                    box.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">No hay canciones nuevas registradas para ${ctx.monthNameUpper}.</p>`;
+                    return;
+                }
+
+                box.innerHTML = '';
+                entries.forEach(s => {
+                    const cleanUrl = normalizeMediaUrl(s.url);
+                    let linkBtn = '';
+                    if (cleanUrl) {
+                        const info = getMediaPlatformInfo(cleanUrl);
+                        linkBtn = `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 border ${info.badgeClass} text-[10.5px] font-extrabold px-2.5 py-1 rounded-lg shrink-0">${info.icon} ${info.label}</a>`;
+                    }
+                    const delBtn = isAdminUnlocked
+                        ? `<button type="button" class="btn-delete-rep-song bg-rose-100 hover:bg-rose-200 border border-rose-300 text-rose-700 text-[10.5px] font-extrabold px-2.5 py-1 rounded-lg cursor-pointer shrink-0">Eliminar</button>`
+                        : '';
+
+                    const itemEl = document.createElement('div');
+                    itemEl.className = 'bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2';
+                    itemEl.innerHTML = `
+                        <div class="min-w-0 flex-1 space-y-1">
+                            <div class="font-extrabold text-sm text-slate-900 truncate">${s.title}</div>
+                            <div class="text-[11px] font-bold text-purple-700">Categoría: ${(s.category === 'adoracion' ? 'Adoración' : 'Alabanza')} • ${ctx.monthNameUpper}</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">${linkBtn}${delBtn}</div>
+                    `;
+                    const dBtn = itemEl.querySelector('.btn-delete-rep-song');
+                    if (dBtn) dBtn.onclick = async () => await deleteSongFromRepertoire(s.title);
+                    box.appendChild(itemEl);
+                });
+                return;
+            }
+
             const entries = getAllSongsWithHistory()
                 .filter(e => (e.category||'alabanza') === activeLibraryCategoryFilter)
                 .filter(e => !query || (e.title||'').toLowerCase().includes(query));
@@ -3396,18 +3308,26 @@
 
         function openLibraryCategory(cat) {
             closeSecondaryOverlays();
-            activeLibraryCategoryFilter = cat === 'adoracion' ? 'adoracion' : 'alabanza';
+            activeLibraryCategoryFilter = (cat === 'adoracion' || cat === 'nuevas') ? cat : 'alabanza';
             const btnAl = document.getElementById('btn-lib-switch-alabanza');
             const btnAd = document.getElementById('btn-lib-switch-adoracion');
+            const btnNw = document.getElementById('btn-lib-switch-nuevas');
             const activeCls = 'text-xs font-extrabold px-3.5 py-2 rounded-xl bg-slate-900 text-white border border-slate-900 cursor-pointer';
             const idleCls = 'text-xs font-extrabold px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 cursor-pointer';
             if (btnAl) btnAl.className = activeLibraryCategoryFilter === 'alabanza' ? activeCls : idleCls;
             if (btnAd) btnAd.className = activeLibraryCategoryFilter === 'adoracion' ? activeCls : idleCls;
+            if (btnNw) {
+                btnNw.classList.remove('hidden');
+                btnNw.className = activeLibraryCategoryFilter === 'nuevas' ? activeCls : idleCls;
+            }
 
             const newForm = document.getElementById('new-songs-director-form');
-            if (newForm) newForm.classList.add('hidden');
+            if (newForm) {
+                if (activeLibraryCategoryFilter === 'nuevas' && isAdminUnlocked) newForm.classList.remove('hidden');
+                else newForm.classList.add('hidden');
+            }
 
-            renderLibraryList('');
+            renderLibraryList(document.getElementById('input-search-library')?.value || '');
             const lm = document.getElementById('library-modal');
             lm.classList.remove('hidden');
             lm.classList.add('flex');
@@ -3457,39 +3377,7 @@
             };
             document.getElementById('nav-tab-repertorio').onclick = () => {
                 setActiveBottomNavTab('repertorio');
-                openRepertoireHubModal();
-            };
-            document.getElementById('btn-close-repertoire-hub').onclick = () => {
-                document.getElementById('repertoire-hub-modal').classList.add('hidden');
-                setActiveBottomNavTab('calendario');
-            };
-            document.getElementById('btn-hub-open-repertoires').onclick = () => openLibraryCategory('alabanza');
-            document.getElementById('btn-hub-open-monthly-new').onclick = () => openMonthlyNewSongsModal();
-
-            document.getElementById('btn-close-monthly-new-songs').onclick = () => {
-                document.getElementById('monthly-new-songs-modal').classList.add('hidden');
-                setActiveBottomNavTab('calendario');
-            };
-            document.getElementById('btn-accept-monthly-new-songs').onclick = e => confirmGreenAndReturnHome(e.currentTarget, 'monthly-new-songs-modal');
-            document.getElementById('btn-add-monthly-new-song').onclick = async () => {
-                const titleInp = document.getElementById('input-monthly-new-song-title');
-                const catSel = document.getElementById('select-monthly-new-song-cat');
-                const urlInp = document.getElementById('input-monthly-new-song-url');
-                const title = (titleInp.value || '').trim();
-                if (!title) return showToast('Escribe el nombre de la canción');
-                const ctx = getMonthlyNewSongsContext();
-                const list = ensureMonthlyNewSongsBucket();
-                const normKey = normalizeSongKey(title);
-                if (!list.some(x => normalizeSongKey(x.title) === normKey)) {
-                    list.push({ title, category: catSel.value || 'alabanza', url: normalizeMediaUrl(urlInp.value) });
-                }
-                state.monthlyNewSongsByKey[ctx.key] = list;
-                state.newSongsList = [...list];
-                titleInp.value = ''; urlInp.value = '';
-                localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
-                openMonthlyNewSongsModal();
-                await CloudRelay.pushDirectorState(currentRoomId, state);
-                showToast(`✓ "${title}" agregada a ${ctx.monthNameUpper}`);
+                openLibraryCategory('alabanza');
             };
 
             document.getElementById('nav-tab-disponibilidad').onclick = () => {
@@ -3665,6 +3553,27 @@
 
             document.getElementById('btn-lib-switch-alabanza').onclick = () => openLibraryCategory('alabanza');
             document.getElementById('btn-lib-switch-adoracion').onclick = () => openLibraryCategory('adoracion');
+            document.getElementById('btn-lib-switch-nuevas').onclick = () => openLibraryCategory('nuevas');
+            document.getElementById('btn-add-new-song-to-list').onclick = async () => {
+                const titleInp = document.getElementById('input-new-song-title');
+                const catSel = document.getElementById('select-new-song-cat');
+                const urlInp = document.getElementById('input-new-song-url');
+                const title = (titleInp.value || '').trim();
+                if (!title) return showToast('Escribe el nombre de la canción');
+                const ctx = getMonthlyNewSongsContext();
+                const list = ensureMonthlyNewSongsBucket();
+                const normKey = normalizeSongKey(title);
+                if (!list.some(x => normalizeSongKey(x.title) === normKey)) {
+                    list.push({ title, category: catSel.value || 'alabanza', url: normalizeMediaUrl(urlInp.value) });
+                }
+                state.monthlyNewSongsByKey[ctx.key] = list;
+                state.newSongsList = [...list];
+                titleInp.value = ''; urlInp.value = '';
+                localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
+                renderLibraryList(document.getElementById('input-search-library')?.value || '');
+                await CloudRelay.pushDirectorState(currentRoomId, state);
+                showToast(`✓ "${title}" agregada a Nuevas (${ctx.monthNameUpper})`);
+            };
             document.getElementById('btn-close-library-modal').onclick = () => { document.getElementById('library-modal').classList.add('hidden'); setActiveBottomNavTab('calendario'); };
             document.getElementById('btn-accept-library').onclick = e => confirmGreenAndReturnHome(e.currentTarget, 'library-modal');
             document.getElementById('input-search-library').oninput = e => renderLibraryList(e.target.value);
@@ -3711,8 +3620,12 @@
                     url: normalizeMediaUrl(r.querySelector('.song-url-input').value)
                 })).filter(s => s.title);
 
+                const ctx = getMonthlyNewSongsContext();
+                let updatedMonthlyNew = [...ensureMonthlyNewSongsBucket()];
+
                 songs.forEach(s => {
                     const k = normalizeSongKey(s.title);
+                    updatedMonthlyNew = updatedMonthlyNew.filter(ns => normalizeSongKey(ns?.title) !== k);
                     if (Array.isArray(state.newSongsList)) {
                         state.newSongsList = state.newSongsList.filter(ns => normalizeSongKey(ns?.title) !== k);
                     }
@@ -3725,6 +3638,9 @@
                     }
                     state.songLibrary[k] = { title: s.title, category: s.category, url: s.url || prev.url || '', history: hist };
                 });
+
+                state.monthlyNewSongsByKey[ctx.key] = updatedMonthlyNew;
+                state.newSongsList = [...updatedMonthlyNew];
                 updateLibraryCounts();
 
                 const isRehearsalChecked = document.getElementById('input-rehearsal').checked;
