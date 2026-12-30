@@ -454,8 +454,8 @@
     </div>
 
     <!-- PESTAÑA DE RESUMEN PERSONAL DEL MES (EN BLANCO) -->
-    <div id="personal-summary-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-md px-4 pt-[calc(env(safe-area-inset-top,0px)+14px)] pb-24">
-        <div class="summary-white-panel rounded-3xl w-full max-w-lg overflow-hidden flex flex-col max-h-[calc(100dvh-env(safe-area-inset-top,0px)-108px)]">
+    <div id="personal-summary-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-md px-4 pt-[calc(env(safe-area-inset-top,0px)+18px)] pb-[calc(env(safe-area-inset-bottom,0px)+104px)]">
+        <div class="summary-white-panel rounded-3xl w-full max-w-lg overflow-hidden flex flex-col max-h-[calc(100dvh-env(safe-area-inset-top,0px)-124px)]">
             <div class="summary-white-header px-5 py-4 flex items-center justify-between gap-3 shrink-0">
                 <div class="flex items-center gap-3 min-w-0">
                     <div class="relative w-14 h-14 rounded-full p-[2px] bg-slate-200 border border-slate-300 shrink-0 shadow-sm">
@@ -481,7 +481,7 @@
     </div>
 
     <!-- SELECTOR CENTRAL DE REPERTORIOS (2 BOTONES GRANDES BLANCO MATTE) -->
-    <div id="repertoire-hub-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/70 backdrop-blur-md px-5 pt-[calc(env(safe-area-inset-top,0px)+14px)] pb-28">
+    <div id="repertoire-hub-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/70 backdrop-blur-md px-5 pt-[calc(env(safe-area-inset-top,0px)+18px)] pb-[calc(env(safe-area-inset-bottom,0px)+104px)]">
         <div class="w-full max-w-md bg-[#10131C] border border-white/15 rounded-3xl p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between gap-2">
                 <h3 class="text-base font-extrabold uppercase text-white">REPERTORIO</h3>
@@ -499,8 +499,8 @@
     </div>
 
     <!-- MODAL CANCIONES NUEVAS DEL MES (BLANCO MATTE) -->
-    <div id="monthly-new-songs-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/70 backdrop-blur-md px-4 pt-[calc(env(safe-area-inset-top,0px)+14px)] pb-24">
-        <div class="bg-[#F4F3EE] border border-[#D6D3C9] rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-env(safe-area-inset-top,0px)-108px)]">
+    <div id="monthly-new-songs-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/70 backdrop-blur-md px-4 pt-[calc(env(safe-area-inset-top,0px)+18px)] pb-[calc(env(safe-area-inset-bottom,0px)+104px)]">
+        <div class="bg-[#F4F3EE] border border-[#D6D3C9] rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-env(safe-area-inset-top,0px)-124px)]">
             <div class="bg-[#FAF9F5] px-5 py-4 border-b border-[#D6D3C9] flex items-center justify-between gap-2 shrink-0">
                 <h3 id="monthly-new-songs-title" class="text-base font-black uppercase text-[#14171F] truncate">CANCIONES NUEVAS ENERO</h3>
                 <button id="btn-close-monthly-new-songs" type="button" class="w-8 h-8 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold cursor-pointer shrink-0">✕</button>
@@ -988,9 +988,9 @@
     </div>
 
     <!-- MODAL REPERTORIO ("ALABANZA", "ADORACIÓN" Y "NUEVAS") -->
-    <div id="library-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/65 backdrop-blur-md px-4 pt-[calc(env(safe-area-inset-top,0px)+14px)] pb-24">
-        <div class="bg-white border border-slate-200 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-env(safe-area-inset-top,0px)-108px)]">
-            <div class="bg-white px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
+    <div id="library-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/65 backdrop-blur-md px-4 pt-[calc(env(safe-area-inset-top,0px)+18px)] pb-[calc(env(safe-area-inset-bottom,0px)+104px)]">
+        <div class="bg-white border border-slate-200 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-env(safe-area-inset-top,0px)-124px)]">
+            <div class="bg-white px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                     <button type="button" id="btn-lib-switch-alabanza" class="text-xs font-extrabold px-3 py-2 rounded-xl bg-slate-900 text-white border border-slate-900 cursor-pointer">Alabanza</button>
                     <button type="button" id="btn-lib-switch-adoracion" class="text-xs font-extrabold px-3 py-2 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 cursor-pointer">Adoración</button>
@@ -999,7 +999,7 @@
                 <button id="btn-close-library-modal" type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer shrink-0">✕</button>
             </div>
 
-            <div id="new-songs-director-form" class="hidden admin-only p-4 border-b border-slate-200 bg-slate-50 space-y-2.5">
+            <div id="new-songs-director-form" class="hidden admin-only p-4 border-b border-slate-200 bg-slate-50 space-y-2.5 shrink-0">
                 <span class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700">Agregar canción nueva para el equipo (Director)</span>
                 <div class="flex gap-2">
                     <input type="text" id="input-new-song-title" placeholder="Nombre de la canción nueva..." class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none">
@@ -1014,11 +1014,11 @@
                 </div>
             </div>
 
-            <div class="p-4 border-b border-slate-200 bg-white">
+            <div class="p-4 border-b border-slate-200 bg-white shrink-0">
                 <input type="text" id="input-search-library" placeholder="Buscar canción..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none">
             </div>
             <div id="library-list-container" class="p-4 space-y-2.5 overflow-y-auto flex-1 bg-white"></div>
-            <div class="p-4 border-t border-slate-200 bg-white">
+            <div class="p-4 border-t border-slate-200 bg-white shrink-0">
                 <button type="button" id="btn-accept-library" class="w-full bg-[#3B66DF] text-white text-sm font-extrabold py-3 rounded-xl shadow cursor-pointer">Aceptar</button>
             </div>
         </div>
