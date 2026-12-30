@@ -444,8 +444,8 @@
     </div>
 
     <!-- PESTAÑA DE RESUMEN PERSONAL DEL MES (EN BLANCO) -->
-    <div id="personal-summary-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-md p-4">
-        <div class="summary-white-panel rounded-3xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+    <div id="personal-summary-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-md px-4 pt-[calc(env(safe-area-inset-top,0px)+14px)] pb-24">
+        <div class="summary-white-panel rounded-3xl w-full max-w-lg overflow-hidden flex flex-col max-h-[calc(100dvh-env(safe-area-inset-top,0px)-108px)]">
             <div class="summary-white-header px-5 py-4 flex items-center justify-between gap-3 shrink-0">
                 <div class="flex items-center gap-3 min-w-0">
                     <div class="relative w-14 h-14 rounded-full p-[2px] bg-slate-200 border border-slate-300 shrink-0 shadow-sm">
@@ -817,8 +817,8 @@
     </div>
 
     <!-- MODAL EDICIÓN DE DÍA (DIRECTOR) -->
-    <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
-        <div class="bg-[#10131C] border border-white/15 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md px-4 pt-[calc(env(safe-area-inset-top,0px)+14px)] pb-6">
+        <div class="bg-[#10131C] border border-white/15 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-env(safe-area-inset-top,0px)-36px)]">
             <div class="bg-[#07090E] px-5 py-4 border-b border-white/10 flex items-center justify-between">
                 <h3 id="modal-day-title" class="text-lg font-extrabold text-white">Editar Servicio</h3>
                 <button id="btn-close-modal" type="button" class="w-8 h-8 rounded-lg bg-white/10 text-white cursor-pointer">✕</button>
