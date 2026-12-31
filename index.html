@@ -8,11 +8,11 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Turno Worship">
     <meta name="theme-color" content="#0A0D14">
-    <link id="dynamic-manifest" rel="manifest" href="/turnoworship/manifest.json?v=5">
-    <link id="dynamic-apple-icon" rel="apple-touch-icon" sizes="180x180" href="/turnoworship/Gemini_Generated_Image_20e73c9f67289eb6.jpeg?v=5">
-    <link id="dynamic-favicon" rel="icon" type="image/jpeg" href="/turnoworship/Gemini_Generated_Image_20e73c9f67289eb6.jpeg?v=5">
+    <link id="dynamic-manifest" rel="manifest" href="/turnoworship/manifest.json?v=6">
+    <link id="dynamic-apple-icon" rel="apple-touch-icon" sizes="180x180" href="/turnoworship/Gemini_Generated_Image_20e73c9f67289eb6.jpeg?v=6">
+    <link id="dynamic-favicon" rel="icon" type="image/jpeg" href="/turnoworship/Gemini_Generated_Image_20e73c9f67289eb6.jpeg?v=6">
     <script>
-        const APP_ICON_SRC = '/turnoworship/Gemini_Generated_Image_20e73c9f67289eb6.jpeg?v=5';
+        const APP_ICON_SRC = '/turnoworship/Gemini_Generated_Image_20e73c9f67289eb6.jpeg?v=6';
 
         (function applyCustomAppIcon() {
             try {
@@ -1030,7 +1030,26 @@
         let activeLibraryCategoryFilter = 'alabanza', lastSyncedHash = '';
         let activeAvailScope = 'current';
         let activeRosterScope = 'current';
+        let isSyncingFromCloud = false;
 
+        function showToast(msg) {
+            const c = document.getElementById('toast-container');
+            if (!c) return;
+            const t = document.createElement('div');
+            t.className = 'bg-[#121621]/95 border border-[#3B66DF]/50 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-2xl';
+            t.textContent = msg;
+            c.appendChild(t);
+            setTimeout(() => t.remove(), 3500);
+        }
+
+        window.addEventListener('error', (e) => {
+            showToast(`Error: ${e.message || 'JS'}`);
+        });
+        window.addEventListener('unhandledrejection', (e) => {
+            showToast(`Promesa: ${e.reason?.message || e.reason || 'fallo'}`);
+        });
+
+        /* ... el resto de funciones permanece igual que en index-6.html ... */
         function isRegularServiceDay(year, month, dayNum) {
             const dow = new Date(year, month, dayNum).getDay();
             if (year === 2027 && (month === 0 || month === 1)) {
@@ -1856,44 +1875,6 @@
             st.alertHistory = list.slice(-25);
         }
 
-        async function sendAvailabilityRequestAlert(targetMember = '') {
-            const nowTs = Date.now();
-            const actorSig = getCurrentActorSignature();
-            const cleanTarget = (targetMember || '').trim();
-            const alertText = 'Marcar disponibilidad';
-            const alertEntry = {
-                id: `al_${nowTs}_${Math.random().toString(36).slice(2, 6)}`,
-                ts: nowTs,
-                text: alertText,
-                type: 'availability',
-                day: 0,
-                color: 'orange',
-                actor: actorSig,
-                targetMember: cleanTarget,
-                mentionedMembers: []
-            };
-            appendAlertToHistory(state, alertEntry);
-            acknowledgedAlertIds.add(alertEntry.id);
-            saveAlertsPersistence();
-
-            state.lastAlertTs = nowTs;
-            state.lastAlertMsg = alertText;
-            state.lastAlertType = 'availability';
-            state.lastAlertDay = 0;
-            state.lastAlertColor = 'orange';
-            state.lastAlertActor = actorSig;
-            state.lastAlertTarget = cleanTarget;
-            state.lastAlertMembers = [];
-            localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
-
-            const ok = await CloudRelay.pushDirectorState(currentRoomId, state);
-            if (ok) {
-                showToast(cleanTarget
-                    ? `✓ Aviso "Marcar disponibilidad" enviado a ${cleanTarget}`
-                    : '✓ Aviso "Marcar disponibilidad" enviado a todos');
-            }
-        }
-
         function renderDirectorAvailabilityStatusList() {
             const listBox = document.getElementById('director-avail-status-list');
             const summaryEl = document.getElementById('director-avail-summary');
@@ -1988,26 +1969,18 @@
                 const monthlyMap = (st.monthlyNewSongsByKey && typeof st.monthlyNewSongsByKey === 'object') ? st.monthlyNewSongsByKey : {};
                 const curNewSongs = Array.isArray(monthlyMap[ctx.key]) ? monthlyMap[ctx.key] : (Array.isArray(st.newSongsList) ? st.newSongsList : []);
                 const payload = {
-                    year: st.year,
-                    month: st.month,
-                    customTitle: st.customTitle,
-                    days: st.days || {},
-                    roleColors: st.roleColors || ROLE_COLORS,
-                    musicians: st.musicians || DEFAULT_MUSICIANS,
-                    adminPin: st.adminPin || '1234',
-                    songLibrary: st.songLibrary || {},
-                    newSongsList: curNewSongs,
+                    year: st.year, month: st.month, customTitle: st.customTitle,
+                    days: st.days || {}, roleColors: st.roleColors || ROLE_COLORS,
+                    musicians: st.musicians || DEFAULT_MUSICIANS, adminPin: st.adminPin || '1234',
+                    songLibrary: st.songLibrary || {}, newSongsList: curNewSongs,
                     monthlyNewSongsByKey: { ...monthlyMap, [ctx.key]: curNewSongs },
                     nextMonthPrepOpenDay: Number(st.nextMonthPrepOpenDay || 0),
                     nextMonthData: st.nextMonthData || null,
                     alertHistory: Array.isArray(st.alertHistory) ? st.alertHistory.slice(-25) : [],
                     resetVersion: PRODUCTION_RESET_VERSION,
-                    lastAlertTs: st.lastAlertTs || 0,
-                    lastAlertMsg: st.lastAlertMsg || '',
-                    lastAlertType: st.lastAlertType || 'day',
-                    lastAlertDay: Number(st.lastAlertDay || 0),
-                    lastAlertActor: st.lastAlertActor || '',
-                    lastAlertColor: st.lastAlertColor || 'blue',
+                    lastAlertTs: st.lastAlertTs || 0, lastAlertMsg: st.lastAlertMsg || '',
+                    lastAlertType: st.lastAlertType || 'day', lastAlertDay: Number(st.lastAlertDay || 0),
+                    lastAlertActor: st.lastAlertActor || '', lastAlertColor: st.lastAlertColor || 'blue',
                     lastAlertTarget: st.lastAlertTarget || '',
                     lastAlertMembers: Array.isArray(st.lastAlertMembers) ? st.lastAlertMembers : [],
                     updatedAt: Date.now()
@@ -2019,10 +1992,8 @@
             async function pushMemberData(r, m, st) {
                 if (!m) return false;
                 return await fbPatch(`${baseUrl(r)}/members/${cleanKey(m)}`, {
-                    member: m,
-                    availability: st.availability?.[m] || {},
-                    photo_v2: st.profilePhotos?.[m] || '',
-                    updatedAt: Date.now()
+                    member: m, availability: st.availability?.[m] || {},
+                    photo_v2: st.profilePhotos?.[m] || '', updatedAt: Date.now()
                 });
             }
             async function pushSingerKeyUpdate(r, d, idx, k, alertMsg) {
@@ -2044,41 +2015,25 @@
                     : `${singerName} eligió tono ${k}`);
                 const alertEntry = {
                     id: `al_${nowTs}_${Math.random().toString(36).slice(2, 6)}`,
-                    ts: nowTs,
-                    text: finalMsg,
-                    type: 'day',
-                    day: dayNum,
-                    color: 'blue',
-                    actor: actorSig,
-                    targetMember: '',
-                    mentionedMembers: mentioned
+                    ts: nowTs, text: finalMsg, type: 'day', day: dayNum, color: 'blue',
+                    actor: actorSig, targetMember: '', mentionedMembers: mentioned
                 };
                 appendAlertToHistory(state, alertEntry);
                 acknowledgedAlertIds.add(alertEntry.id);
                 saveAlertsPersistence();
 
-                state.lastAlertTs = nowTs;
-                state.lastAlertMsg = alertEntry.text;
-                state.lastAlertType = 'day';
-                state.lastAlertDay = dayNum;
-                state.lastAlertActor = actorSig;
-                state.lastAlertColor = 'blue';
-                state.lastAlertTarget = '';
-                state.lastAlertMembers = mentioned;
+                Object.assign(state, {
+                    lastAlertTs: nowTs, lastAlertMsg: alertEntry.text, lastAlertType: 'day',
+                    lastAlertDay: dayNum, lastAlertActor: actorSig, lastAlertColor: 'blue',
+                    lastAlertTarget: '', lastAlertMembers: mentioned
+                });
                 localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
 
                 await fbPut(`${b}/director/days/${dayNum}/songs/${songIdx}/key`, k);
                 await fbPatch(`${b}/director`, {
-                    alertHistory: state.alertHistory,
-                    lastAlertTs: nowTs,
-                    lastAlertMsg: alertEntry.text,
-                    lastAlertType: 'day',
-                    lastAlertDay: dayNum,
-                    lastAlertActor: actorSig,
-                    lastAlertColor: 'blue',
-                    lastAlertTarget: '',
-                    lastAlertMembers: mentioned,
-                    updatedAt: nowTs
+                    alertHistory: state.alertHistory, lastAlertTs: nowTs, lastAlertMsg: alertEntry.text,
+                    lastAlertType: 'day', lastAlertDay: dayNum, lastAlertActor: actorSig,
+                    lastAlertColor: 'blue', lastAlertTarget: '', lastAlertMembers: mentioned, updatedAt: nowTs
                 });
             }
             async function pullFullRoomState(r) {
@@ -2114,16 +2069,6 @@
             return { pushDirectorState, pushMemberData, pushSingerKeyUpdate, pullFullRoomState };
         })();
 
-        function showToast(msg) {
-            const c = document.getElementById('toast-container');
-            if (!c) return;
-            const t = document.createElement('div');
-            t.className = 'bg-[#121621]/95 border border-[#3B66DF]/50 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-2xl';
-            t.textContent = msg;
-            c.appendChild(t);
-            setTimeout(() => t.remove(), 3500);
-        }
-
         function buildRotationForMonth(year, month) {
             const total = new Date(year, month + 1, 0).getDate(), res = {};
             for (let d = 1; d <= total; d++) {
@@ -2137,30 +2082,12 @@
             const y = realNow.getFullYear();
             const m = realNow.getMonth();
             return {
-                year: y,
-                month: m,
-                customTitle: MONTH_NAMES[m],
-                days: buildRotationForMonth(y, m),
-                roleColors: { ...ROLE_COLORS },
-                musicians: [...DEFAULT_MUSICIANS],
-                availability: {},
-                adminPin: '1234',
-                songLibrary: {},
-                newSongsList: [],
-                monthlyNewSongsByKey: {},
-                profilePhotos: {},
-                nextMonthPrepOpenDay: 0,
-                nextMonthData: null,
-                alertHistory: [],
-                resetVersion: PRODUCTION_RESET_VERSION,
-                lastAlertTs: 0,
-                lastAlertMsg: '',
-                lastAlertType: 'day',
-                lastAlertDay: 0,
-                lastAlertActor: '',
-                lastAlertColor: 'blue',
-                lastAlertTarget: '',
-                lastAlertMembers: []
+                year: y, month: m, customTitle: MONTH_NAMES[m], days: buildRotationForMonth(y, m),
+                roleColors: { ...ROLE_COLORS }, musicians: [...DEFAULT_MUSICIANS], availability: {},
+                adminPin: '1234', songLibrary: {}, newSongsList: [], monthlyNewSongsByKey: {}, profilePhotos: {},
+                nextMonthPrepOpenDay: 0, nextMonthData: null, alertHistory: [], resetVersion: PRODUCTION_RESET_VERSION,
+                lastAlertTs: 0, lastAlertMsg: '', lastAlertType: 'day', lastAlertDay: 0, lastAlertActor: '',
+                lastAlertColor: 'blue', lastAlertTarget: '', lastAlertMembers: []
             };
         }
 
@@ -2176,9 +2103,7 @@
 
             if (!monthChanged && !(realDay === 1 && !alreadyResetFirstDay)) return false;
 
-            if (realDay === 1) {
-                localStorage.setItem('turno_worship_first_day_reset_v1', firstOfMonthCycleKey);
-            }
+            if (realDay === 1) localStorage.setItem('turno_worship_first_day_reset_v1', firstOfMonthCycleKey);
 
             const prepared = state.nextMonthData;
             const hasPreparedForNewMonth = prepared && prepared.year === realYear && prepared.month === realMonth && prepared.days && Object.keys(prepared.days).length > 0;
@@ -2187,9 +2112,7 @@
             state.month = realMonth;
             state.customTitle = MONTH_NAMES[realMonth];
             state.days = hasPreparedForNewMonth ? prepared.days : buildRotationForMonth(realYear, realMonth);
-            if (!hasPreparedForNewMonth) {
-                state.availability = {};
-            }
+            if (!hasPreparedForNewMonth) state.availability = {};
             state.nextMonthData = null;
             state.nextMonthPrepOpenDay = 0;
             lastSyncedHash = '';
@@ -2210,7 +2133,7 @@
             renderNextMonthPrepPanel();
             renderPendingAlertsStack();
 
-            if (pushToCloud) {
+            if (pushToCloud && isAdminUnlocked) {
                 await CloudRelay.pushDirectorState(currentRoomId, state);
             }
             return true;
@@ -2224,20 +2147,14 @@
             const clean = (rawUrl || '').trim();
             if (!clean) return '';
             if (/^https?:\/\//i.test(clean)) return clean;
-            if (/^(www\.|youtu\.be|youtube\.com|m\.youtube\.com|open\.spotify\.com)/i.test(clean)) {
-                return 'https://' + clean;
-            }
+            if (/^(www\.|youtu\.be|youtube\.com|m\.youtube\.com|open\.spotify\.com)/i.test(clean)) return 'https://' + clean;
             return clean;
         }
 
         function getMediaPlatformInfo(url) {
             const u = (url || '').toLowerCase();
-            if (u.includes('spotify.com')) {
-                return { label: 'Spotify', icon: '🎧', badgeClass: 'bg-emerald-100 border-emerald-300 text-emerald-800' };
-            }
-            if (u.includes('youtube.com') || u.includes('youtu.be')) {
-                return { label: 'YouTube', icon: '▶', badgeClass: 'bg-red-100 border-red-300 text-red-700' };
-            }
+            if (u.includes('spotify.com')) return { label: 'Spotify', icon: '🎧', badgeClass: 'bg-emerald-100 border-emerald-300 text-emerald-800' };
+            if (u.includes('youtube.com') || u.includes('youtu.be')) return { label: 'YouTube', icon: '▶', badgeClass: 'bg-red-100 border-red-300 text-red-700' };
             return { label: 'Escuchar', icon: '🔗', badgeClass: 'bg-blue-100 border-blue-300 text-blue-800' };
         }
 
@@ -2247,16 +2164,8 @@
                 const clean = (title || '').trim();
                 if (!clean) return null;
                 const k = normalizeSongKey(clean);
-                if (!map[k]) {
-                    map[k] = {
-                        keyId: k,
-                        title: clean,
-                        category: category || 'alabanza',
-                        url: normalizeMediaUrl(url || ''),
-                        isUpcomingNew,
-                        history: []
-                    };
-                } else {
+                if (!map[k]) map[k] = { keyId: k, title: clean, category: category || 'alabanza', url: normalizeMediaUrl(url || ''), isUpcomingNew, history: [] };
+                else {
                     if (url && !map[k].url) map[k].url = normalizeMediaUrl(url);
                     if (isUpcomingNew) map[k].isUpcomingNew = true;
                 }
@@ -2271,9 +2180,7 @@
                         if (!h?.singer && !h?.key) return;
                         const s = (h.singer || 'Sin cantante').trim();
                         const ky = (h.key || 'Pendiente').trim();
-                        if (!entry.history.some(x => x.singer === s && x.key === ky)) {
-                            entry.history.push({ singer: s, key: ky });
-                        }
+                        if (!entry.history.some(x => x.singer === s && x.key === ky)) entry.history.push({ singer: s, key: ky });
                     });
                 }
             });
@@ -2288,9 +2195,7 @@
                     if (singer || (key && key !== 'Pendiente')) {
                         const sLabel = singer || 'Sin cantante';
                         const kLabel = key || 'Pendiente';
-                        if (!entry.history.some(x => x.singer === sLabel && x.key === kLabel)) {
-                            entry.history.push({ singer: sLabel, key: kLabel });
-                        }
+                        if (!entry.history.some(x => x.singer === sLabel && x.key === kLabel)) entry.history.push({ singer: sLabel, key: kLabel });
                     }
                 });
             });
@@ -2308,13 +2213,9 @@
                 state.monthlyNewSongsByKey[ctx.key] = updated;
                 state.newSongsList = [...updated];
             } else {
-                if (state.songLibrary && state.songLibrary[normKey]) {
-                    delete state.songLibrary[normKey];
-                }
+                if (state.songLibrary && state.songLibrary[normKey]) delete state.songLibrary[normKey];
                 Object.keys(state.songLibrary || {}).forEach(k => {
-                    if (normalizeSongKey(state.songLibrary[k]?.title) === normKey) {
-                        delete state.songLibrary[k];
-                    }
+                    if (normalizeSongKey(state.songLibrary[k]?.title) === normKey) delete state.songLibrary[k];
                 });
                 Object.values(state.days || {}).forEach(dayObj => {
                     if (!dayObj || !Array.isArray(dayObj.songs)) return;
@@ -2338,35 +2239,20 @@
             if (!svc) return [];
             const order = [];
             const byKey = new Map();
-
             const addRoleToPerson = (rawName, roleCode) => {
                 const clean = (rawName || '').trim();
                 if (!clean) return;
                 const key = clean.toLowerCase();
-                if (!byKey.has(key)) {
-                    const entry = { name: clean, roles: [] };
-                    byKey.set(key, entry);
-                    order.push(entry);
-                }
+                if (!byKey.has(key)) { byKey.set(key, { name: clean, roles: [] }); order.push(byKey.get(key)); }
                 const target = byKey.get(key);
                 if (!target.roles.includes(roleCode)) target.roles.push(roleCode);
             };
-
-            const singleRoles = [
-                ['D', (svc.D || '').trim()],
-                ['K', (svc.K || '').trim()],
-                ['B', (svc.B || '').trim()],
-                ['EG1', (svc.EG1 ?? svc.EG ?? '').trim()],
-                ['EG2', (svc.EG2 || '').trim()],
-                ['AG', (svc.AG || '').trim()]
-            ];
-            singleRoles.forEach(([rk, name]) => { if (name) addRoleToPerson(name, rk); });
-
+            [['D', (svc.D || '').trim()], ['K', (svc.K || '').trim()], ['B', (svc.B || '').trim()],
+             ['EG1', (svc.EG1 ?? svc.EG ?? '').trim()], ['EG2', (svc.EG2 || '').trim()], ['AG', (svc.AG || '').trim()]]
+                .forEach(([rk, name]) => { if (name) addRoleToPerson(name, rk); });
             (svc.V || '').split(',').map(v => v.trim()).filter(Boolean).forEach(vName => addRoleToPerson(vName, 'V'));
-
             const soundName = (svc.S || '').trim();
             if (soundName) addRoleToPerson(soundName, 'S');
-
             return order;
         }
 
@@ -2374,18 +2260,10 @@
             const clean = (person?.name || '').trim();
             const roles = Array.isArray(person?.roles) && person.roles.length ? person.roles : ['♪'];
             if (!clean) return '';
-
             const photo = getMemberPhotoUrl(clean);
             const initials = clean.slice(0, 2).toUpperCase();
-            const mediaHtml = photo
-                ? `<img src="${photo}" alt="${clean}">`
-                : `<span class="featured-member-initials">${initials}</span>`;
-
-            const badgesHtml = roles.map(rk => {
-                const bg = ROLE_COLORS[rk] || '#3B66DF';
-                return `<span class="featured-role-chip" style="background-color:${bg};">${rk}</span>`;
-            }).join('');
-
+            const mediaHtml = photo ? `<img src="${photo}" alt="${clean}">` : `<span class="featured-member-initials">${initials}</span>`;
+            const badgesHtml = roles.map(rk => `<span class="featured-role-chip" style="background-color:${ROLE_COLORS[rk] || '#3B66DF'};">${rk}</span>`).join('');
             return `
                 <div class="featured-member-col">
                     <div class="featured-member-box">${mediaHtml}</div>
@@ -2401,16 +2279,11 @@
             const clean = (person?.name || '').trim();
             const roles = Array.isArray(person?.roles) && person.roles.length ? person.roles : ['♪'];
             if (!clean) return '';
-
             const primaryRole = roles[0];
             const bg = ROLE_COLORS[primaryRole] || '#3B66DF';
             const photo = getMemberPhotoUrl(clean);
             const initials = clean.slice(0, 2).toUpperCase();
-
-            const mediaHtml = photo
-                ? `<img src="${photo}" alt="${clean}">`
-                : `<span class="upcoming-mini-initials">${initials}</span>`;
-
+            const mediaHtml = photo ? `<img src="${photo}" alt="${clean}">` : `<span class="upcoming-mini-initials">${initials}</span>`;
             return `
                 <div class="upcoming-mini-thumb" title="${clean} (${roles.join(', ')})">
                     ${mediaHtml}
@@ -2421,42 +2294,27 @@
 
         function isCalendarDayInPast(year, month, dayNum) {
             const today = new Date();
-            const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
-            const targetStart = new Date(year, month, dayNum).getTime();
-            return targetStart < todayStart;
+            return new Date(year, month, dayNum).getTime() < new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
         }
 
         function attachHorizontalCarouselBehavior(scroller) {
             if (!scroller) return;
             let startX = 0, startY = 0, didHorizontalDrag = false;
-
             scroller.addEventListener('touchstart', ev => {
                 if (!ev.touches || !ev.touches.length) return;
-                didHorizontalDrag = false;
-                startX = ev.touches[0].clientX;
-                startY = ev.touches[0].clientY;
+                didHorizontalDrag = false; startX = ev.touches[0].clientX; startY = ev.touches[0].clientY;
                 ev.stopPropagation();
             }, { passive: true });
-
             scroller.addEventListener('touchmove', ev => {
                 if (!ev.touches || !ev.touches.length) return;
-                const dx = Math.abs(ev.touches[0].clientX - startX);
-                const dy = Math.abs(ev.touches[0].clientY - startY);
-                if (dx > 7 && dx > dy) didHorizontalDrag = true;
+                if (Math.abs(ev.touches[0].clientX - startX) > 7 && Math.abs(ev.touches[0].clientX - startX) > Math.abs(ev.touches[0].clientY - startY)) didHorizontalDrag = true;
                 ev.stopPropagation();
             }, { passive: true });
-
             scroller.addEventListener('touchend', ev => {
                 ev.stopPropagation();
-                if (didHorizontalDrag) {
-                    scroller.dataset.dragged = '1';
-                    setTimeout(() => { delete scroller.dataset.dragged; didHorizontalDrag = false; }, 140);
-                }
+                if (didHorizontalDrag) { scroller.dataset.dragged = '1'; setTimeout(() => { delete scroller.dataset.dragged; didHorizontalDrag = false; }, 140); }
             }, { passive: true });
-
-            scroller.addEventListener('click', ev => {
-                if (scroller.dataset.dragged === '1') ev.stopPropagation();
-            }, true);
+            scroller.addEventListener('click', ev => { if (scroller.dataset.dragged === '1') ev.stopPropagation(); }, true);
         }
 
         function getServiceScheduleSubtitle(dowIdx, isRehearsal, rehearsalTime, isInactive) {
@@ -2473,169 +2331,137 @@
             const upcomingSection = document.getElementById('upcoming-services-section');
             if (!featuredContainer || !upcomingList) return;
 
-            featuredContainer.innerHTML = '';
-            upcomingList.innerHTML = '';
+            try {
+                featuredContainer.innerHTML = '';
+                upcomingList.innerHTML = '';
 
-            const disp = getDisplayedCalendarMonthInfo();
-            const dispYear = disp.year;
-            const dispMonth = disp.month;
-            const titleEl = document.getElementById('poster-title');
-            if (titleEl) {
-                titleEl.textContent = disp.isPreview ? MONTH_NAMES[dispMonth] : (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
-            }
+                const disp = getDisplayedCalendarMonthInfo();
+                const dispYear = disp.year;
+                const dispMonth = disp.month;
+                const titleEl = document.getElementById('poster-title');
+                if (titleEl) titleEl.textContent = disp.isPreview ? MONTH_NAMES[dispMonth] : (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
 
-            const sourceDays = disp.isPreview
-                ? ((state.nextMonthData && state.nextMonthData.year === dispYear && state.nextMonthData.month === dispMonth && state.nextMonthData.days) || buildRotationForMonth(dispYear, dispMonth))
-                : (state.days || {});
+                const sourceDays = disp.isPreview
+                    ? ((state.nextMonthData && state.nextMonthData.year === dispYear && state.nextMonthData.month === dispMonth && state.nextMonthData.days) || buildRotationForMonth(dispYear, dispMonth))
+                    : (state.days || {});
 
-            const totalDays = new Date(dispYear, dispMonth + 1, 0).getDate();
-            const visibleDays = [];
+                const totalDays = new Date(dispYear, dispMonth + 1, 0).getDate();
+                const visibleDays = [];
 
-            for (let d = 1; d <= totalDays; d++) {
-                if (!disp.isPreview && isCalendarDayInPast(dispYear, dispMonth, d)) continue;
-
-                const dowIdx = new Date(dispYear, dispMonth, d).getDay();
-                const isRegular = isRegularServiceDay(dispYear, dispMonth, d);
-                const svc = sourceDays?.[d];
-                const isRehearsal = !!(svc && svc.isRehearsal);
-                const isExtraService = !!(svc && svc.extraService);
-                const isActiveService = !!(svc && svc.active && !isRehearsal);
-                const isInactive = !isRehearsal && !isActiveService && (isRegular || isExtraService);
-
-                if (!isRegular && !isRehearsal && !isActiveService && !isExtraService) continue;
-                visibleDays.push({ d, dowIdx, svc, isRehearsal, isActiveService, isInactive });
-            }
-
-            if (!visibleDays.length) {
-                featuredContainer.innerHTML = `
-                    <div class="featured-service-card rounded-[26px] p-6 text-center space-y-2">
-                        <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-teal-700">✦ PRÓXIMO SERVICIO</span>
-                        <p class="text-sm font-bold text-slate-600">No quedan servicios programados en este mes.</p>
-                    </div>
-                `;
-                if (upcomingSection) upcomingSection.classList.add('hidden');
-                return;
-            }
-
-            const nextItem = visibleDays[0];
-            const nextDayStr = String(nextItem.d).padStart(2, '0');
-            const nextDowFull = DAY_FULL_NAMES[nextItem.dowIdx];
-            const nextSubtitle = getServiceScheduleSubtitle(nextItem.dowIdx, nextItem.isRehearsal, nextItem.svc?.rehearsalTime, nextItem.isInactive);
-            const nextSongs = Array.isArray(nextItem.svc?.songs) ? nextItem.svc.songs : [];
-            const nextHasNew = !nextItem.isInactive && !nextItem.isRehearsal && nextSongs.some(s => s.isNew);
-            const nextParticipants = (nextItem.isInactive || nextItem.isRehearsal) ? [] : collectDayParticipantsMerged(nextItem.svc);
-
-            const featuredCard = document.createElement('div');
-            featuredCard.setAttribute('role', 'button');
-            featuredCard.setAttribute('tabindex', '0');
-            featuredCard.className = `day-card-interactive ${nextItem.isRehearsal ? 'featured-rehearsal-card' : 'featured-service-card'} rounded-[26px] p-5 flex flex-col gap-4`;
-
-            const featuredMembersHtml = nextItem.isRehearsal
-                ? `<div class="bg-white/15 border border-white/35 rounded-2xl px-4 py-4 flex items-center justify-between gap-2">
-                        <span class="text-base font-black text-white uppercase tracking-wide">DÍA DE ENSAYO</span>
-                        <span class="bg-white text-emerald-800 text-xs font-black px-3 py-1 rounded-full uppercase">${(nextItem.svc?.rehearsalTime || '7:00 PM')}</span>
-                   </div>`
-                : nextItem.isInactive
-                    ? `<div class="bg-[#FAF9F5] border border-[#D6D3C9] rounded-2xl px-4 py-4 text-xs font-bold text-slate-500 flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-slate-400"></span>
-                            <span>Servicio inactivo</span>
-                       </div>`
-                    : (nextParticipants.length
-                        ? `<div class="row-avatars-scroller">${nextParticipants.map(p => renderFeaturedMemberItem(p)).join('')}</div>`
-                        : `<div class="bg-[#FAF9F5] border border-[#D6D3C9] rounded-2xl px-4 py-4 text-xs font-semibold text-slate-600 flex items-center gap-2">
-                                <span class="w-2 h-2 rounded-full bg-slate-400"></span>
-                                <span>Sin integrantes asignados aún</span>
-                           </div>`);
-
-            featuredCard.innerHTML = `
-                <div class="flex items-start justify-between gap-2">
-                    <div class="space-y-2">
-                        <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] ${nextItem.isRehearsal ? 'text-emerald-100' : nextItem.isInactive ? 'text-slate-500' : 'text-teal-700'}">
-                            <span>✦</span>
-                            <span>${nextItem.isRehearsal ? 'DÍA DE ENSAYO' : 'PRÓXIMO SERVICIO'}</span>
-                        </div>
-                        <div class="flex items-center gap-3 pt-0.5">
-                            <span class="featured-day-box" style="${nextItem.isRehearsal ? 'background:rgba(0,0,0,0.28);color:#FFFFFF;border-color:rgba(255,255,255,0.4);box-shadow:none;' : ''}">${nextDayStr}</span>
-                            <div class="min-w-0">
-                                <div class="text-[17px] font-black ${nextItem.isRehearsal ? 'text-white' : 'text-[#14171F]'} tracking-wide leading-tight">${nextDowFull}</div>
-                                <div class="text-[12.5px] font-semibold ${nextItem.isRehearsal ? 'text-emerald-50' : nextItem.isInactive ? 'text-slate-500' : 'text-slate-600'} mt-0.5">${nextSubtitle}</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        ${nextHasNew ? '<span class="nueva-badge-pill">NUEVA</span>' : ''}
-                        ${!nextItem.isRehearsal && !nextItem.isInactive && nextSongs.length ? `<span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#FAF9F5] border border-[#D6D3C9] text-[#14171F] shadow-sm">♪ ${nextSongs.length}</span>` : ''}
-                    </div>
-                </div>
-                ${featuredMembersHtml}
-                <div class="pt-0.5">
-                    <span class="${nextItem.isRehearsal ? 'bg-white text-emerald-800' : 'featured-details-pill text-[#14171F]'} inline-flex items-center gap-1.5 text-[12px] font-extrabold px-4 py-2 rounded-full shadow-sm">
-                        <span>${nextItem.isRehearsal ? 'Ver día de ensayo' : nextItem.isInactive ? 'Servicio inactivo' : 'Ver detalles del servicio'}</span>
-                        <span>›</span>
-                    </span>
-                </div>
-            `;
-
-            attachHorizontalCarouselBehavior(featuredCard.querySelector('.row-avatars-scroller'));
-            featuredCard.onclick = () => {
-                playSingleToneBeep();
-                if (isAdminUnlocked) openEditModal(nextItem.d, disp.isPreview);
-                else openSetlistViewModal(nextItem.d, disp.isPreview);
-            };
-            featuredContainer.appendChild(featuredCard);
-
-            const restItems = visibleDays.slice(1);
-            if (!restItems.length) {
-                if (upcomingSection) upcomingSection.classList.add('hidden');
-                return;
-            }
-            if (upcomingSection) upcomingSection.classList.remove('hidden');
-
-            restItems.forEach(item => {
-                const dayStr = String(item.d).padStart(2, '0');
-                const dowFull = DAY_FULL_NAMES[item.dowIdx];
-                const participants = (item.isInactive || item.isRehearsal) ? [] : collectDayParticipantsMerged(item.svc);
-
-                const row = document.createElement('div');
-                row.setAttribute('role', 'button');
-                row.setAttribute('tabindex', '0');
-                row.className = `day-card-interactive ${item.isRehearsal ? 'upcoming-rehearsal-card' : 'upcoming-row-card'} rounded-[18px] px-3.5 py-2.5 flex items-center justify-between gap-2.5`;
-
-                let rightContentHtml = '';
-                if (item.isRehearsal) {
-                    const rTime = (item.svc?.rehearsalTime || '').trim() || '7:00 PM';
-                    rightContentHtml = `<div class="flex items-center gap-1.5 min-w-0"><span class="text-[12px] font-black text-white uppercase tracking-wide truncate">DÍA DE ENSAYO • ${rTime}</span></div>`;
-                } else if (item.isInactive) {
-                    rightContentHtml = `<div class="flex items-center gap-1.5 min-w-0"><span class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span><span class="text-[11.5px] font-bold text-slate-500 truncate">Servicio inactivo</span></div>`;
-                } else if (participants.length > 0) {
-                    const visibleThumbs = participants.slice(0, 4).map(p => renderUpcomingMiniThumb(p)).join('');
-                    const extraCount = participants.length > 4
-                        ? `<span class="text-[10px] font-extrabold text-[#14171F] bg-[#FAF9F5] border border-[#D6D3C9] px-1.5 py-1 rounded-md shrink-0">+${participants.length - 4}</span>`
-                        : '';
-                    rightContentHtml = `<div class="flex items-center gap-1.5 shrink-0">${visibleThumbs}${extraCount}</div>`;
-                } else {
-                    rightContentHtml = `<div class="flex items-center gap-1.5 min-w-0"><span class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span><span class="text-[11.5px] font-semibold text-slate-500 truncate">Sin integrantes asignados aún</span></div>`;
+                for (let d = 1; d <= totalDays; d++) {
+                    if (!disp.isPreview && isCalendarDayInPast(dispYear, dispMonth, d)) continue;
+                    const dowIdx = new Date(dispYear, dispMonth, d).getDay();
+                    const isRegular = isRegularServiceDay(dispYear, dispMonth, d);
+                    const svc = sourceDays?.[d];
+                    const isRehearsal = !!(svc && svc.isRehearsal);
+                    const isExtraService = !!(svc && svc.extraService);
+                    const isActiveService = !!(svc && svc.active && !isRehearsal);
+                    const isInactive = !isRehearsal && !isActiveService && (isRegular || isExtraService);
+                    if (!isRegular && !isRehearsal && !isActiveService && !isExtraService) continue;
+                    visibleDays.push({ d, dowIdx, svc, isRehearsal, isActiveService, isInactive });
                 }
 
-                row.innerHTML = `
-                    <div class="flex items-center gap-2.5 shrink-0">
-                        <span class="upcoming-day-box" style="${item.isRehearsal ? 'background:rgba(0,0,0,0.32);color:#FFFFFF;border-color:rgba(255,255,255,0.4);box-shadow:none;' : ''}">${dayStr}</span>
-                        <span class="text-[13px] font-black ${item.isRehearsal ? 'text-white' : item.isInactive ? 'text-slate-600' : 'text-[#14171F]'} tracking-wide">${dowFull}</span>
+                if (!visibleDays.length) {
+                    featuredContainer.innerHTML = `<div class="featured-service-card rounded-[26px] p-6 text-center space-y-2"><span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-teal-700">✦ PRÓXIMO SERVICIO</span><p class="text-sm font-bold text-slate-600">No quedan servicios programados en este mes.</p></div>`;
+                    if (upcomingSection) upcomingSection.classList.add('hidden');
+                    return;
+                }
+
+                const nextItem = visibleDays[0];
+                const nextDayStr = String(nextItem.d).padStart(2, '0');
+                const nextDowFull = DAY_FULL_NAMES[nextItem.dowIdx];
+                const nextSubtitle = getServiceScheduleSubtitle(nextItem.dowIdx, nextItem.isRehearsal, nextItem.svc?.rehearsalTime, nextItem.isInactive);
+                const nextSongs = Array.isArray(nextItem.svc?.songs) ? nextItem.svc.songs : [];
+                const nextHasNew = !nextItem.isInactive && !nextItem.isRehearsal && nextSongs.some(s => s && s.isNew);
+                const nextParticipants = (nextItem.isInactive || nextItem.isRehearsal) ? [] : collectDayParticipantsMerged(nextItem.svc);
+
+                const featuredCard = document.createElement('div');
+                featuredCard.setAttribute('role', 'button');
+                featuredCard.setAttribute('tabindex', '0');
+                featuredCard.className = `day-card-interactive ${nextItem.isRehearsal ? 'featured-rehearsal-card' : 'featured-service-card'} rounded-[26px] p-5 flex flex-col gap-4`;
+
+                const featuredMembersHtml = nextItem.isRehearsal
+                    ? `<div class="bg-white/15 border border-white/35 rounded-2xl px-4 py-4 flex items-center justify-between gap-2"><span class="text-base font-black text-white uppercase tracking-wide">DÍA DE ENSAYO</span><span class="bg-white text-emerald-800 text-xs font-black px-3 py-1 rounded-full uppercase">${(nextItem.svc?.rehearsalTime || '7:00 PM')}</span></div>`
+                    : nextItem.isInactive
+                        ? `<div class="bg-[#FAF9F5] border border-[#D6D3C9] rounded-2xl px-4 py-4 text-xs font-bold text-slate-500 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-slate-400"></span><span>Servicio inactivo</span></div>`
+                        : (nextParticipants.length
+                            ? `<div class="row-avatars-scroller">${nextParticipants.map(p => renderFeaturedMemberItem(p)).join('')}</div>`
+                            : `<div class="bg-[#FAF9F5] border border-[#D6D3C9] rounded-2xl px-4 py-4 text-xs font-semibold text-slate-600 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-slate-400"></span><span>Sin integrantes asignados aún</span></div>`);
+
+                featuredCard.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] ${nextItem.isRehearsal ? 'text-emerald-100' : nextItem.isInactive ? 'text-slate-500' : 'text-teal-700'}"><span>✦</span><span>${nextItem.isRehearsal ? 'DÍA DE ENSAYO' : 'PRÓXIMO SERVICIO'}</span></div>
+                            <div class="flex items-center gap-3 pt-0.5">
+                                <span class="featured-day-box" style="${nextItem.isRehearsal ? 'background:rgba(0,0,0,0.28);color:#FFFFFF;border-color:rgba(255,255,255,0.4);box-shadow:none;' : ''}">${nextDayStr}</span>
+                                <div class="min-w-0">
+                                    <div class="text-[17px] font-black ${nextItem.isRehearsal ? 'text-white' : 'text-[#14171F]'} tracking-wide leading-tight">${nextDowFull}</div>
+                                    <div class="text-[12.5px] font-semibold ${nextItem.isRehearsal ? 'text-emerald-50' : nextItem.isInactive ? 'text-slate-500' : 'text-slate-600'} mt-0.5">${nextSubtitle}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${nextHasNew ? '<span class="nueva-badge-pill">NUEVA</span>' : ''}
+                            ${!nextItem.isRehearsal && !nextItem.isInactive && nextSongs.length ? `<span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#FAF9F5] border border-[#D6D3C9] text-[#14171F] shadow-sm">♪ ${nextSongs.length}</span>` : ''}
+                        </div>
                     </div>
-                    <div class="flex items-center justify-end gap-2.5 min-w-0 flex-1">
-                        ${rightContentHtml}
-                        <span class="text-[12px] font-extrabold ${item.isRehearsal ? 'text-white' : 'text-slate-600'} shrink-0">Ver ›</span>
-                    </div>
+                    ${featuredMembersHtml}
+                    <div class="pt-0.5"><span class="${nextItem.isRehearsal ? 'bg-white text-emerald-800' : 'featured-details-pill text-[#14171F]'} inline-flex items-center gap-1.5 text-[12px] font-extrabold px-4 py-2 rounded-full shadow-sm"><span>${nextItem.isRehearsal ? 'Ver día de ensayo' : nextItem.isInactive ? 'Servicio inactivo' : 'Ver detalles del servicio'}</span><span>›</span></span></div>
                 `;
 
-                row.onclick = () => {
+                attachHorizontalCarouselBehavior(featuredCard.querySelector('.row-avatars-scroller'));
+                featuredCard.onclick = () => {
                     playSingleToneBeep();
-                    if (isAdminUnlocked) openEditModal(item.d, disp.isPreview);
-                    else openSetlistViewModal(item.d, disp.isPreview);
+                    if (isAdminUnlocked) openEditModal(nextItem.d, disp.isPreview);
+                    else openSetlistViewModal(nextItem.d, disp.isPreview);
                 };
+                featuredContainer.appendChild(featuredCard);
 
-                upcomingList.appendChild(row);
-            });
+                const restItems = visibleDays.slice(1);
+                if (!restItems.length) {
+                    if (upcomingSection) upcomingSection.classList.add('hidden');
+                    return;
+                }
+                if (upcomingSection) upcomingSection.classList.remove('hidden');
+
+                restItems.forEach(item => {
+                    const dayStr = String(item.d).padStart(2, '0');
+                    const dowFull = DAY_FULL_NAMES[item.dowIdx];
+                    const participants = (item.isInactive || item.isRehearsal) ? [] : collectDayParticipantsMerged(item.svc);
+                    const row = document.createElement('div');
+                    row.setAttribute('role', 'button');
+                    row.setAttribute('tabindex', '0');
+                    row.className = `day-card-interactive ${item.isRehearsal ? 'upcoming-rehearsal-card' : 'upcoming-row-card'} rounded-[18px] px-3.5 py-2.5 flex items-center justify-between gap-2.5`;
+
+                    let rightContentHtml = '';
+                    if (item.isRehearsal) {
+                        const rTime = (item.svc?.rehearsalTime || '').trim() || '7:00 PM';
+                        rightContentHtml = `<div class="flex items-center gap-1.5 min-w-0"><span class="text-[12px] font-black text-white uppercase tracking-wide truncate">DÍA DE ENSAYO • ${rTime}</span></div>`;
+                    } else if (item.isInactive) {
+                        rightContentHtml = `<div class="flex items-center gap-1.5 min-w-0"><span class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span><span class="text-[11.5px] font-bold text-slate-500 truncate">Servicio inactivo</span></div>`;
+                    } else if (participants.length > 0) {
+                        const visibleThumbs = participants.slice(0, 4).map(p => renderUpcomingMiniThumb(p)).join('');
+                        const extraCount = participants.length > 4 ? `<span class="text-[10px] font-extrabold text-[#14171F] bg-[#FAF9F5] border border-[#D6D3C9] px-1.5 py-1 rounded-md shrink-0">+${participants.length - 4}</span>` : '';
+                        rightContentHtml = `<div class="flex items-center gap-1.5 shrink-0">${visibleThumbs}${extraCount}</div>`;
+                    } else {
+                        rightContentHtml = `<div class="flex items-center gap-1.5 min-w-0"><span class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span><span class="text-[11.5px] font-semibold text-slate-500 truncate">Sin integrantes asignados aún</span></div>`;
+                    }
+
+                    row.innerHTML = `
+                        <div class="flex items-center gap-2.5 shrink-0"><span class="upcoming-day-box" style="${item.isRehearsal ? 'background:rgba(0,0,0,0.32);color:#FFFFFF;border-color:rgba(255,255,255,0.4);box-shadow:none;' : ''}">${dayStr}</span><span class="text-[13px] font-black ${item.isRehearsal ? 'text-white' : item.isInactive ? 'text-slate-600' : 'text-[#14171F]'} tracking-wide">${dowFull}</span></div>
+                        <div class="flex items-center justify-end gap-2.5 min-w-0 flex-1">${rightContentHtml}<span class="text-[12px] font-extrabold ${item.isRehearsal ? 'text-white' : 'text-slate-600'} shrink-0">Ver ›</span></div>
+                    `;
+
+                    row.onclick = () => {
+                        playSingleToneBeep();
+                        if (isAdminUnlocked) openEditModal(item.d, disp.isPreview);
+                        else openSetlistViewModal(item.d, disp.isPreview);
+                    };
+                    upcomingList.appendChild(row);
+                });
+            } catch (e) {
+                featuredContainer.innerHTML = `<div class="featured-service-card rounded-[26px] p-5 text-xs font-bold text-slate-700">No se pudo pintar el calendario. Recarga o revisa la consola.</div>`;
+            }
         }
 
         function syncMusicianSelectors() {
@@ -2848,10 +2674,7 @@
                     const clip = await navigator.clipboard.readText();
                     if (clip && clip.trim()) { urlInput.value = clip.trim(); showToast('✓ Link pegado'); }
                     else showToast('El portapapeles está vacío');
-                } catch (e) {
-                    urlInput.focus();
-                    showToast('Mantén presionado el campo y toca "Pegar"');
-                }
+                } catch (e) { urlInput.focus(); showToast('Mantén presionado el campo y toca "Pegar"'); }
             };
 
             const updateHistoryPreview = () => {
@@ -2873,25 +2696,16 @@
                     opt.type = 'button';
                     opt.className = 'w-full text-left px-3 py-2 hover:bg-[#3B66DF]/20 cursor-pointer block';
                     const catLabel = item.isUpcomingNew ? 'NUEVA' : (item.category === 'adoracion' ? 'Adoración' : 'Alabanza');
-                    opt.innerHTML = `
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-extrabold text-white">${item.title}</span>
-                            <span class="text-[10px] font-bold ${item.isUpcomingNew ? 'text-pink-400' : 'text-[#9CA3AF]'}">${catLabel}</span>
-                        </div>
-                        <div class="text-[10.5px] text-[#93C5FD] mt-0.5">${formatSongHistoryText(item)}</div>
-                    `;
+                    opt.innerHTML = `<div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold text-white">${item.title}</span><span class="text-[10px] font-bold ${item.isUpcomingNew ? 'text-pink-400' : 'text-[#9CA3AF]'}">${catLabel}</span></div><div class="text-[10.5px] text-[#93C5FD] mt-0.5">${formatSongHistoryText(item)}</div>`;
                     opt.onmousedown = ev => {
-                        ev.preventDefault();
-                        titleInput.value = item.title;
-                        catSelect.value = item.category || 'alabanza';
+                        ev.preventDefault(); titleInput.value = item.title; catSelect.value = item.category || 'alabanza';
                         if (item.url && !urlInput.value.trim()) urlInput.value = item.url;
                         if (item.history && item.history.length > 0) {
                             const last = item.history[item.history.length - 1];
                             if (last.singer && [...singerSelect.options].some(o => o.value === last.singer)) singerSelect.value = last.singer;
                             if (last.key && [...keySelect.options].some(o => o.value === last.key)) keySelect.value = last.key;
                         }
-                        dropdown.classList.add('hidden');
-                        updateHistoryPreview();
+                        dropdown.classList.add('hidden'); updateHistoryPreview();
                     };
                     dropdown.appendChild(opt);
                 });
@@ -2912,17 +2726,13 @@
             const monthName = (state.customTitle || MONTH_NAMES[state.month]).toUpperCase();
             const totalDays = new Date(state.year, state.month + 1, 0).getDate();
             const lines = [`*ROL DE MÚSICOS — ${monthName} ${state.year}*`, ''];
-
             let addedDays = 0;
             for (let d = 1; d <= totalDays; d++) {
                 const svc = state.days?.[d];
                 if (!svc || !svc.active || svc.isRehearsal) continue;
-                const roles = [
-                    ['Batería', (svc.D || '').trim()], ['Piano', (svc.K || '').trim()],
-                    ['Bajo', (svc.B || '').trim()], ['Guit. Eléc. 1', (svc.EG1 ?? svc.EG ?? '').trim()],
-                    ['Guit. Eléc. 2', (svc.EG2 || '').trim()], ['Guit. Acústica', (svc.AG || '').trim()],
-                    ['Voces', (svc.V || '').trim()], ['Sonido', (svc.S || '').trim()]
-                ].filter(r => r[1]);
+                const roles = [['Batería', (svc.D || '').trim()], ['Piano', (svc.K || '').trim()], ['Bajo', (svc.B || '').trim()],
+                    ['Guit. Eléc. 1', (svc.EG1 ?? svc.EG ?? '').trim()], ['Guit. Eléc. 2', (svc.EG2 || '').trim()],
+                    ['Guit. Acústica', (svc.AG || '').trim()], ['Voces', (svc.V || '').trim()], ['Sonido', (svc.S || '').trim()]].filter(r => r[1]);
                 if (!roles.length) continue;
                 addedDays += 1;
                 const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, d).getDay()];
@@ -2932,9 +2742,8 @@
             }
             if (addedDays === 0) return showToast('Aún no hay asignaciones en este mes');
             const text = lines.join('\n').trim();
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(() => showToast('✓ Rol del mes copiado para WhatsApp')).catch(() => fallbackCopyText(text));
-            } else fallbackCopyText(text);
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast('✓ Rol del mes copiado para WhatsApp')).catch(() => fallbackCopyText(text));
+            else fallbackCopyText(text);
         }
 
         function copyCurrentServiceToWhatsApp() {
@@ -2945,56 +2754,36 @@
             if (document.getElementById('input-rehearsal').checked) {
                 const rehTime = document.getElementById('input-rehearsal-time').value.trim();
                 const msg = `*TURNO WORSHIP — ${dow} ${currentEditingDay} DE ${monthName}*\n\n🟢 *DÍA DE ENSAYO*\n⏰ Hora: ${rehTime || 'Por confirmar'}`;
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(msg).then(() => showToast('✓ Aviso de ensayo copiado para WhatsApp')).catch(() => fallbackCopyText(msg));
-                } else fallbackCopyText(msg);
+                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg).then(() => showToast('✓ Aviso de ensayo copiado para WhatsApp')).catch(() => fallbackCopyText(msg));
+                else fallbackCopyText(msg);
                 return;
             }
-            const roles = [
-                ['Batería', document.getElementById('input-D').value],
-                ['Piano', document.getElementById('input-K').value],
-                ['Bajo', document.getElementById('input-B').value],
-                ['Guit. Eléc. 1', document.getElementById('input-EG1').value],
-                ['Guit. Eléc. 2', document.getElementById('input-EG2').value],
-                ['Guit. Acústica', document.getElementById('input-AG').value],
+            const roles = [['Batería', document.getElementById('input-D').value], ['Piano', document.getElementById('input-K').value],
+                ['Bajo', document.getElementById('input-B').value], ['Guit. Eléc. 1', document.getElementById('input-EG1').value],
+                ['Guit. Eléc. 2', document.getElementById('input-EG2').value], ['Guit. Acústica', document.getElementById('input-AG').value],
                 ['Voces', [...document.querySelectorAll('#edit-voices-list .voice-member-select')].map(s => s.value.trim()).filter(Boolean).join(', ')],
-                ['Sonido', document.getElementById('input-S').value]
-            ].filter(r => r[1]);
-
+                ['Sonido', document.getElementById('input-S').value]].filter(r => r[1]);
             const songs = [...document.querySelectorAll('#edit-songs-list .song-edit-row')].map(r => ({
-                title: r.querySelector('.song-title-input').value.trim(),
-                singer: r.querySelector('.song-singer-select').value,
-                key: r.querySelector('.song-key-select').value,
-                isNew: r.querySelector('.song-new-check').checked,
+                title: r.querySelector('.song-title-input').value.trim(), singer: r.querySelector('.song-singer-select').value,
+                key: r.querySelector('.song-key-select').value, isNew: r.querySelector('.song-new-check').checked,
                 url: normalizeMediaUrl(r.querySelector('.song-url-input').value)
             })).filter(s => s.title);
-
             const lines = [`*TURNO WORSHIP — ${dow} ${currentEditingDay} DE ${monthName}*`, ''];
-            if (roles.length) {
-                lines.push('*Equipo:*');
-                roles.forEach(([label, name]) => lines.push(`• ${label}: ${name}`));
-                lines.push('');
-            }
+            if (roles.length) { lines.push('*Equipo:*'); roles.forEach(([label, name]) => lines.push(`• ${label}: ${name}`)); lines.push(''); }
             if (songs.length) {
                 lines.push('*Canciones:*');
                 songs.forEach((s, idx) => {
-                    const singerPart = s.singer ? ` — ${s.singer}` : '';
-                    const keyPart = s.key && s.key !== 'Pendiente' ? ` (Tono: ${s.key})` : '';
-                    const newPart = s.isNew ? ' [NUEVA]' : '';
-                    lines.push(`${idx + 1}. ${s.title}${singerPart}${keyPart}${newPart}`);
+                    lines.push(`${idx + 1}. ${s.title}${s.singer ? ` — ${s.singer}` : ''}${s.key && s.key !== 'Pendiente' ? ` (Tono: ${s.key})` : ''}${s.isNew ? ' [NUEVA]' : ''}`);
                     if (s.url) lines.push(`   ${s.url}`);
                 });
             } else lines.push('*Canciones:* Por definir');
-
             const text = lines.join('\n');
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(() => showToast('✓ Lista copiada para WhatsApp')).catch(() => fallbackCopyText(text));
-            } else fallbackCopyText(text);
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast('✓ Lista copiada para WhatsApp')).catch(() => fallbackCopyText(text));
+            else fallbackCopyText(text);
         }
 
         function fallbackCopyText(text) {
-            const ta = document.createElement('textarea');
-            ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
             document.body.appendChild(ta); ta.select();
             try { document.execCommand('copy'); showToast('✓ Copiado para WhatsApp'); } catch (e) { showToast('No se pudo copiar automáticamente'); }
             ta.remove();
@@ -3003,24 +2792,11 @@
         function renderTwoColorTeamRow(roleCode, roleLabel, memberName) {
             const cleanName = (memberName || '').trim();
             if (!cleanName) return '';
-            const isSinger = (roleCode === 'V' || roleCode === 'CANTANTE');
-            const badgeColorHex = isSinger ? '#EF4444' : '#10B981';
+            const badgeColorHex = (roleCode === 'V' || roleCode === 'CANTANTE') ? '#EF4444' : '#10B981';
             const photo = getMemberPhotoUrl(cleanName);
             const initials = cleanName.slice(0, 2).toUpperCase();
-
-            const avatarHtml = photo
-                ? `<img src="${photo}" alt="${cleanName}" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-slate-300">`
-                : `<div class="w-11 h-11 rounded-xl flex items-center justify-center text-sm font-black text-slate-800 bg-slate-100 shrink-0 border border-slate-300">${initials}</div>`;
-
-            return `
-                <div class="flex items-center justify-between gap-2.5 bg-white rounded-xl px-2.5 py-2 border border-slate-200 shadow-sm">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        ${avatarHtml}
-                        <span class="text-sm font-extrabold text-slate-900 truncate">${cleanName}</span>
-                    </div>
-                    <span class="text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full text-white shrink-0 shadow-sm" style="background-color:${badgeColorHex};">${roleLabel}</span>
-                </div>
-            `;
+            const avatarHtml = photo ? `<img src="${photo}" alt="${cleanName}" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-slate-300">` : `<div class="w-11 h-11 rounded-xl flex items-center justify-center text-sm font-black text-slate-800 bg-slate-100 shrink-0 border border-slate-300">${initials}</div>`;
+            return `<div class="flex items-center justify-between gap-2.5 bg-white rounded-xl px-2.5 py-2 border border-slate-200 shadow-sm"><div class="flex items-center gap-2.5 min-w-0">${avatarHtml}<span class="text-sm font-extrabold text-slate-900 truncate">${cleanName}</span></div><span class="text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full text-white shrink-0 shadow-sm" style="background-color:${badgeColorHex};">${roleLabel}</span></div>`;
         }
 
         function openSetlistViewModal(dayNum, isPreview = false) {
@@ -3028,9 +2804,7 @@
             const usePreview = isPreview || (disp.isPreview && !state.days?.[dayNum]);
             const targetYear = usePreview ? disp.year : state.year;
             const targetMonth = usePreview ? disp.month : state.month;
-            const sourceDays = usePreview
-                ? ((state.nextMonthData && state.nextMonthData.year === disp.year && state.nextMonthData.month === disp.month && state.nextMonthData.days) || buildRotationForMonth(disp.year, disp.month))
-                : (state.days || {});
+            const sourceDays = usePreview ? ((state.nextMonthData && state.nextMonthData.year === disp.year && state.nextMonthData.month === disp.month && state.nextMonthData.days) || buildRotationForMonth(disp.year, disp.month)) : (state.days || {});
             const svc = sourceDays?.[dayNum] || { active: false, isRehearsal: false, songs: [] };
             document.getElementById('view-day-title').textContent = `${DAY_SHORT_NAMES[new Date(targetYear, targetMonth, dayNum).getDay()]} ${dayNum} de ${MONTH_NAMES[targetMonth]}`;
 
@@ -3080,10 +2854,7 @@
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0 flex-1 space-y-1">
                             <div class="font-extrabold text-sm text-white">${idx + 1}. ${s.title}</div>
-                            <div class="flex items-center flex-wrap gap-1.5 text-xs text-[#9CA3AF]">
-                                <span>Canta:</span>${singerAvatar}<strong class="text-white">${s.singer || 'Por definir'}</strong>
-                                <span>• Tono:</span><strong class="song-key-display ${isPendingInitial ? 'text-red-400' : 'text-emerald-400'}">${isPendingInitial ? 'Pendiente' : currentKeyVal}</strong>
-                            </div>
+                            <div class="flex items-center flex-wrap gap-1.5 text-xs text-[#9CA3AF]"><span>Canta:</span>${singerAvatar}<strong class="text-white">${s.singer || 'Por definir'}</strong><span>• Tono:</span><strong class="song-key-display ${isPendingInitial ? 'text-red-400' : 'text-emerald-400'}">${isPendingInitial ? 'Pendiente' : currentKeyVal}</strong></div>
                         </div>
                         ${linkHtml}
                     </div>
@@ -3112,9 +2883,7 @@
                     if (!state.songLibrary[libK]) state.songLibrary[libK] = { title: s.title, category: s.category || 'alabanza', url: cleanUrl, history: [] };
                     if (!Array.isArray(state.songLibrary[libK].history)) state.songLibrary[libK].history = [];
                     const singerName = (s.singer || selectedMusicianForAvail || 'Sin cantante').trim();
-                    if (!state.songLibrary[libK].history.some(h => h.singer === singerName && h.key === chosen)) {
-                        state.songLibrary[libK].history.push({ singer: singerName, key: chosen });
-                    }
+                    if (!state.songLibrary[libK].history.some(h => h.singer === singerName && h.key === chosen)) state.songLibrary[libK].history.push({ singer: singerName, key: chosen });
                     confirmGreenAndReturnHome(btnK, 'view-setlist-modal');
                     await CloudRelay.pushSingerKeyUpdate(currentRoomId, dayNum, idx, chosen, `${singerName} eligió tono ${chosen} para "${s.title}"`);
                     showToast(`✓ Tono ${chosen} confirmado`);
@@ -3136,35 +2905,17 @@
             const box = document.getElementById('library-list-container'), query = q.trim().toLowerCase();
             if (activeLibraryCategoryFilter === 'nuevas') {
                 const ctx = getMonthlyNewSongsContext();
-                const entries = ensureMonthlyNewSongsBucket()
-                    .filter(e => !query || (e.title||'').toLowerCase().includes(query));
-
-                if (!entries.length) {
-                    box.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">No hay canciones nuevas registradas para ${ctx.monthNameUpper}.</p>`;
-                    return;
-                }
-
+                const entries = ensureMonthlyNewSongsBucket().filter(e => !query || (e.title||'').toLowerCase().includes(query));
+                if (!entries.length) { box.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">No hay canciones nuevas registradas para ${ctx.monthNameUpper}.</p>`; return; }
                 box.innerHTML = '';
                 entries.forEach(s => {
                     const cleanUrl = normalizeMediaUrl(s.url);
-                    let linkBtn = '';
-                    if (cleanUrl) {
-                        const info = getMediaPlatformInfo(cleanUrl);
-                        linkBtn = `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 border ${info.badgeClass} text-[10.5px] font-extrabold px-2.5 py-1 rounded-lg shrink-0">${info.icon} ${info.label}</a>`;
-                    }
-                    const delBtn = isAdminUnlocked
-                        ? `<button type="button" class="btn-delete-rep-song bg-rose-100 hover:bg-rose-200 border border-rose-300 text-rose-700 text-[10.5px] font-extrabold px-2.5 py-1 rounded-lg cursor-pointer shrink-0">Eliminar</button>`
-                        : '';
-
+                    const info = cleanUrl ? getMediaPlatformInfo(cleanUrl) : null;
+                    const linkBtn = info ? `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 border ${info.badgeClass} text-[10.5px] font-extrabold px-2.5 py-1 rounded-lg shrink-0">${info.icon} ${info.label}</a>` : '';
+                    const delBtn = isAdminUnlocked ? `<button type="button" class="btn-delete-rep-song bg-rose-100 hover:bg-rose-200 border border-rose-300 text-rose-700 text-[10.5px] font-extrabold px-2.5 py-1 rounded-lg cursor-pointer shrink-0">Eliminar</button>` : '';
                     const itemEl = document.createElement('div');
                     itemEl.className = 'bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2';
-                    itemEl.innerHTML = `
-                        <div class="min-w-0 flex-1 space-y-1">
-                            <div class="font-extrabold text-sm text-slate-900 truncate">${s.title}</div>
-                            <div class="text-[11px] font-bold text-purple-700">Categoría: ${(s.category === 'adoracion' ? 'Adoración' : 'Alabanza')} • ${ctx.monthNameUpper}</div>
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">${linkBtn}${delBtn}</div>
-                    `;
+                    itemEl.innerHTML = `<div class="min-w-0 flex-1 space-y-1"><div class="font-extrabold text-sm text-slate-900 truncate">${s.title}</div><div class="text-[11px] font-bold text-purple-700">Categoría: ${(s.category === 'adoracion' ? 'Adoración' : 'Alabanza')} • ${ctx.monthNameUpper}</div></div><div class="flex items-center gap-1.5 shrink-0">${linkBtn}${delBtn}</div>`;
                     const dBtn = itemEl.querySelector('.btn-delete-rep-song');
                     if (dBtn) dBtn.onclick = async () => await deleteSongFromRepertoire(s.title);
                     box.appendChild(itemEl);
@@ -3172,36 +2923,17 @@
                 return;
             }
 
-            const entries = getAllSongsWithHistory()
-                .filter(e => (e.category||'alabanza') === activeLibraryCategoryFilter)
-                .filter(e => !query || (e.title||'').toLowerCase().includes(query));
-
-            if (!entries.length) {
-                box.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Sin canciones guardadas.</p>`;
-                return;
-            }
-
+            const entries = getAllSongsWithHistory().filter(e => (e.category||'alabanza') === activeLibraryCategoryFilter).filter(e => !query || (e.title||'').toLowerCase().includes(query));
+            if (!entries.length) { box.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Sin canciones guardadas.</p>`; return; }
             box.innerHTML = '';
             entries.forEach(s => {
                 const cleanUrl = normalizeMediaUrl(s.url);
-                let linkBtn = '';
-                if (cleanUrl) {
-                    const info = getMediaPlatformInfo(cleanUrl);
-                    linkBtn = `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 border ${info.badgeClass} text-[10.5px] font-extrabold px-2.5 py-1 rounded-lg shrink-0">${info.icon} ${info.label}</a>`;
-                }
-                const delBtn = isAdminUnlocked
-                    ? `<button type="button" class="btn-delete-rep-song bg-rose-100 hover:bg-rose-200 border border-rose-300 text-rose-700 text-[10.5px] font-extrabold px-2.5 py-1 rounded-lg cursor-pointer shrink-0">Eliminar</button>`
-                    : '';
-
+                const info = cleanUrl ? getMediaPlatformInfo(cleanUrl) : null;
+                const linkBtn = info ? `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 border ${info.badgeClass} text-[10.5px] font-extrabold px-2.5 py-1 rounded-lg shrink-0">${info.icon} ${info.label}</a>` : '';
+                const delBtn = isAdminUnlocked ? `<button type="button" class="btn-delete-rep-song bg-rose-100 hover:bg-rose-200 border border-rose-300 text-rose-700 text-[10.5px] font-extrabold px-2.5 py-1 rounded-lg cursor-pointer shrink-0">Eliminar</button>` : '';
                 const itemEl = document.createElement('div');
                 itemEl.className = 'bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2';
-                itemEl.innerHTML = `
-                    <div class="min-w-0 flex-1 space-y-1">
-                        <div class="font-extrabold text-sm text-slate-900 truncate">${s.title}</div>
-                        <div class="text-[11px] font-semibold text-blue-700">${formatSongHistoryText(s)}</div>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">${linkBtn}${delBtn}</div>
-                `;
+                itemEl.innerHTML = `<div class="min-w-0 flex-1 space-y-1"><div class="font-extrabold text-sm text-slate-900 truncate">${s.title}</div><div class="text-[11px] font-semibold text-blue-700">${formatSongHistoryText(s)}</div></div><div class="flex items-center gap-1.5 shrink-0">${linkBtn}${delBtn}</div>`;
                 const dBtn = itemEl.querySelector('.btn-delete-rep-song');
                 if (dBtn) dBtn.onclick = async () => await deleteSongFromRepertoire(s.title);
                 box.appendChild(itemEl);
@@ -3211,33 +2943,19 @@
         function evaluateAlertsForCurrentUser(remote) {
             findAllPendingSongsForCurrentUser().forEach(item => {
                 const dow = DAY_SHORT_NAMES[new Date(state.year, state.month, item.day).getDay()];
-                enqueueAlertIfNew({
-                    id: item.sig,
-                    ts: remote.lastAlertTs || Date.now(),
-                    text: `Selecciona el tono de tu canción: "${item.song.title}" (${dow} ${item.day})`,
-                    type: 'pending_key', day: item.day, color: 'red'
-                });
+                enqueueAlertIfNew({ id: item.sig, ts: remote.lastAlertTs || Date.now(), text: `Selecciona el tono de tu canción: "${item.song.title}" (${dow} ${item.day})`, type: 'pending_key', day: item.day, color: 'red' });
             });
-
             const historyList = Array.isArray(remote.alertHistory) ? remote.alertHistory : [];
             if (historyList.length > 0) {
                 historyList.forEach(ev => {
-                    if (!ev || !ev.id) return;
-                    if (!isAlertIntendedForCurrentUser(ev)) return;
+                    if (!ev || !ev.id || !isAlertIntendedForCurrentUser(ev)) return;
                     if (isOwnAction(ev.actor)) { acknowledgedAlertIds.add(ev.id); return; }
-                    enqueueAlertIfNew({
-                        id: ev.id, ts: Number(ev.ts || 0), text: ev.text,
-                        type: ev.type || 'day', day: Number(ev.day || 0), color: ev.color || 'blue'
-                    });
+                    enqueueAlertIfNew({ id: ev.id, ts: Number(ev.ts || 0), text: ev.text, type: ev.type || 'day', day: Number(ev.day || 0), color: ev.color || 'blue' });
                 });
                 saveAlertsPersistence();
             } else if (remote.lastAlertTs && remote.lastAlertMsg) {
                 const fallbackId = `al_${remote.lastAlertTs}`;
-                const fallbackEv = {
-                    type: remote.lastAlertType || 'day', day: Number(remote.lastAlertDay || 0),
-                    color: remote.lastAlertColor || 'blue', targetMember: remote.lastAlertTarget || '',
-                    mentionedMembers: remote.lastAlertMembers || []
-                };
+                const fallbackEv = { type: remote.lastAlertType || 'day', day: Number(remote.lastAlertDay || 0), color: remote.lastAlertColor || 'blue', targetMember: remote.lastAlertTarget || '', mentionedMembers: remote.lastAlertMembers || [] };
                 if (isAlertIntendedForCurrentUser(fallbackEv)) {
                     if (isOwnAction(remote.lastAlertActor)) { acknowledgedAlertIds.add(fallbackId); saveAlertsPersistence(); }
                     else enqueueAlertIfNew({ id: fallbackId, ts: Number(remote.lastAlertTs || 0), text: remote.lastAlertMsg, type: fallbackEv.type, day: fallbackEv.day, color: fallbackEv.color });
@@ -3247,7 +2965,7 @@
         }
 
         async function syncFromCloud() {
-            const rolledLocal = await ensureAutoMonthRollover(true);
+            const rolledLocal = await ensureAutoMonthRollover(false);
             if (rolledLocal) return;
 
             const remote = await CloudRelay.pullFullRoomState(currentRoomId);
@@ -3262,7 +2980,7 @@
                 const disp = getDisplayedCalendarMonthInfo();
                 document.getElementById('poster-title').textContent = disp.isPreview ? MONTH_NAMES[disp.month] : state.customTitle;
                 syncMusicianSelectors(); updateLibraryCounts(); renderCalendar();
-                await CloudRelay.pushDirectorState(currentRoomId, state);
+                if (isAdminUnlocked) await CloudRelay.pushDirectorState(currentRoomId, state);
                 return;
             }
 
@@ -3272,8 +2990,7 @@
                 const prep = remote.nextMonthData || state.nextMonthData;
                 const hasPrep = prep && prep.year === realYear && prep.month === realMonth && prep.days && Object.keys(prep.days).length > 0;
                 state = {
-                    ...state, ...remote, year: realYear, month: realMonth,
-                    customTitle: MONTH_NAMES[realMonth],
+                    ...state, ...remote, year: realYear, month: realMonth, customTitle: MONTH_NAMES[realMonth],
                     days: hasPrep ? prep.days : buildRotationForMonth(realYear, realMonth),
                     availability: hasPrep ? (remote.availability || state.availability || {}) : {},
                     nextMonthData: null, nextMonthPrepOpenDay: 0
@@ -3282,13 +2999,13 @@
                 const disp = getDisplayedCalendarMonthInfo();
                 document.getElementById('poster-title').textContent = disp.isPreview ? MONTH_NAMES[disp.month] : state.customTitle;
                 syncMusicianSelectors(); updateLibraryCounts(); renderCalendar(); renderNextMonthPrepPanel();
-                await CloudRelay.pushDirectorState(currentRoomId, state);
+                if (isAdminUnlocked) await CloudRelay.pushDirectorState(currentRoomId, state);
                 return;
             }
 
             const h = JSON.stringify({
-                u: remote.updatedAt, d: remote.days, m: remote.musicians,
-                ns: remote.newSongsList, mns: remote.monthlyNewSongsByKey, np: remote.nextMonthPrepOpenDay, nd: remote.nextMonthData,
+                u: remote.updatedAt, d: remote.days, m: remote.musicians, ns: remote.newSongsList,
+                mns: remote.monthlyNewSongsByKey, np: remote.nextMonthPrepOpenDay, nd: remote.nextMonthData,
                 p: Object.keys(remote.profilePhotos || {}).map(k => k + ':' + (remote.profilePhotos[k]?.length || 0)),
                 av: remote.availability, a: remote.lastAlertTs, h: remote.alertHistory?.length
             });
@@ -3316,10 +3033,7 @@
             const idleCls = 'text-xs font-extrabold px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 cursor-pointer';
             if (btnAl) btnAl.className = activeLibraryCategoryFilter === 'alabanza' ? activeCls : idleCls;
             if (btnAd) btnAd.className = activeLibraryCategoryFilter === 'adoracion' ? activeCls : idleCls;
-            if (btnNw) {
-                btnNw.classList.remove('hidden');
-                btnNw.className = activeLibraryCategoryFilter === 'nuevas' ? activeCls : idleCls;
-            }
+            if (btnNw) { btnNw.classList.remove('hidden'); btnNw.className = activeLibraryCategoryFilter === 'nuevas' ? activeCls : idleCls; }
 
             const newForm = document.getElementById('new-songs-director-form');
             if (newForm) {
@@ -3362,46 +3076,31 @@
             maybeOpenFirstTimeWelcomeGuide();
             renderPendingAlertsStack();
 
-            syncFromCloud();
-            setInterval(syncFromCloud, 3000);
-            setInterval(() => ensureAutoMonthRollover(true), 30000);
-
-            window.addEventListener('pageshow', () => { ensureAutoMonthRollover(true); renderCalendar(); });
-            document.addEventListener('visibilitychange', () => { if (!document.hidden) { ensureAutoMonthRollover(true); renderCalendar(); } });
-
-            document.getElementById('nav-tab-calendario').onclick = () => {
-                closeSecondaryOverlays();
-                setActiveBottomNavTab('calendario');
-                const vp = document.getElementById('main-scroll-viewport');
-                if (vp) vp.scrollTop = 0;
-            };
-            document.getElementById('nav-tab-repertorio').onclick = () => {
-                setActiveBottomNavTab('repertorio');
-                openLibraryCategory('alabanza');
+            const runSafeSync = async () => {
+                if (isSyncingFromCloud) return;
+                isSyncingFromCloud = true;
+                try {
+                    await syncFromCloud();
+                } catch (e) {
+                    showToast('Error al sincronizar');
+                } finally {
+                    isSyncingFromCloud = false;
+                }
             };
 
-            document.getElementById('nav-tab-disponibilidad').onclick = () => {
-                closeSecondaryOverlays();
-                setActiveBottomNavTab('disponibilidad');
-                activeAvailScope = isNextMonthPrepActiveToday() ? 'next' : 'current';
-                renderAvailabilityModal(activeAvailScope);
-                const am = document.getElementById('availability-modal');
-                am.classList.remove('hidden'); am.classList.add('flex');
-            };
-            document.getElementById('nav-tab-menu').onclick = () => {
-                closeSecondaryOverlays();
-                setActiveBottomNavTab('menu');
-                renderDirectorAvailabilityStatusList();
-                renderNextMonthPrepPanel();
-                document.getElementById('main-menu-screen').classList.remove('hidden');
-                document.getElementById('main-menu-screen').classList.add('flex');
-            };
+            runSafeSync();
+            setInterval(runSafeSync, 3000);
+            setInterval(() => { ensureAutoMonthRollover(false); }, 30000);
 
-            document.getElementById('welcome-select-musician').onchange = e => {
-                selectedMusicianForAvail = e.target.value;
-                localStorage.setItem('turno_worship_saved_musician_v1', selectedMusicianForAvail);
-                syncMusicianSelectors(); renderCalendar();
-            };
+            window.addEventListener('pageshow', () => { ensureAutoMonthRollover(false); renderCalendar(); });
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) { ensureAutoMonthRollover(false); renderCalendar(); runSafeSync(); } });
+
+            document.getElementById('nav-tab-calendario').onclick = () => { closeSecondaryOverlays(); setActiveBottomNavTab('calendario'); const vp = document.getElementById('main-scroll-viewport'); if (vp) vp.scrollTop = 0; };
+            document.getElementById('nav-tab-repertorio').onclick = () => { setActiveBottomNavTab('repertorio'); openLibraryCategory('alabanza'); };
+            document.getElementById('nav-tab-disponibilidad').onclick = () => { closeSecondaryOverlays(); setActiveBottomNavTab('disponibilidad'); activeAvailScope = isNextMonthPrepActiveToday() ? 'next' : 'current'; renderAvailabilityModal(activeAvailScope); const am = document.getElementById('availability-modal'); am.classList.remove('hidden'); am.classList.add('flex'); };
+            document.getElementById('nav-tab-menu').onclick = () => { closeSecondaryOverlays(); setActiveBottomNavTab('menu'); renderDirectorAvailabilityStatusList(); renderNextMonthPrepPanel(); document.getElementById('main-menu-screen').classList.remove('hidden'); document.getElementById('main-menu-screen').classList.add('flex'); };
+
+            document.getElementById('welcome-select-musician').onchange = e => { selectedMusicianForAvail = e.target.value; localStorage.setItem('turno_worship_saved_musician_v1', selectedMusicianForAvail); syncMusicianSelectors(); renderCalendar(); };
             document.getElementById('welcome-input-photo').onchange = e => processSelectedProfileImage(e.target.files?.[0]);
             document.getElementById('btn-welcome-accept').onclick = e => {
                 if (!selectedMusicianForAvail) return showToast('Por favor selecciona tu nombre');
@@ -3413,14 +3112,9 @@
             document.getElementById('btn-header-avatar').onclick = () => openPersonalSummaryModal();
             document.getElementById('btn-close-summary-modal').onclick = () => document.getElementById('personal-summary-modal').classList.add('hidden');
             document.getElementById('btn-accept-summary').onclick = e => confirmGreenAndReturnHome(e.currentTarget, 'personal-summary-modal');
-
             document.getElementById('btn-accept-menu').onclick = e => confirmGreenAndReturnHome(e.currentTarget, 'main-menu-screen');
 
-            document.getElementById('menu-select-musician').onchange = e => {
-                selectedMusicianForAvail = e.target.value;
-                localStorage.setItem('turno_worship_saved_musician_v1', selectedMusicianForAvail);
-                syncMusicianSelectors(); renderCalendar(); evaluateAlertsForCurrentUser(state);
-            };
+            document.getElementById('menu-select-musician').onchange = e => { selectedMusicianForAvail = e.target.value; localStorage.setItem('turno_worship_saved_musician_v1', selectedMusicianForAvail); syncMusicianSelectors(); renderCalendar(); evaluateAlertsForCurrentUser(state); };
             document.getElementById('input-profile-photo').onchange = e => processSelectedProfileImage(e.target.files?.[0]);
 
             document.getElementById('menu-btn-add-musician').onclick = async () => {
@@ -3486,8 +3180,7 @@
                 const dayVal = Number(document.getElementById('select-prep-open-day').value || 0);
                 state.nextMonthPrepOpenDay = dayVal;
                 localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
-                renderNextMonthPrepPanel();
-                renderCalendar();
+                renderNextMonthPrepPanel(); renderCalendar();
                 if (await CloudRelay.pushDirectorState(currentRoomId, state)) {
                     const nextInfo = getNextMonthInfo();
                     showToast(dayVal ? `✓ Preparación de ${nextInfo.name} abierta desde el día ${dayVal}` : '✓ Apertura anticipada desactivada');
@@ -3511,9 +3204,7 @@
                 const acceptBtn = e.currentTarget;
                 const isNextScope = activeRosterScope === 'next';
                 const nextInfo = getNextMonthInfo();
-                const targetDaysMap = isNextScope
-                    ? ((state.nextMonthData && state.nextMonthData.year === nextInfo.year && state.nextMonthData.month === nextInfo.month && state.nextMonthData.days) || buildRotationForMonth(nextInfo.year, nextInfo.month))
-                    : state.days;
+                const targetDaysMap = isNextScope ? ((state.nextMonthData && state.nextMonthData.year === nextInfo.year && state.nextMonthData.month === nextInfo.month && state.nextMonthData.days) || buildRotationForMonth(nextInfo.year, nextInfo.month)) : state.days;
 
                 document.querySelectorAll('#create-roster-days-container .roster-day-block').forEach(block => {
                     const dayNum = Number(block.dataset.day);
@@ -3555,19 +3246,12 @@
             document.getElementById('btn-lib-switch-adoracion').onclick = () => openLibraryCategory('adoracion');
             document.getElementById('btn-lib-switch-nuevas').onclick = () => openLibraryCategory('nuevas');
             document.getElementById('btn-add-new-song-to-list').onclick = async () => {
-                const titleInp = document.getElementById('input-new-song-title');
-                const catSel = document.getElementById('select-new-song-cat');
-                const urlInp = document.getElementById('input-new-song-url');
+                const titleInp = document.getElementById('input-new-song-title'), catSel = document.getElementById('select-new-song-cat'), urlInp = document.getElementById('input-new-song-url');
                 const title = (titleInp.value || '').trim();
                 if (!title) return showToast('Escribe el nombre de la canción');
-                const ctx = getMonthlyNewSongsContext();
-                const list = ensureMonthlyNewSongsBucket();
-                const normKey = normalizeSongKey(title);
-                if (!list.some(x => normalizeSongKey(x.title) === normKey)) {
-                    list.push({ title, category: catSel.value || 'alabanza', url: normalizeMediaUrl(urlInp.value) });
-                }
-                state.monthlyNewSongsByKey[ctx.key] = list;
-                state.newSongsList = [...list];
+                const ctx = getMonthlyNewSongsContext(), list = ensureMonthlyNewSongsBucket(), normKey = normalizeSongKey(title);
+                if (!list.some(x => normalizeSongKey(x.title) === normKey)) list.push({ title, category: catSel.value || 'alabanza', url: normalizeMediaUrl(urlInp.value) });
+                state.monthlyNewSongsByKey[ctx.key] = list; state.newSongsList = [...list];
                 titleInp.value = ''; urlInp.value = '';
                 localStorage.setItem('turno_worship_state_v2', JSON.stringify(state));
                 renderLibraryList(document.getElementById('input-search-library')?.value || '');
@@ -3580,7 +3264,7 @@
 
             document.getElementById('btn-share-team').onclick = () => { document.getElementById('input-room-code').value = currentRoomId; const tm = document.getElementById('team-modal'); tm.classList.remove('hidden'); tm.classList.add('flex'); };
             document.getElementById('btn-close-team-modal').onclick = () => document.getElementById('team-modal').classList.add('hidden');
-            document.getElementById('btn-join-room').onclick = () => { const v = document.getElementById('input-room-code').value.trim(); if (!v) return; currentRoomId = v; localStorage.setItem('turno_worship_room_id', v); lastSyncedHash = ''; syncFromCloud(); showToast(`✓ Conectado a ${v}`); };
+            document.getElementById('btn-join-room').onclick = () => { const v = document.getElementById('input-room-code').value.trim(); if (!v) return; currentRoomId = v; localStorage.setItem('turno_worship_room_id', v); lastSyncedHash = ''; runSafeSync(); showToast(`✓ Conectado a ${v}`); };
             document.getElementById('btn-copy-room-link').onclick = async () => { try { await navigator.clipboard.writeText(window.location.href.split('?')[0]); showToast('✓ Enlace copiado'); } catch (e) {} };
 
             document.getElementById('btn-admin-mode').onclick = () => {
@@ -3612,12 +3296,9 @@
                 const targetDaysMap = target.daysMap || state.days;
                 const voices = [...document.querySelectorAll('#edit-voices-list .voice-member-select')].map(s => s.value.trim()).filter(Boolean).join(', ');
                 const songs = [...document.querySelectorAll('#edit-songs-list .song-edit-row')].map(r => ({
-                    title: r.querySelector('.song-title-input').value.trim(),
-                    singer: r.querySelector('.song-singer-select').value,
-                    key: r.querySelector('.song-key-select').value,
-                    category: r.querySelector('.song-cat-select').value,
-                    isNew: r.querySelector('.song-new-check').checked,
-                    url: normalizeMediaUrl(r.querySelector('.song-url-input').value)
+                    title: r.querySelector('.song-title-input').value.trim(), singer: r.querySelector('.song-singer-select').value,
+                    key: r.querySelector('.song-key-select').value, category: r.querySelector('.song-cat-select').value,
+                    isNew: r.querySelector('.song-new-check').checked, url: normalizeMediaUrl(r.querySelector('.song-url-input').value)
                 })).filter(s => s.title);
 
                 const ctx = getMonthlyNewSongsContext();
@@ -3626,28 +3307,23 @@
                 songs.forEach(s => {
                     const k = normalizeSongKey(s.title);
                     updatedMonthlyNew = updatedMonthlyNew.filter(ns => normalizeSongKey(ns?.title) !== k);
-                    if (Array.isArray(state.newSongsList)) {
-                        state.newSongsList = state.newSongsList.filter(ns => normalizeSongKey(ns?.title) !== k);
-                    }
+                    if (Array.isArray(state.newSongsList)) state.newSongsList = state.newSongsList.filter(ns => normalizeSongKey(ns?.title) !== k);
                     const prev = state.songLibrary[k] || { title: s.title, category: s.category, url: '', history: [] };
                     const hist = Array.isArray(prev.history) ? [...prev.history] : [];
                     if (s.singer || (s.key && s.key !== 'Pendiente')) {
-                        const sLabel = (s.singer || 'Sin cantante').trim();
-                        const kLabel = (s.key || 'Pendiente').trim();
+                        const sLabel = (s.singer || 'Sin cantante').trim(), kLabel = (s.key || 'Pendiente').trim();
                         if (!hist.some(h => h.singer === sLabel && h.key === kLabel)) hist.push({ singer: sLabel, key: kLabel });
                     }
                     state.songLibrary[k] = { title: s.title, category: s.category, url: s.url || prev.url || '', history: hist };
                 });
 
-                state.monthlyNewSongsByKey[ctx.key] = updatedMonthlyNew;
-                state.newSongsList = [...updatedMonthlyNew];
+                state.monthlyNewSongsByKey[ctx.key] = updatedMonthlyNew; state.newSongsList = [...updatedMonthlyNew];
                 updateLibraryCounts();
 
                 const isRehearsalChecked = document.getElementById('input-rehearsal').checked;
                 const rehearsalTimeVal = (document.getElementById('input-rehearsal-time').value || '').trim() || '7:00 PM';
                 const isActiveChecked = document.getElementById('input-active').checked;
-                const dowIdx = new Date(target.year, target.month, editingDaySaved).getDay();
-                const dow = DAY_SHORT_NAMES[dowIdx];
+                const dow = DAY_SHORT_NAMES[new Date(target.year, target.month, editingDaySaved).getDay()];
                 const isRegular = isRegularServiceDay(target.year, target.month, editingDaySaved);
                 const prevDay = targetDaysMap?.[editingDaySaved] || {};
 
@@ -3660,11 +3336,8 @@
                     V: voices, S: document.getElementById('input-S').value, songs
                 };
 
-                if (target.isPreview) {
-                    state.nextMonthData = { year: target.year, month: target.month, days: targetDaysMap };
-                } else {
-                    state.days = targetDaysMap;
-                }
+                if (target.isPreview) state.nextMonthData = { year: target.year, month: target.month, days: targetDaysMap };
+                else state.days = targetDaysMap;
 
                 if (isRehearsalChecked && !target.isPreview) {
                     const nowTs = Date.now(), actorSig = getCurrentActorSignature();
